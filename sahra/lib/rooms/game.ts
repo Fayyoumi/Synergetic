@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Team } from "@/lib/game/teamTrivia";
+import type { DayOutcome, MafiaPhase, MafiaRole, NightOutcome, Note, PointEntry, Team as MafiaTeam } from "@/lib/game/mafia";
 
 /** Public team-trivia state, as broadcast to the host screen and phones. Never contains an answer before the reveal. */
 export type TeamPublicView = {
@@ -88,13 +89,47 @@ export type WhoPublicView = {
   serverNow: number;
 };
 
-export type GameView = TeamPublicView | CharadesPublicView | WhoPublicView;
+/** Public Mafia state. Never contains anyone's role until the final; never says who chose whom at night. */
+export type MafiaPublicView = {
+  v: 1;
+  kind: "mafia";
+  phase: MafiaPhase;
+  round: number;
+  players: string[];
+  alive: Record<string, boolean>;
+  /** roles phase: who has seen their role. */
+  ready: string[];
+  /** night/day: who has made their choice (everyone chooses at night, so this reveals no role). */
+  acted: string[];
+  startedAt: number;
+  nightSeconds: number;
+  daySeconds: number;
+  /** How many of each role are in this game (public, as at a real table). */
+  roleCounts: Partial<Record<MafiaRole, number>>;
+  lastNight: NightOutcome | null;
+  lastDay: DayOutcome | null;
+  final: { winner: MafiaTeam; players: { seatId: string; role: MafiaRole; team: MafiaTeam; alive: boolean; points: number; xp: number; log: PointEntry[] }[] } | null;
+  serverNow: number;
+};
+
+export type GameView = TeamPublicView | CharadesPublicView | WhoPublicView | MafiaPublicView;
 
 /** Private message for one player only (sent on their own channel). */
 export type SecretView =
   | { kind: "charades_word"; turn: number; word: string; category: string; difficulty: 1 | 2 | 3; points: number }
   /** "Who among us?": the answer on screen is yours (only you can veto its reveal). */
-  | { kind: "my_answer"; round: number };
+  | { kind: "my_answer"; round: number }
+  /** Mafia: your role, your partners (Mafia only), what you learned, and your current choice. */
+  | {
+      kind: "mafia_role";
+      role: MafiaRole;
+      partners: string[];
+      notes: Note[];
+      lastProtected: string | null;
+      /** Mafia only: what each partner picked tonight. */
+      partnerPicks: Record<string, string | null>;
+      myChoice: { round: number; phase: "night" | "day"; target: string | null } | null;
+    };
 
 export const gameCommand = z.discriminatedUnion("action", [
   z.object({
@@ -116,7 +151,12 @@ export const gameCommand = z.discriminatedUnion("action", [
   z.object({ action: z.literal("steal") }),
   // Who among us: the author of the answer on screen.
   z.object({ action: z.literal("veto") }),
+  // Mafia: a player has seen their role.
+  z.object({ action: z.literal("ready") }),
 ]);
+
+/** Mafia: a night choice or a day vote (target null = no one / skip). */
+export const mafiaActRequest = z.object({ round: z.number().int().min(1).max(50), phase: z.enum(["night", "day"]), target: z.uuid().nullable() });
 
 export const voteRequest = z.object({ index: z.number().int().min(0).max(49), target: z.uuid() });
 
@@ -162,6 +202,10 @@ export type GameErrorCode =
   | "self_vote"
   | "already_voted"
   | "stale_round"
+  | "dead"
+  | "already_acted"
+  | "bad_target"
+  | "too_many_players"
   | "server_error";
 
 export type GameResponse = { ok: true; game: GameView } | { ok: false; error: GameErrorCode };

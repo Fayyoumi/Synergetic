@@ -12,7 +12,7 @@ The full product spec is `sahra/docs/SAHRA_SPEC.md`. **The spec wins** over this
 - Party games for Arab gatherings, hosted by **Kassa (كاسة)**, a cheeky cartoon tea glass. Positioning: "العب، نافس، واضحك مع ناسك" / "Play, compete and laugh with your people."
 - MVP for a 30-gathering pilot in Jordan: a TV/laptop **host screen** plus up to **12 phones** joining by QR code or 4-digit code (no download, no account for guests), and **solo** play on one phone.
 - MVP games: Trivia Night (solo and team), Daily challenge, Sudden death, Charades (2 teams), Who among us? (from secret prompts).
-- Phase 2 (don't build, don't block): Mafia, Who wrote it?, Do you know me?, True or made up?, Name them all, map and picture quizzes, leagues, badges beyond the MVP set, country cup, payments, native apps. Store XP now so leagues can read it later. Keep the room engine generic enough for Mafia (private per-player data).
+- Phase 2 (don't build, don't block): Who wrote it?, Do you know me?, True or made up?, Name them all, map and picture quizzes, leagues, badges beyond the MVP set, country cup, payments, native apps. Store XP now so leagues can read it later. Mafia was pulled forward at the user's request (Milestone 12).
 - Kassa's moods (set by the host): **family (عيلة)** is the default and kid-safe, **friends (شلة)** is cheeky, **roast (تحفيل)** is opt-in only and needs the host to confirm everyone is 18+. Under-18 players get Family only. In the MVP, Kassa's lines come from `content/kassa.ar.json`, not an AI model.
 
 ## Hard rules
@@ -202,10 +202,21 @@ design-reference/        PNG screenshots of every screen
 - **UI:** `components/shop/*` and `lib/shop/client.ts` (`useShop()`, one shared state). The shop page, frames on `FramedAvatar` (home card), outfits on Kassa (`<Kassa outfit>`, `MyKassa` on home; not drawn in share images), the gold theme on the host's `WeddingLights palette="gold"`, owned sticker packs in the tray, and the token balance on the home card. Kassa says the shop's intro in a speech bubble, so the page paints its main text at once (Lighthouse 100).
 - Tokens never change scores, timers or results.
 
+**Mafia (Milestone 12, pulled forward from Phase 2 at the user's request).**
+- **Logic:** `lib/game/mafia.ts` is the pure reducer (`lobby → roles → night → morning → day → verdict → night … → final`), 5–12 players.
+  - Roles (`roleDeck`): Mafia (1 up to 7 players, 2 up to 10, else 3), المختار (protects one player a night, never the same one two nights running, may protect himself), الحكيم (asks about one player: Mafia or not), أم العريف from 6 players (each morning: "one of these two is Mafia", always one Mafia + one other), الجار الفضولي from 7 (learns whether the player they watched went out: had an active role and made a real choice), the rest villagers.
+  - **Everyone picks at night** (villagers and أم العريف pick a "hunch" that does nothing), so nobody's tapping gives a role away. The night resolves when every living player has chosen, or on `timeup` after 45 s. The Mafia's target is the plurality of their picks; a tie goes to the earliest seat.
+  - **Day:** 150 s; vote for a player or skip. Exile only a single top choice with more votes than the skips. The verdict says publicly whether the exiled player was Mafia.
+  - **Win:** the village when no Mafia are left; the Mafia when they are as many as everyone else.
+  - **Points** (`POINTS`, shown as the "نقاطك بهالجولة" log): survive a night +100, the Mukhtar's save +150, the Hakim finding a Mafia +150, a non-Mafia vote for a Mafia +100, village win +200 / Mafia win +300 to the whole team. XP = points / 10 through `room_game_finish`.
+- **Server:** `lib/server/mafiaGame.ts`, dispatched by `RoomGameService`. Host commands: `start`, `advance` (roles → night, morning → day, verdict → next night), `lobby`; any player: `ready` (seen my role), `timeup`. Choices: `POST /api/rooms/[code]/act` `{ phase, round, target | null }`, checked against the player's role (`validNightTarget`, `validDayVote`) and stored one per player per phase in `mafia_actions` (`20261230000000_mafia.sql`, RLS on, no client access at all), so a dozen phones acting at once never clash on `state_version`.
+- **Secrets:** each player's `mafia_role` secret (role, Mafia partners, the partners' picks tonight, notes from الحكيم / الجار / أم العريف, the Mukhtar's last protect, my current choice) goes on their private channel at the start, after every night and to the Mafia partners on every pick; `GET /api/rooms/[code]/secret` re-syncs it. The public `MafiaPublicView` has who's alive, who has chosen (never what), the role counts, the morning and verdict news, and the roles only at the final.
+- **UI:** `components/mafia/*`. TV: Kassa narrates (night lines on dark ink), roster with connection badges, "chose" chips, timers, morning/verdict banners, "who was who" at the end. Phones: tap to see your role (sunflower card, Mafia in tomato), hide it, pick, vote, notes, the out state and the points log. Stickers and connection badges stay on every screen.
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.
-- Private data (the charades word, future Mafia roles) goes only to that player and never into public state.
+- Private data (the charades word, Mafia roles) goes only to that player and never into public state.
 - The host persists results through an API route after every question or turn, and persists `game_state`, so a refresh doesn't lose anything. Phones rejoin by device id (localStorage) plus name.
 - State machines (typed reducers in `lib/game/`):
   - Trivia: `lobby → question → reveal → scoreboard → … → final`

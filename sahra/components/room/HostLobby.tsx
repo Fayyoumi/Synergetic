@@ -22,6 +22,7 @@ import { HostNightSummary } from "./NightSummary";
 import { HostTrivia } from "@/components/trivia/HostTrivia";
 import { HostCharades } from "@/components/charades/HostCharades";
 import { HostWho } from "@/components/who/HostWho";
+import { HostMafia } from "@/components/mafia/HostMafia";
 import type { GameErrorCode } from "@/lib/rooms/game";
 import { gameApi } from "@/lib/rooms/client";
 import { useRoomGame } from "@/lib/rooms/useRoomGame";
@@ -50,6 +51,7 @@ export function HostLobby({ code }: { code: string }) {
   const { game, setGame, onAnswered, offset, refresh } = useRoomGame(code);
   const tt = useTranslations("teams");
   const ts = useTranslations("setup");
+  const tmf = useTranslations("mafia");
 
   useEffect(() => {
     let alive = true;
@@ -168,7 +170,18 @@ export function HostLobby({ code }: { code: string }) {
           <HostEmotesToggle enabled={room.emotesEnabled} onChange={(enabled) => void act({ action: "emotes", enabled })} />
           <SoundToggle large />
         </div>
-        {game.kind === "who_among_us" ? (
+        {game.kind === "mafia" ? (
+          <HostMafia
+            game={game}
+            seats={room.seats}
+            tracker={tracker}
+            offset={offset}
+            busy={busy}
+            onCommand={(action) => void command({ action })}
+            onTimeUp={() => void command({ action: "timeup", index: game.round })}
+            onEnd={() => void act({ action: "end" })}
+          />
+        ) : game.kind === "who_among_us" ? (
           <HostWho
             mood={room.mood}
             game={game}
@@ -213,7 +226,10 @@ export function HostLobby({ code }: { code: string }) {
   const playerCount = formatNumber(room.seats.length, locale);
   const displayCode = roomCode(room.code);
   const teamGame = room.game === "trivia_team" || room.game === "charades";
-  const canStart = (teamGame && room.seats.length >= 2) || (room.game === "who_among_us" && room.seats.length >= 3);
+  const canStart =
+    (teamGame && room.seats.length >= 2) ||
+    (room.game === "who_among_us" && room.seats.length >= 3) ||
+    (room.game === "mafia" && room.seats.length >= 5 && room.seats.length <= 12);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -300,7 +316,7 @@ export function HostLobby({ code }: { code: string }) {
 
           <div className="flex flex-col gap-3">
             <h2 className="display-text text-3xl">{t("chooseGame")}</h2>
-            <div className="grid grid-cols-3 gap-3" role="radiogroup">
+            <div className="grid grid-cols-4 gap-3" role="radiogroup">
               {ROOM_GAMES.map((g: RoomGame) => (
                 <button
                   key={g}
@@ -365,7 +381,7 @@ export function HostLobby({ code }: { code: string }) {
           )}
           {gameError && (
             <p role="alert" className="text-xl font-bold text-tomato">
-              {t(`errors.${gameError === "need_two_teams" || gameError === "no_questions" || gameError === "no_words" || gameError === "need_players" || gameError === "no_rounds" ? gameError : "generic"}`)}
+              {room.game === "mafia" && (gameError === "need_players" || gameError === "too_many_players") ? tmf("host.needFive") : t(`errors.${gameError === "need_two_teams" || gameError === "no_questions" || gameError === "no_words" || gameError === "need_players" || gameError === "no_rounds" ? gameError : "generic"}`)}
             </p>
           )}
 
@@ -396,6 +412,7 @@ export function HostLobby({ code }: { code: string }) {
             )}
           </div>
           {room.game === "who_among_us" && room.seats.length < 3 && <p className="text-lg text-muted">{t("errors.need_players")}</p>}
+          {room.game === "mafia" && (room.seats.length < 5 || room.seats.length > 12) && <p className="text-lg text-muted" data-testid="mafia-need">{tmf("host.needFive")}</p>}
           {teamGame && room.seats.length < 2 && <p className="text-lg text-muted">{t("needPlayers")}</p>}
         </section>
       </div>

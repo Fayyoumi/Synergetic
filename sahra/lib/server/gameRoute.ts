@@ -13,6 +13,9 @@ const STATUS: Partial<Record<GameErrorCode, number>> = {
   ended: 410,
   not_host: 403,
   not_member: 403,
+  dead: 403,
+  self_vote: 400,
+  bad_target: 400,
   server_error: 500,
 };
 

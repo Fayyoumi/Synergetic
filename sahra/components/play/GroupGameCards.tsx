@@ -7,10 +7,11 @@ import type { RoomGame } from "@/lib/rooms/api";
 import { roomsApi } from "@/lib/rooms/client";
 import { GameArt } from "./GameArt";
 
-const GAMES: { game: RoomGame; key: "teamTrivia" | "charades" | "whoAmongUs"; tone: string }[] = [
+const GAMES: { game: RoomGame; key: "teamTrivia" | "charades" | "whoAmongUs" | "mafia"; tone: string }[] = [
   { game: "trivia_team", key: "teamTrivia", tone: "bg-sunflower text-ink" },
   { game: "charades", key: "charades", tone: "bg-tomato text-cream" },
   { game: "who_among_us", key: "whoAmongUs", tone: "bg-chair text-ink" },
+  { game: "mafia", key: "mafia", tone: "bg-ink text-cream" },
 ];
 
 /** Picking a group game creates a room and opens the host screen on this device. */

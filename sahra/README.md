@@ -11,7 +11,7 @@ Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.
 | --- | --- |
 | `/` | Home. `/en` is the English version of every page. |
 | `/play/solo` | Solo trivia: classic (5 questions), daily challenge, sudden death |
-| `/play/group` | Create a room on the TV: team trivia, charades, "Who among us?" |
+| `/play/group` | Create a room on the TV: team trivia, charades, "Who among us?", Mafia |
 | `/join` and `/join/<code>` | Phones join by QR code or 4-digit code: no app, no account |
 | `/titles`, `/profile` | The titles you won, and your level, XP, streaks, badges and "delete my data" |
 | `/login` | Save your progress with an email (or Google), or sign in to your account on another device |
@@ -19,6 +19,8 @@ Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.
 | `/admin`, `/admin/pilot` | Content review and the pilot numbers (admins only) |
 
 **Kassa's lines** come from `content/kassa.ar.json`. They're imported into the `kassa_lines` table as drafts, and Kassa says only the ones an admin approved, for the room's mood (and Family lines on any night). Until a line is approved, the screens use the built-in copy from `messages/*.json`. English screens always use the built-in copy.
+
+**Mafia** (5–12 players): every phone gets a secret role (Mafia, the Mukhtar who protects, the Wise One who asks, and from 6–7 players Umm al-Arif who hears rumours and the Nosy Neighbour who watches). At night everyone picks on their phone, so nobody can tell who has a role; Kassa narrates on the TV. By day the table argues and votes. The TV never shows a role until the end. Points: surviving, saving, catching the Mafia, voting right and winning.
 
 **Stickers (emotes)**: on a night, every phone has a sticker button in the corner. A sticker pops up on the TV and on everyone's phone with the sender's name. Players can send one every 2 seconds, teasing stickers only appear on Friends or Roast nights, and the host can switch stickers off from the TV.
 

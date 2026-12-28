@@ -19,6 +19,7 @@ import { ConnBadge, ConnToasts, PlayerList, SelfConnBanner } from "./Presence";
 import { PhoneTrivia } from "@/components/trivia/PhoneTrivia";
 import { PhoneCharades } from "@/components/charades/PhoneCharades";
 import { PhoneWho } from "@/components/who/PhoneWho";
+import { PhoneMafia } from "@/components/mafia/PhoneMafia";
 import type { SecretView } from "@/lib/rooms/game";
 import { gameApi } from "@/lib/rooms/client";
 import { useRoomGame } from "@/lib/rooms/useRoomGame";
@@ -269,7 +270,33 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
           {tconn("host")}
           <ConnBadge status={hostStatus} />
         </span>
-        {game.kind === "who_among_us" ? (
+        {game.kind === "mafia" ? (
+          <PhoneMafia
+            game={game}
+            mySeatId={initial.mySeatId}
+            seats={room.seats}
+            secret={secret}
+            offset={offset}
+            onNeedSecret={() => void fetchSecret()}
+            onReady={async () => {
+              const r = await gameApi.command(room.code, { action: "ready" });
+              if (r.ok) setGame(r.game);
+            }}
+            onAct={async (phase, target) => {
+              const r = await fetch(`/api/rooms/${room.code}/act`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ phase, round: game.round, target }),
+              })
+                .then((x) => x.json())
+                .catch(() => ({ ok: false }));
+              if (r.ok) setGame(r.game);
+              void fetchSecret();
+              return r.ok || r.error === "already_acted";
+            }}
+            onTimeUp={() => void gameApi.command(room.code, { action: "timeup", index: game.round }).then((r) => r.ok && setGame(r.game))}
+          />
+        ) : game.kind === "who_among_us" ? (
           <PhoneWho
             code={room.code}
             game={game}

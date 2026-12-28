@@ -140,8 +140,8 @@
       },
       "mafia": {
         "name": "Mafia",
-        "meta": "5–12 players · local roles and a narrator",
-        "tag": "Coming soon"
+        "meta": "5–12 players · secret roles, Kassa narrates",
+        "tag": "Roles"
       },
       "charades": {
         "name": "Charades",
@@ -155,7 +155,7 @@
       }
     },
     "creating": "Setting up the room…",
-    "gamesSoonNote": "All group games are ready: Team Trivia, Charades and Who among us?"
+    "gamesSoonNote": "All group games are ready: Team Trivia, Charades, Who among us? and Mafia."
   },
   "setup": {
     "categories": "Pick categories",
@@ -353,7 +353,8 @@
     "games": {
       "trivia_team": "Team Trivia",
       "charades": "Charades",
-      "who_among_us": "Who among us?"
+      "who_among_us": "Who among us?",
+      "mafia": "Mafia"
     },
     "teams": "Teams",
     "teamTap": "Tap a team to switch",
@@ -860,5 +861,142 @@
       "back": "Back to the shop",
       "notFound": "We couldn't find this order."
     }
+  },
+  "mafia": {
+    "title": "Mafia",
+    "teams": {
+      "village": "Village team",
+      "mafia": "Mafia team"
+    },
+    "roles": {
+      "mafia": {
+        "name": "The Mafia",
+        "desc": "Each night you and your partners take one neighbour out of the game. By day, keep your cover!"
+      },
+      "mukhtar": {
+        "name": "The Mukhtar",
+        "desc": "The head of the neighbourhood. Each night you protect one neighbour from the Mafia. You can't protect the same person two nights in a row."
+      },
+      "hakim": {
+        "name": "The Wise One",
+        "desc": "Each night you ask about one neighbour and learn whether they're Mafia."
+      },
+      "nosy": {
+        "name": "The Nosy Neighbour",
+        "desc": "Each night you watch one neighbour and learn whether they left their house."
+      },
+      "umm_arif": {
+        "name": "Umm al-Arif",
+        "desc": "You hear the gossip: each morning you learn that one of two people is Mafia."
+      },
+      "villager": {
+        "name": "A neighbour",
+        "desc": "No night power, but your vote by day matters. Watch, argue and vote well."
+      }
+    },
+    "phase": {
+      "roles": "Night {n}",
+      "night": "Night {n}",
+      "morning": "Day {n}",
+      "day": "Day {n}",
+      "verdict": "Result",
+      "final": "Result"
+    },
+    "inGame": "In this game: {list}",
+    "roleCount": "{role} ×{n}",
+    "revealTitle": "Night falls on the neighbourhood…",
+    "revealBody": "{n} players. Hide your screen and see your role.",
+    "revealButton": "Tap to see your role",
+    "onlyYou": "Only you can see this",
+    "hideButton": "Ready, hide my role",
+    "partners": "Your partners: {names}",
+    "waitingReady": "Waiting for everyone to see their role ({done} of {total})",
+    "ask": {
+      "mafia": "Who do you take out tonight?",
+      "mukhtar": "Who do you protect tonight?",
+      "hakim": "Who do you ask about tonight?",
+      "nosy": "Who do you watch tonight?",
+      "umm_arif": "Who do you suspect?",
+      "villager": "Who do you suspect?"
+    },
+    "hunchNote": "Your pick here doesn't change the game, but everyone taps their phone so nobody can tell who has a role.",
+    "noOne": "No one",
+    "confirm": "Lock in my choice",
+    "chooseFirst": "Pick someone first",
+    "chosen": "You picked {name}. Wait for the morning…",
+    "chosenNone": "You picked no one. Wait for the morning…",
+    "partnerPicked": "{name} picked {target}",
+    "partnerNone": "{name} picked no one",
+    "lastProtected": "You protected {name} last night, so you can't protect them tonight.",
+    "notesTitle": "What you know",
+    "note": {
+      "checkYes": "Night {n}: {name} is Mafia!",
+      "checkNo": "Night {n}: {name} is not Mafia.",
+      "watchOut": "Night {n}: {name} left their house.",
+      "watchIn": "Night {n}: {name} stayed home.",
+      "rumour": "Morning {n}: word is one of these is Mafia: {a} or {b}."
+    },
+    "morning": {
+      "savedTitle": "Good morning, neighbours!",
+      "savedBody": "The Mafia went after {name} tonight, but the Mukhtar was protecting them. Nobody's out!",
+      "killedTitle": "A sad morning…",
+      "killedBody": "The Mafia took {name} out of the game.",
+      "quietTitle": "A quiet night",
+      "quietBody": "Nobody went out tonight."
+    },
+    "dayTitle": "Who's the Mafia?",
+    "dayBody": "Talk it over, then vote. Whoever gets the most votes is out.",
+    "vote": "Lock in my vote",
+    "skip": "Don't vote anyone out",
+    "voted": "Voted. Waiting for the others…",
+    "verdict": {
+      "mafiaTitle": "{name} was Mafia!",
+      "innocentTitle": "{name} was innocent!",
+      "innocentBody": "The Mafia is still among you… and night is coming.",
+      "mafiaBody": "But there's more Mafia among you.",
+      "noneTitle": "Nobody's out",
+      "noneBody": "The votes were tied, or most of you didn't want anyone out."
+    },
+    "tally": "{name}: {n}",
+    "skips": "Didn't vote anyone out: {n}",
+    "outTitle": "You're out of the game",
+    "outBody": "Watch quietly, and don't help anyone!",
+    "watching": "The game started before you arrived. Watch the screen; you'll play the next round.",
+    "final": {
+      "village": "The village wins!",
+      "mafia": "The Mafia wins!",
+      "villageBody": "You caught every Mafia. Nothing gets past you!",
+      "mafiaBody": "The Mafia now match the village. Kassa says: “Look them in the eye next time.”",
+      "whoWasWho": "Who was who",
+      "yourRole": "Your role: {role}",
+      "yourPoints": "Your points this round",
+      "total": "Total",
+      "out": "Out"
+    },
+    "reason": {
+      "survive": "Survived night {n}",
+      "protect": "Protected {name} from the Mafia",
+      "reveal": "Found out {name} is Mafia",
+      "vote": "Voted right on {name}",
+      "villageWin": "The village won",
+      "mafiaWin": "The Mafia won"
+    },
+    "host": {
+      "nightLine": "Everyone close your eyes… Mafia, Mukhtar, Wise One and Nosy Neighbour: wake up and choose on your phones.",
+      "rolesLine": "Everyone look at your role on your phone, and keep it hidden.",
+      "dayLine": "The sun is up. Talk it over: who among you is the Mafia?",
+      "acted": "{done} of {total} have chosen",
+      "votedCount": "{done} of {total} have voted",
+      "seconds": "{s} s",
+      "startNight": "Start the night",
+      "toDay": "Time to talk",
+      "nextNight": "On to the night",
+      "newRound": "New round",
+      "alive": "Still in",
+      "outBadge": "Out",
+      "needFive": "Mafia needs at least 5 players (and at most 12).",
+      "done": "Done"
+    },
+    "listSep": ", "
   }
 }
