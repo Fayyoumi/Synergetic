@@ -189,6 +189,11 @@ design-reference/        PNG screenshots of every screen
   - Email confirmation is on (locally too), so nobody can claim an address they don't own. Locally every email lands in Mailpit at http://127.0.0.1:54324 (`tests/e2e/account.spec.ts` reads it).
   - `/api/me` returns `email` for signed-in players. Sign out reloads into a fresh guest.
 
+**Emotes (Milestone 10).**
+- **Catalog and rules:** `lib/game/emotes.ts` (pure, tested). Our own flat stickers (no emoji): word stickers (text in `messages` `emotes.items.*`) and Kassa faces. Each has a `mood` (never shown in a cheekier room than it allows) and a `pack` (`free` for now; shop packs need ownership, Milestone 11). 6 Family stickers + 2 Friends-only teasing ones are free.
+- **Server:** `POST /api/rooms/[code]/emote` → `RoomService.emote()`. Only seated players; refused when the host turned stickers off (`rooms.emotes_enabled`, host action `emotes`), when the mood doesn't allow it, or within 2 s of that seat's last sticker. The rate limit is one atomic UPDATE in `public.emote_claim(seat, gap_ms)` (service role only), so two quick taps can't both pass. Then it broadcasts `emote` `{ key, seatId, emote }` and logs `emote_sent`.
+- **UI:** `components/emotes/*`. Phones: a sticker button in the bottom-end corner (`EmoteTray`, lobby and every game screen) showing only tonight's allowed stickers. TV and phones: `EmoteLayer` pops stickers with the sender's name in a band across the top-middle (under the lights), for 3.2 s, max 8 at once (`useFloaters`). It must never cover a question, the answers or a connection badge. The host's switch is in the lobby and in the game header (`HostEmotesToggle`).
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.
