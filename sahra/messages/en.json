@@ -680,7 +680,6 @@
     "guestPlaying": "Playing as a guest",
     "saveProgress": "Save your progress: make an account",
     "levelUp": "Level up!",
-    "levelUpBody": "You're now level {level} · {rank}",
     "xpGained": "+{xp} XP",
     "ranks": {
       "newcomer": "Newcomer",

@@ -680,7 +680,6 @@
     "guestPlaying": "بتلعب كضيف",
     "saveProgress": "احفظ تقدّمك واعمل حساب",
     "levelUp": "طلعت مستوى!",
-    "levelUpBody": "صرت بالمستوى {level} · {rank}",
     "xpGained": "+{xp} خبرة",
     "ranks": {
       "newcomer": "مبتدئ",

@@ -12,7 +12,7 @@ import type { SummaryView } from "@/lib/solo/api";
 import { Confetti } from "@/components/fx/Confetti";
 import { CountUp } from "@/components/fx/CountUp";
 import { LevelBadge, XpBar } from "@/components/level/LevelBadge";
-import { levelFor, levelsGained } from "@/lib/game/levels";
+import { levelsGained } from "@/lib/game/levels";
 import { useProfile } from "@/lib/profile/client";
 
 /** End of a solo game: score, correct count, best streak, XP, badges, play again / share. */
@@ -39,7 +39,6 @@ export function ResultsScreen({
   const profile = useProfile();
   const xpAfter = profile?.ok ? profile.profile.totalXp : null;
   const levelUp = xpAfter !== null && levelsGained(xpAfter - summary.xp, xpAfter) > 0;
-  const after = xpAfter !== null ? levelFor(xpAfter) : null;
   const kassaLine = summary.badges.includes("perfect_round")
     ? say("perfect_round", "family", summary.points)
     : say(summary.correct > 0 ? "final_winner" : "timeout", "family", summary.points);
@@ -80,9 +79,9 @@ export function ResultsScreen({
       <section className="flex items-center gap-3 rounded-[22px] ink-border bg-paper p-4" data-testid="level-progress" aria-live="polite">
         <LevelBadge xp={xpAfter ?? 0} size={60} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          {levelUp && after ? (
+          {levelUp ? (
             <p className="anim-pop display-text text-2xl text-tomato" data-testid="level-up">
-              {tl("levelUp")} <span className="text-base text-ink">{tl("levelUpBody", { level: fmt(after.level), rank: tl(`ranks.${after.rank}`) })}</span>
+              {tl("levelUp")}
             </p>
           ) : (
             <p className="text-sm font-bold text-chair">{tl("xpGained", { xp: fmt(summary.xp) })}</p>
