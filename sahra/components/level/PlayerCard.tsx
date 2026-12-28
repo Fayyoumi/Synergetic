@@ -9,6 +9,9 @@ import { TokenAmount } from "@/components/shop/Coin";
 import { FramedAvatar } from "@/components/shop/FramedAvatar";
 import { useLocale } from "next-intl";
 import { LevelBadge, XpBar } from "./LevelBadge";
+import { TierBadge } from "@/components/leagues/TierBadge";
+import { tierName } from "@/lib/game/leagues";
+import { useLeague } from "@/lib/leagues/client";
 
 /**
  * Home-screen player card: avatar, name, level ring and XP bar, plus a nudge for guests
@@ -21,6 +24,9 @@ export function PlayerCard() {
   const locale = useLocale();
   const result = useProfile();
   const shop = useShop();
+  const tl = useTranslations("leagues");
+  const { league } = useLeague();
+  const inLeague = league?.access === "ok";
   const profile = result?.ok ? result.profile : null;
   const xp = profile?.totalXp ?? 0;
   const name = profile?.displayName || tp("guest");
@@ -45,6 +51,16 @@ export function PlayerCard() {
         <LevelBadge xp={xp} size={52} />
       </div>
       <XpBar xp={xp} tone="dark" />
+      <Link href="/leagues" className="inline-flex min-h-11 items-center gap-2 rounded-[14px] bg-cream/10 px-3 font-bold ring-1 ring-cream/30" data-testid="home-league">
+        <TierBadge tier={inLeague ? league.tier : null} size={24} />
+        <span className="flex-1">{tl("homeLink")}</span>
+        <span className="text-sm text-sunflower">
+          {inLeague ? (league.myRank ? tl("myRank", { rank: formatNumber(league.myRank, locale), total: formatNumber(league.standings.length, locale) }) : tl(`tiers.${tierName(league.tier)}`)) : ""}
+        </span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="flip-rtl" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+      </Link>
       {profile?.isGuest !== false && (
         <Link href="/login" className="inline-flex min-h-11 items-center justify-between gap-2 rounded-[14px] bg-sunflower px-4 font-bold text-ink chunky" data-testid="save-progress">
           <span>{t("saveProgress")}</span>

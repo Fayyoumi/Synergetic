@@ -14,6 +14,9 @@ import { CountUp } from "@/components/fx/CountUp";
 import { LevelBadge, XpBar } from "@/components/level/LevelBadge";
 import { levelsGained } from "@/lib/game/levels";
 import { useProfile } from "@/lib/profile/client";
+import { Link } from "@/i18n/navigation";
+import { TierBadge } from "@/components/leagues/TierBadge";
+import { useLeague } from "@/lib/leagues/client";
 
 /** End of a solo game: score, correct count, best streak, XP, badges, play again / share. */
 export function ResultsScreen({
@@ -35,6 +38,8 @@ export function ResultsScreen({
   const ts = useTranslations("share");
   const say = useKassa();
   const tl = useTranslations("levels");
+  const tlg = useTranslations("leagues");
+  const { league } = useLeague();
   // The profile is read after the game is saved, so its XP already includes this round.
   const profile = useProfile();
   const xpAfter = profile?.ok ? profile.profile.totalXp : null;
@@ -89,6 +94,14 @@ export function ResultsScreen({
           <XpBar xp={xpAfter ?? 0} />
         </div>
       </section>
+
+      <Link href="/leagues" className="flex min-h-14 items-center gap-3 rounded-[18px] ink-border bg-paper px-4 font-bold chunky" data-testid="results-league">
+        <TierBadge tier={league?.access === "ok" ? league.tier : null} size={30} />
+        <span className="flex-1">{tlg("resultsLink")}</span>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="flip-rtl" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+      </Link>
 
       {summary.badges.length > 0 && (
         <section aria-labelledby="badges-title" className="flex flex-col gap-2">

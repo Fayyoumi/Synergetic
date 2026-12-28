@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { localDate } from "@/lib/game/dayStreak";
-import { canPayMoney, checkBuy, checkEquip, earnedRewards, itemById, packById, CURRENCY, type EquipSlot } from "@/lib/game/shop";
+import { canPayMoney, checkEquip, earnedRewards, itemById, packById, CURRENCY, type EquipSlot } from "@/lib/game/shop";
 import type { OrderView, ShopErrorCode, ShopState } from "@/lib/shop/api";
 import { logEvent } from "./events";
 import { getPaymentProvider } from "./payments";
@@ -70,10 +70,8 @@ export class ShopService {
   async buy(itemId: string): Promise<Result<ShopState>> {
     const item = itemById(itemId);
     if (!item) return { ok: false, error: "unknown_item" };
-    const before = await this.state();
-    const check = checkBuy(itemId, new Set(before.owned), before.tokens);
-    if (check === "owned" || check === "poor") return { ok: false, error: check };
-    // The database re-checks ownership and balance under a row lock.
+    // Only the database decides, under a row lock: an earlier read of the wallet and the items
+    // could straddle a parallel purchase and give the wrong reason ("poor" instead of "owned").
     const { data, error } = await this.db.rpc("shop_buy", { p_profile: this.userId, p_item: item.id, p_price: item.price });
     if (error) throw error;
     if (data !== "ok") return { ok: false, error: data === "owned" ? "owned" : "poor" };

@@ -13,6 +13,7 @@ Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.
 | `/play/solo` | Solo trivia: classic (5 questions), daily challenge, sudden death |
 | `/play/group` | Create a room on the TV: team trivia, charades, "Who among us?", Mafia |
 | `/join` and `/join/<code>` | Phones join by QR code or 4-digit code: no app, no account |
+| `/leagues` | The weekly league: your tier, this week's group of up to 30, who goes up and down on Friday (18+) |
 | `/titles`, `/profile` | The titles you won, and your level, XP, streaks, badges and "delete my data" |
 | `/login` | Save your progress with an email (or Google), or sign in to your account on another device |
 | `/night/<code>` | After the night: the titles with share buttons |
@@ -21,6 +22,8 @@ Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.
 **Kassa's lines** come from `content/kassa.ar.json`. They're imported into the `kassa_lines` table as drafts, and Kassa says only the ones an admin approved, for the room's mood (and Family lines on any night). Until a line is approved, the screens use the built-in copy from `messages/*.json`. English screens always use the built-in copy.
 
 **Mafia** (5–12 players): every phone gets a secret role (Mafia, the Mukhtar who protects, the Wise One who asks, and from 6–7 players Umm al-Arif who hears rumours and the Nosy Neighbour who watches). At night everyone picks on their phone, so nobody can tell who has a role; Kassa narrates on the TV. By day the table argues and votes. The TV never shows a role until the end. Points: surviving, saving, catching the Mafia, voting right and winning.
+
+**Weekly leagues** (18+, from your birth year): every game's XP counts toward this week's league (Friday to Thursday, Amman time). You join a group of up to 30 at your tier with your first XP of the week. Every Friday the top 5 move up (Bronze → Silver → Gold → Diamond → Legend) and the bottom 5 move down; small groups move a third each way. The nightly job does the Friday move, and the league page does it too if the job hasn't run.
 
 **Stickers (emotes)**: on a night, every phone has a sticker button in the corner. A sticker pops up on the TV and on everyone's phone with the sender's name. Players can send one every 2 seconds, teasing stickers only appear on Friends or Roast nights, and the host can switch stickers off from the TV.
 

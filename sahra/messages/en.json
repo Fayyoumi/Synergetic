@@ -998,5 +998,46 @@
       "done": "Done"
     },
     "listSep": ", "
+  },
+  "leagues": {
+    "title": "Weekly league",
+    "tiers": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "diamond": "Diamond",
+      "legend": "Legend"
+    },
+    "tierLeague": "{tier} league",
+    "endsIn": "Ends in {days} d {hours} h",
+    "endsInHours": "Ends in {hours} h",
+    "myRank": "Your place: {rank} of {total}",
+    "myXp": "Your XP this week: {xp}",
+    "xp": "{xp} XP",
+    "rules": "Every Friday the top {up} move up a league and the bottom {down} move down. XP from every game counts.",
+    "rulesNoDown": "Every Friday the top {up} move up a league. XP from every game counts.",
+    "upZone": "Moving up",
+    "downZone": "Moving down",
+    "you": "You",
+    "ladder": "League ladder",
+    "current": "Your league",
+    "notJoinedTitle": "You're not in this week's league yet",
+    "notJoinedBody": "Play any game and you'll join a league of up to 30 players at your level. Weeks start every Friday.",
+    "play": "Let's play",
+    "minorTitle": "Leagues are for adults",
+    "minorBody": "Public leagues are for players over 18. Every game is still yours, and Kassa is waiting!",
+    "needsYearTitle": "Leagues are for over-18s",
+    "needsYearBody": "Add your birth year on your profile, and you'll join the league with your next game.",
+    "addYear": "Add my birth year",
+    "last": {
+      "up": "You moved up to the {tier} league!",
+      "down": "You moved down to the {tier} league. You'll be back!",
+      "stay": "You stayed in the {tier} league.",
+      "rank": "You finished last week in place {rank}."
+    },
+    "homeLink": "Weekly league",
+    "resultsLink": "See your league place",
+    "rulesNoUp": "You're in the top league! Every Friday the bottom {down} move down, so stay up there. XP from every game counts.",
+    "intro": "A new league every week! Every game you play earns XP, and the best move up a tier every Friday."
   }
 }
