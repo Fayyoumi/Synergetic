@@ -5,7 +5,10 @@ type Props = {
   /** "phone" draws 2 sags (390 wide); "wide" draws 4 sags for host screens. */
   variant?: "phone" | "wide";
   className?: string;
+  /** "gold" is the TV theme from the shop (cosmetic). */
+  palette?: "classic" | "gold";
 };
+const GOLD_COLOURS = ["#FFC93C", "#F2A900", "#FFE08A"] as const;
 
 const TOP = 6;
 const SAG = 30; // control-point depth; the wire's lowest point is TOP + SAG / 2
@@ -19,7 +22,8 @@ function wireY(t: number): number {
  * Decorative wedding string lights: a sagging wire with coloured bulbs.
  * Bulbs hang at the quarter points of each sag so they follow the curve.
  */
-export function WeddingLights({ variant = "phone", className }: Props) {
+export function WeddingLights({ variant = "phone", className, palette = "classic" }: Props) {
+  const colours = palette === "gold" ? GOLD_COLOURS : BULB_COLOURS;
   const segments = variant === "wide" ? 4 : 2;
   const segmentWidth = 195;
   const width = segments * segmentWidth;
@@ -33,7 +37,7 @@ export function WeddingLights({ variant = "phone", className }: Props) {
       bulbs.push({
         x: x0 + segmentWidth * t,
         y: wireY(t),
-        colour: BULB_COLOURS[bulbs.length % BULB_COLOURS.length],
+        colour: colours[bulbs.length % colours.length],
       });
     }
   }
@@ -44,6 +48,7 @@ export function WeddingLights({ variant = "phone", className }: Props) {
       className={`lights-anim block w-full h-auto ${className ?? ""}`}
       aria-hidden="true"
       focusable="false"
+      data-palette={palette}
     >
       <path d={wire} fill="none" stroke={INK} strokeWidth="2" />
       <g stroke={INK} strokeWidth="2">

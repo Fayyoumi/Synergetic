@@ -18,6 +18,7 @@ import {
 import { logEvent } from "./events";
 import { RoomGameService } from "./roomGame";
 import { EMOTE_GAP_MS, checkEmote } from "@/lib/game/emotes";
+import { ownedStickerPacks } from "@/lib/game/shop";
 
 const filterName = createTextFilter(blocklist);
 const ROOM_TTL_MS = 6 * 60 * 60 * 1000;
@@ -223,7 +224,9 @@ export class RoomService {
       .is("removed_at", null)
       .maybeSingle<{ id: string }>();
     if (!seat) return { ok: false, error: "not_seated" };
-    if (checkEmote(emote, room.mood) !== "ok") return { ok: false, error: "emote_not_allowed" };
+    const { data: owned } = await this.db.from("owned_items").select("item_id").eq("profile_id", this.userId);
+    const packs = ownedStickerPacks((owned ?? []).map((o: { item_id: string }) => o.item_id));
+    if (checkEmote(emote, room.mood, packs) !== "ok") return { ok: false, error: "emote_not_allowed" };
     const { data: claimed, error } = await this.db.rpc("emote_claim", { p_seat: seat.id, p_gap_ms: EMOTE_GAP_MS });
     if (error) throw error;
     if (!claimed) return { ok: false, error: "emote_too_fast" };

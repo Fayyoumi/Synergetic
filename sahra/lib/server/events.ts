@@ -15,6 +15,12 @@ export type EventName =
   | "prompt_skipped"
   | "question_reported"
   | "room_ended"
+  | "tokens_earned"
+  | "item_bought"
+  | "item_equipped"
+  | "order_created"
+  | "order_paid"
+  | "order_cancelled"
   | "emote_sent";
 
 /** Best-effort analytics insert. Never throws: analytics must not break a game. */

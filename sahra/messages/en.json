@@ -40,7 +40,7 @@
     "termsTitle": "Terms of use",
     "draftNotice": "Placeholder text: TODO: lawyer review",
     "privacyBody": "This is placeholder privacy text. Secret answers are shown only to the people at that gathering and are deleted after 30 days unless the group saves them. You can delete your data from your profile at any time.",
-    "termsBody": "This is placeholder terms text. Sahra is a game for fun: there are no cash prizes and no paid entry."
+    "termsBody": "This is placeholder terms text. Sahra is a game for fun: there are no cash prizes and no paid entry. Sahra is free. The shop is optional: fixed prices in JOD including tax, no mystery boxes, no betting tokens, no cashing out and no sending tokens to anyone. Buying tokens with money is for players aged 18 or over with a saved account. Purchases are cosmetic and never change a result. The refund policy will be written before the shop opens."
   },
   "design": {
     "title": "Design guide",
@@ -74,7 +74,8 @@
     "home": "Home",
     "play": "Play",
     "profile": "Profile",
-    "titles": "Titles"
+    "titles": "Titles",
+    "shop": "Shop"
   },
   "categories": {
     "geo": "Geography",
@@ -752,7 +753,112 @@
       "kassa_laugh": "Kassa laughing",
       "kassa_shock": "Kassa shocked",
       "easy": "Too easy!",
-      "focus": "Focus!"
+      "focus": "Focus!",
+      "hala": "Hello there!",
+      "zalameh": "Come on, man!",
+      "aash": "Respect!",
+      "bijannen": "Amazing!",
+      "kassa_cheeky": "Kassa winking",
+      "kassa_sad": "Kassa sad"
+    }
+  },
+  "shop": {
+    "title": "Shop",
+    "intro": "Everything here is for fun and looks. It never changes a score.",
+    "balanceLabel": "Your tokens: {count}",
+    "balance": "Your tokens",
+    "sections": {
+      "packs": "Tokens",
+      "stickers": "Stickers",
+      "frame": "Picture frames",
+      "outfit": "Kassa outfits",
+      "theme": "TV themes"
+    },
+    "packs": {
+      "handful": "Handful",
+      "glass": "Glass",
+      "teapot": "Teapot",
+      "tray": "Tray"
+    },
+    "packTokens": "{count} tokens",
+    "bonus": "+{pct}% extra",
+    "priceNote": "Fixed prices, tax included. No mystery boxes or surprises: you see what you get before you pay.",
+    "price": "{price} tokens",
+    "buy": "Buy",
+    "owned": "Owned",
+    "use": "Use",
+    "using": "In use",
+    "takeOff": "Take off",
+    "confirmTitle": "Buy “{name}”?",
+    "confirmBody": "{price} tokens will come off your balance. It's just for looks and doesn't change the game.",
+    "confirm": "Buy",
+    "cancel": "Not now",
+    "poor": "Not enough tokens yet. Play more to earn some.",
+    "bought": "“{name}” is yours!",
+    "earnedNow": "+{count} tokens for playing!",
+    "earnTitle": "How to earn free tokens",
+    "earnLevel": "Each new level",
+    "earnDaily": "Each daily challenge",
+    "earnStreak": "Every 7 days in a row",
+    "earnAmount": "+{count}",
+    "money": {
+      "needs_account": "Save your progress with an account before buying tokens, so your purchases are never lost.",
+      "needs_birth_year": "Add your birth year on your profile before buying tokens.",
+      "minor": "Buying tokens with money is for adults only (18+). You can still earn free tokens and spend them.",
+      "payments_off": "Payments are coming soon. For now you can earn free tokens."
+    },
+    "saveAccount": "Save my progress",
+    "goProfile": "Profile",
+    "testBanner": "Test mode: no real money",
+    "previewSticker": "Preview",
+    "items": {
+      "stickers_jordan": {
+        "name": "Jordanian sayings",
+        "desc": "4 stickers for the night."
+      },
+      "stickers_kassa": {
+        "name": "Kassa faces",
+        "desc": "Kassa winking and Kassa sad."
+      },
+      "frame_gold": {
+        "name": "Gold frame",
+        "desc": "Around your picture on the home screen and profile."
+      },
+      "frame_chair": {
+        "name": "Café chair frame",
+        "desc": "Turquoise, like the café chairs."
+      },
+      "frame_lights": {
+        "name": "Wedding lights frame",
+        "desc": "Coloured bulbs around your picture."
+      },
+      "outfit_shemagh": {
+        "name": "Shemagh",
+        "desc": "Kassa in a shemagh and agal."
+      },
+      "outfit_cap": {
+        "name": "Graduation cap",
+        "desc": "For the smartest one at the party."
+      },
+      "theme_gold": {
+        "name": "Gold lights",
+        "desc": "Gold lights on the TV screen when you host."
+      }
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again."
+    },
+    "checkout": {
+      "title": "Checkout (test)",
+      "body": "This is a test checkout. No money will be taken.",
+      "summary": "{name}: {tokens} tokens",
+      "total": "Total: {price}",
+      "pay": "Pay (test)",
+      "cancel": "Cancel order",
+      "paid": "Tokens added! Your balance is now {count}.",
+      "cancelled": "Order cancelled. Nothing was charged.",
+      "back": "Back to the shop",
+      "notFound": "We couldn't find this order."
     }
   }
 }

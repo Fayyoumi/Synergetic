@@ -8,5 +8,7 @@ cat > .env.local <<ENV
 NEXT_PUBLIC_SUPABASE_URL=$API_URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
+# Local only: the shop's test payment provider (no real money; refused on Vercel production).
+PAYMENTS_PROVIDER=test
 ENV
 echo "Wrote .env.local for the local Supabase at $API_URL"

@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { EMOTE_GAP_MS, availableEmotes, type Mood } from "@/lib/game/emotes";
+import { ownedStickerPacks } from "@/lib/game/shop";
+import { useShop } from "@/lib/shop/client";
 import type { EmoteResponse } from "@/lib/rooms/api";
 import { Sticker } from "./Sticker";
 
@@ -26,6 +28,7 @@ async function sendEmote(code: string, emote: string): Promise<EmoteResponse> {
 export function EmoteTray({ code, mood, enabled }: { code: string; mood: Mood; enabled: boolean }) {
   const t = useTranslations("emotes");
   const ti = useTranslations("emotes.items");
+  const shop = useShop();
   const [open, setOpen] = useState(false);
   const [cooling, setCooling] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -42,7 +45,7 @@ export function EmoteTray({ code, mood, enabled }: { code: string; mood: Mood; e
   }, [note]);
 
   if (!enabled) return null;
-  const list = availableEmotes(mood);
+  const list = availableEmotes(mood, ownedStickerPacks(shop?.owned ?? []));
 
   const send = async (id: string) => {
     setCooling(true);

@@ -67,11 +67,52 @@ type Props = {
   className?: string;
   /** Idle animation: a gentle bob, rising steam and blinking (off with reduced motion). */
   animated?: boolean;
+  /** A shop outfit (cosmetic): "outfit_shemagh" or "outfit_cap". Not drawn in share images. */
+  outfit?: string | null;
 };
 
-export function Kassa({ mood = "cheeky", size = 120, label, className, animated = true }: Props) {
+const TOMATO = "#E8412C";
+
+/** Outfits sit on Kassa's rim (y = 60) and replace the steam. */
+function Outfit({ id, patternId }: { id: string; patternId: string }) {
+  if (id === "outfit_cap") {
+    return (
+      <g data-outfit="outfit_cap">
+        <path d="M68 50 L68 64 Q100 76 132 64 L132 50 Z" fill={INK} />
+        <path d="M100 26 L166 46 L100 66 L34 46 Z" fill={INK} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+        <path d="M100 46 L152 52 L152 76" fill="none" stroke="#FFC93C" strokeWidth="4" strokeLinecap="round" />
+        <rect x="146" y="74" width="12" height="14" rx="3" fill="#FFC93C" stroke={INK} strokeWidth="3" />
+      </g>
+    );
+  }
+  if (id === "outfit_shemagh") {
+    return (
+      <g data-outfit="outfit_shemagh">
+        <defs>
+          <pattern id={patternId} width="12" height="12" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" fill="#FFFFFF" />
+            <path d="M0 6h12M6 0v12" stroke={TOMATO} strokeWidth="3" />
+          </pattern>
+        </defs>
+        <path
+          d="M48 74 Q46 28 100 24 Q154 28 152 74 L158 112 Q150 116 142 106 L138 76 Q100 64 62 76 L58 106 Q50 116 42 112 Z"
+          fill={`url(#${patternId})`}
+          stroke={INK}
+          strokeWidth="5"
+          strokeLinejoin="round"
+        />
+        <ellipse cx="100" cy="44" rx="44" ry="9" fill="none" stroke={INK} strokeWidth="7" />
+      </g>
+    );
+  }
+  return null;
+}
+
+export function Kassa({ mood = "cheeky", size = 120, label, className, animated = true, outfit }: Props) {
   // useId keeps the clipPath id unique when several Kassas share a page.
-  const clipId = `kassa-glass-${useId().replace(/:/g, "")}`;
+  const uid = useId().replace(/:/g, "");
+  const clipId = `kassa-glass-${uid}`;
+  const wearing = outfit === "outfit_cap" || outfit === "outfit_shemagh" ? outfit : null;
   const face = faces[mood];
   const decorative = !label;
 
@@ -82,6 +123,7 @@ export function Kassa({ mood = "cheeky", size = 120, label, className, animated 
       height={size}
       className={`${animated ? "kassa-anim" : ""} ${className ?? ""}`}
       data-mood={mood}
+      data-outfit={wearing ?? undefined}
       {...(decorative
         ? { "aria-hidden": true }
         : { role: "img", "aria-label": label })}
@@ -91,11 +133,13 @@ export function Kassa({ mood = "cheeky", size = 120, label, className, animated 
           <path d={GLASS} />
         </clipPath>
       </defs>
-      <g className="kassa-steam" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round">
-        <path d="M85 44 C75 34 95 24 85 12" />
-        <path d="M100 44 C90 31 110 21 100 6" />
-        <path d="M115 44 C105 34 125 24 115 12" />
-      </g>
+      {!wearing && (
+        <g className="kassa-steam" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round">
+          <path d="M85 44 C75 34 95 24 85 12" />
+          <path d="M100 44 C90 31 110 21 100 6" />
+          <path d="M115 44 C105 34 125 24 115 12" />
+        </g>
+      )}
       <ellipse cx="100" cy="214" rx="72" ry="14" fill="#12A6A0" stroke={INK} strokeWidth="5" />
       <g className="kassa-body">
       <path d={GLASS} fill="#FFFDF7" />
@@ -120,6 +164,7 @@ export function Kassa({ mood = "cheeky", size = 120, label, className, animated 
       {face.mouth.kind === "oval" && (
         <ellipse cx={face.mouth.cx} cy={face.mouth.cy} rx={face.mouth.rx} ry={face.mouth.ry} fill={INK} />
       )}
+      {wearing && <Outfit id={wearing} patternId={`kassa-cloth-${uid}`} />}
       </g>
     </svg>
   );

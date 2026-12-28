@@ -37,3 +37,11 @@ export function formatPoints(value: number, locale: string): string {
 export function roomCode(code: string): string {
   return toWesternDigits(code);
 }
+
+/** A price in fils (1 JOD = 1000 fils) shown with 2 decimals: "٠٫٩٩ د.أ" / "JOD 0.99". */
+export function formatPrice(fils: number, locale: string): string {
+  const western = (fils / 1000).toFixed(2);
+  if (locale !== "ar") return `JOD ${western}`;
+  // Arabic decimal separator is U+066B.
+  return `${toArabicDigits(western.replace(".", "\u066B"))} د.أ`;
+}

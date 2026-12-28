@@ -3,7 +3,7 @@
  * Pure data and rules (no React or Next imports). Labels live in messages `emotes.items.*`.
  *
  * Every emote is sent through the server (`POST /api/rooms/[code]/emote`), which checks
- * the room's mood, ownership (the free set for now; shop packs in Milestone 11), the host's
+ * the room's mood, ownership (the free set, plus shop packs the player owns), the host's
  * on/off switch and a per-player rate limit, then broadcasts it.
  */
 
@@ -28,7 +28,7 @@ export type Emote = {
   tone: EmoteTone;
   /** The least cheeky room mood it may be used in. */
   mood: Mood;
-  /** "free" for everyone; anything else is a shop pack (Milestone 11). */
+  /** "free" for everyone; anything else is a shop item id (a sticker pack). */
   pack: string;
 };
 
@@ -42,6 +42,13 @@ export const EMOTES: readonly Emote[] = [
   // Teasing: only on Friends or Roast nights.
   { id: "easy", kind: "word", tone: "ink", mood: "friends", pack: "free" },
   { id: "focus", kind: "word", tone: "sunflower", mood: "friends", pack: "free" },
+  // Shop packs (bought with tokens; see lib/game/shop.ts).
+  { id: "hala", kind: "word", tone: "chair", mood: "family", pack: "stickers_jordan" },
+  { id: "zalameh", kind: "word", tone: "sunflower", mood: "family", pack: "stickers_jordan" },
+  { id: "aash", kind: "word", tone: "tomato", mood: "family", pack: "stickers_jordan" },
+  { id: "bijannen", kind: "word", tone: "paper", mood: "family", pack: "stickers_jordan" },
+  { id: "kassa_cheeky", kind: "kassa", face: "cheeky", tone: "sunflower", mood: "family", pack: "stickers_kassa" },
+  { id: "kassa_sad", kind: "kassa", face: "sad", tone: "chair", mood: "family", pack: "stickers_kassa" },
 ];
 
 export const EMOTE_IDS = EMOTES.map((e) => e.id);

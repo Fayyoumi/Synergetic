@@ -3,6 +3,11 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useProfile } from "@/lib/profile/client";
+import { formatNumber } from "@/lib/i18n/digits";
+import { useShop } from "@/lib/shop/client";
+import { TokenAmount } from "@/components/shop/Coin";
+import { FramedAvatar } from "@/components/shop/FramedAvatar";
+import { useLocale } from "next-intl";
 import { LevelBadge, XpBar } from "./LevelBadge";
 
 /**
@@ -12,7 +17,10 @@ import { LevelBadge, XpBar } from "./LevelBadge";
 export function PlayerCard() {
   const t = useTranslations("levels");
   const tp = useTranslations("profile");
+  const ts = useTranslations("shop");
+  const locale = useLocale();
   const result = useProfile();
+  const shop = useShop();
   const profile = result?.ok ? result.profile : null;
   const xp = profile?.totalXp ?? 0;
   const name = profile?.displayName || tp("guest");
@@ -20,18 +28,20 @@ export function PlayerCard() {
     <section className="flex flex-col gap-3 rounded-[22px] chunky-card bg-ink p-4 text-cream" data-testid="player-card" aria-busy={!result}>
       <div className="flex items-center gap-3">
         <Link href="/profile" className="relative shrink-0" aria-label={tp("title")}>
-          <span
-            aria-hidden="true"
-            className="display-text flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-cream text-2xl text-ink"
-            style={{ background: profile?.avatarColor ?? "#FFC93C" }}
-          >
-            <span className={profile?.avatarColor === "#2B1B17" ? "text-cream" : ""}>{profile ? name.trim().charAt(0) : ""}</span>
-          </span>
+          <FramedAvatar color={profile?.avatarColor ?? "#FFC93C"} letter={profile ? name.trim().charAt(0) : ""} frame={shop?.equipped.frame ?? null} size={56} />
         </Link>
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-lg font-bold">{result ? name : "…"}</span>
           <span className="text-xs text-sunflower">{profile?.isGuest === false ? t("accountSaved") : t("guestPlaying")}</span>
         </div>
+        <Link
+          href="/shop"
+          className="inline-flex min-h-11 items-center rounded-full bg-cream px-3 text-ink"
+          aria-label={ts("balanceLabel", { count: shop ? formatNumber(shop.tokens, locale) : "…" })}
+          data-testid="token-balance"
+        >
+          <TokenAmount value={shop ? formatNumber(shop.tokens, locale) : "…"} />
+        </Link>
         <LevelBadge xp={xp} size={52} />
       </div>
       <XpBar xp={xp} tone="dark" />

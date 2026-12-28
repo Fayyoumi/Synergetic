@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Kassa } from "@/components/Kassa";
+import { MyKassa } from "@/components/shop/MyKassa";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { PhoneShell } from "@/components/PhoneShell";
 import { ButtonLink, Card, SpeechBubble } from "@/components/ui";
@@ -26,7 +26,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <PlayerCard />
 
       <section className="flex items-end gap-3 anim-rise">
-        <Kassa mood="cheeky" size={110} label={c("kassa")} className="shrink-0" animated />
+        <MyKassa mood="cheeky" size={110} label={c("kassa")} className="shrink-0" animated />
         <SpeechBubble>{t("greetingGuest")}</SpeechBubble>
       </section>
 

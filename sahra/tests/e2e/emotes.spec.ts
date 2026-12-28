@@ -1,4 +1,15 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { expect, test, type Browser } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+
+const env = Object.fromEntries(
+  readFileSync(path.join(__dirname, "../../.env.local"), "utf8")
+    .split("\n")
+    .filter((l) => l.includes("=") && !l.startsWith("#"))
+    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
+);
+const db = () => createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 
 /** Stickers during a night: a TV and two phones, against a live Supabase. */
 
@@ -46,6 +57,19 @@ test("players send stickers; the TV and other phones see them; the server enforc
   // Mood: a Friends-only sticker can't be sent on a Family night, even by calling the API.
   const cheeky = await karim.page.request.post(`/api/rooms/${code}/emote`, { data: { emote: "easy" } });
   expect(cheeky.status()).toBe(403);
+  // Shop packs: only owners can send their stickers.
+  const notOwned = await karim.page.request.post(`/api/rooms/${code}/emote`, { data: { emote: "hala" } });
+  expect(notOwned.status()).toBe(403);
+  const karimId = (await (await karim.page.request.get("/api/me")).json()).profile.id;
+  await db().from("owned_items").insert({ profile_id: karimId, item_id: "stickers_jordan", source: "grant" });
+  const owned = await karim.page.request.post(`/api/rooms/${code}/emote`, { data: { emote: "hala" } });
+  expect(owned.status()).toBe(200);
+  await expect(host.locator('[data-testid="emote-floater"][data-emote="hala"]')).toBeVisible();
+  await karim.page.reload();
+  await karim.page.getByTestId("emote-open").click();
+  await expect(karim.page.getByTestId("emote-hala")).toBeVisible();
+  await karim.page.getByTestId("emote-open").click();
+  await karim.page.waitForTimeout(2100);
   const unknown = await karim.page.request.post(`/api/rooms/${code}/emote`, { data: { emote: "not-a-sticker" } });
   expect(unknown.status()).toBe(403);
 

@@ -24,7 +24,14 @@ export function Sticker({ id, size = 56, className }: { id: string; size?: numbe
       style={{ width: size, height: size, borderBottomWidth: Math.max(4, size / 12), fontSize: size * 0.27 }}
       aria-hidden="true"
     >
-      {e.kind === "kassa" && e.face ? <Kassa mood={e.face} size={size * 0.78} animated={false} /> : t(id)}
+      {e.kind === "kassa" && e.face ? (
+        <Kassa mood={e.face} size={size * 0.78} animated={false} />
+      ) : e.tone === "tomato" ? (
+        // Small cream text on tomato is under 4.5:1, so the word sits on a cream label.
+        <span className="rounded-[6px] bg-cream px-[0.2em] py-[0.15em] text-ink">{t(id)}</span>
+      ) : (
+        t(id)
+      )}
     </span>
   );
 }

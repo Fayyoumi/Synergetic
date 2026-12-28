@@ -3,7 +3,7 @@
 Arabic-first party games for Arab gatherings, hosted by Kassa the tea glass.
 Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.md` for the full spec.
 
-> Status: Milestone 10: stickers (emotes) during nights, on top of levels, player accounts and the new look (Milestone 9). Everything in the MVP is built: solo trivia (classic, daily, sudden death), team trivia, charades and "Who among us?" with secret prompts on a TV plus up to 12 phones; Kassa's lines; sounds; story images; the content admin and the pilot dashboard.
+> Status: Milestone 11: the shop (tokens, sticker packs, frames, Kassa outfits, a TV theme) with a test payment provider, on top of stickers (Milestone 10) and levels, accounts and the new look (Milestone 9). Everything in the MVP is built: solo trivia (classic, daily, sudden death), team trivia, charades and "Who among us?" with secret prompts on a TV plus up to 12 phones; Kassa's lines; sounds; story images; the content admin and the pilot dashboard.
 
 ## What's in it
 
@@ -21,6 +21,10 @@ Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.
 **Kassa's lines** come from `content/kassa.ar.json`. They're imported into the `kassa_lines` table as drafts, and Kassa says only the ones an admin approved, for the room's mood (and Family lines on any night). Until a line is approved, the screens use the built-in copy from `messages/*.json`. English screens always use the built-in copy.
 
 **Stickers (emotes)**: on a night, every phone has a sticker button in the corner. A sticker pops up on the TV and on everyone's phone with the sender's name. Players can send one every 2 seconds, teasing stickers only appear on Friends or Roast nights, and the host can switch stickers off from the TV.
+
+**Shop** (`/shop`, bottom-nav tab): the game stays free; the shop is optional and cosmetic only. Tokens come free from playing (+25 per level, +5 per daily challenge, +30 per 7-day streak) or from fixed-price token packs (0.99 to 19.99 JOD, tax included). Tokens buy sticker packs, picture frames, Kassa outfits and a gold-lights TV theme. No mystery boxes, no stakes, no cashing out. Paying real money needs a saved account and a birth year showing 18+.
+
+Payments: only a **test provider** exists (`PAYMENTS_PROVIDER=test`, set by `npm run db:start` locally): its checkout page says "test mode" and moves no money. It is refused on Vercel production. Without a provider, token packs show "payments coming soon" and free tokens still work. A real provider needs your choice and approval, plus a webhook route that verifies its signature before calling `shop_order_paid`.
 
 **Sounds** are made in the browser (WebAudio), so there are no sound files: a tick in the last 5 seconds, a ding for a right answer, a buzz for a wrong one, a fanfare at a reveal, and a pop when someone joins. Each screen has a mute button; the choice is remembered on that device.
 
@@ -141,6 +145,7 @@ The PWA is installable (`app/manifest.ts` and the icons in `public/icons/`). To 
    - `SUPABASE_SERVICE_ROLE_KEY` (server only; never in the browser or the repo).
 4. Deploy, then in Supabase → Authentication → URL Configuration, set the **Site URL** to the Vercel domain and add `https://<domain>/**` to the redirect URLs (admin and player sign-in links, Arabic and `/en`).
 5. **Player accounts**: in Supabase → Authentication → Sign In / Providers, keep email on with **Confirm email** and **Secure email change** on, and turn on **Allow manual linking** (guests keep their progress when they link Google). The free tier's built-in mailer sends only a few emails an hour, which is fine for testing; for the pilot, add a free SMTP sender under Authentication → SMTP (ask before picking a paid one).
+5b. **Shop payments stay off** in production (leave `PAYMENTS_PROVIDER` empty) until a real provider is chosen and the hosting moves to paid plans (the Vercel Hobby plan is for non-commercial use).
 6. *(Optional)* **Google sign-in**: create an OAuth client in Google Cloud (free), add it under Providers → Google, then set `NEXT_PUBLIC_GOOGLE_SIGN_IN=1` in Vercel and redeploy. Without it, the Google button stays hidden.
 7. Make yourself an admin: run `SITE_URL=https://<domain> npm run admin:make -- you@example.com` with `.env.local` pointing at the production project, then open the printed link.
 8. In `/admin`, approve Kassa's lines, the traits and any translations you've checked. Nothing in draft is ever shown to players.

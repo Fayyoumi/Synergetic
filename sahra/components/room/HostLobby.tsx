@@ -3,6 +3,7 @@
 import { EmoteLayer } from "@/components/emotes/EmoteLayer";
 import { HostEmotesToggle } from "@/components/emotes/HostEmotesToggle";
 import { useFloaters } from "@/lib/emotes/useFloaters";
+import { useShop } from "@/lib/shop/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useKassa } from "@/lib/kassa/useKassa";
 import { playSound } from "@/lib/sound";
@@ -80,6 +81,8 @@ export function HostLobby({ code }: { code: string }) {
   const seatIds = useMemo(() => room?.seats.map((s) => s.id) ?? [], [room]);
   const onRoom = useCallback((r: Omit<RoomView, "role" | "mySeatId">) => setRoom((prev) => (prev ? { ...prev, ...r } : prev)), []);
   const floaters = useFloaters();
+  const shop = useShop();
+  const lights = shop?.equipped.theme === "theme_gold" ? "gold" : "classic";
   const { tracker, channelState } = useRoomChannel({
     onEmote: floaters.add,
     code,
@@ -155,7 +158,7 @@ export function HostLobby({ code }: { code: string }) {
   if (game && game.phase !== "lobby") {
     return (
       <div className="flex min-h-screen flex-col">
-        <WeddingLights variant="wide" />
+        <WeddingLights variant="wide" palette={lights} />
         <ConnToasts tracker={tracker} seats={room.seats} large />
         <EmoteLayer floaters={floaters.floaters} seats={room.seats} variant="tv" />
         <div className="flex items-center gap-4 px-10">
@@ -214,7 +217,7 @@ export function HostLobby({ code }: { code: string }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <WeddingLights variant="wide" />
+      <WeddingLights variant="wide" palette={lights} />
       <ConnToasts tracker={tracker} seats={room.seats} large />
       <EmoteLayer floaters={floaters.floaters} seats={room.seats} variant="tv" />
       <div className="grid flex-1 grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 px-10 pb-8">
