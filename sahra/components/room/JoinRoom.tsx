@@ -1,5 +1,8 @@
 "use client";
 
+import { EmoteLayer } from "@/components/emotes/EmoteLayer";
+import { EmoteTray } from "@/components/emotes/EmoteTray";
+import { useFloaters } from "@/lib/emotes/useFloaters";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Kassa } from "@/components/Kassa";
@@ -224,7 +227,9 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
     await refresh();
     await fetchSecret();
   };
+  const floaters = useFloaters();
   const { tracker, channelState } = useRoomChannel({
+    onEmote: floaters.add,
     code: room.code,
     role: "player",
     seatId: initial.mySeatId,
@@ -255,7 +260,9 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
 
   if (game && game.phase !== "lobby" && initial.mySeatId) {
     return (
-      <div className="flex flex-1 flex-col gap-3" data-testid="player-game">
+      <div className="flex flex-1 flex-col gap-3 pb-20" data-testid="player-game">
+        <EmoteLayer floaters={floaters.floaters} seats={room.seats} variant="phone" />
+        <EmoteTray code={room.code} mood={room.mood} enabled={room.emotesEnabled} />
         <ConnToasts tracker={tracker} seats={room.seats} />
         <SelfConnBanner state={channelState} />
         <span className="inline-flex items-center gap-2 self-end text-sm font-semibold" data-testid="host-status" data-status={hostStatus}>
@@ -322,7 +329,9 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4" data-testid="player-lobby">
+    <div className="flex flex-1 flex-col gap-4 pb-20" data-testid="player-lobby">
+      <EmoteLayer floaters={floaters.floaters} seats={room.seats} variant="phone" />
+      <EmoteTray code={room.code} mood={room.mood} enabled={room.emotesEnabled} />
       <ConnToasts tracker={tracker} seats={room.seats} />
       <SelfConnBanner state={channelState} />
       <div className="flex items-end gap-3">

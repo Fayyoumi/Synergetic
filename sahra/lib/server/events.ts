@@ -14,7 +14,8 @@ export type EventName =
   | "prompt_answered"
   | "prompt_skipped"
   | "question_reported"
-  | "room_ended";
+  | "room_ended"
+  | "emote_sent";
 
 /** Best-effort analytics insert. Never throws: analytics must not break a game. */
 export async function logEvent(

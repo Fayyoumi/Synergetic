@@ -731,5 +731,28 @@
       "invalid_email": "That email doesn't look right.",
       "generic": "That didn't work. Try again."
     }
+  },
+  "emotes": {
+    "trayLabel": "Stickers",
+    "open": "Open stickers",
+    "close": "Close stickers",
+    "send": "Send: {name}",
+    "sentBy": "{name}: {emote}",
+    "tooFast": "Easy! Wait two seconds.",
+    "off": "The host turned stickers off.",
+    "notAllowed": "That sticker isn't for tonight's mood.",
+    "hostToggle": "Stickers: {state}",
+    "hostOn": "On",
+    "hostOff": "Off",
+    "items": {
+      "haha": "Haha",
+      "wow": "Wow!",
+      "bravo": "Bravo!",
+      "nooo": "Oh no!",
+      "kassa_laugh": "Kassa laughing",
+      "kassa_shock": "Kassa shocked",
+      "easy": "Too easy!",
+      "focus": "Focus!"
+    }
   }
 }

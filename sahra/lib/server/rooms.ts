@@ -1,5 +1,5 @@
 import "server-only";
-import { randomInt } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import blocklist from "@/content/blocklist.json";
 import { createTextFilter } from "@/lib/content/textFilter";
@@ -17,6 +17,7 @@ import {
 } from "@/lib/rooms/api";
 import { logEvent } from "./events";
 import { RoomGameService } from "./roomGame";
+import { EMOTE_GAP_MS, checkEmote } from "@/lib/game/emotes";
 
 const filterName = createTextFilter(blocklist);
 const ROOM_TTL_MS = 6 * 60 * 60 * 1000;
@@ -29,6 +30,7 @@ type RoomRow = {
   status: "lobby" | "playing" | "ended";
   game: RoomGame | null;
   expires_at: string;
+  emotes_enabled: boolean;
 };
 
 type SeatRow = {
@@ -61,7 +63,7 @@ export class RoomService {
       const { data, error } = await this.db
         .from("rooms")
         .insert({ code, host_profile_id: this.userId, game, game_state: { v: 1, phase: "lobby" } })
-        .select("id, code, host_profile_id, mood, status, game, expires_at")
+        .select("id, code, host_profile_id, mood, status, game, expires_at, emotes_enabled")
         .single<RoomRow>();
       if (!error && data) {
         void logEvent("room_created", { game }, { profileId: this.userId, roomId: data.id });
@@ -175,6 +177,9 @@ export class RoomService {
         await this.send(room.code, { v: 1, type: "removed", seatId: action.seatId });
         await new RoomGameService(this.db, this.userId).removeFromGame(room.id, action.seatId);
         break;
+      case "emotes":
+        await this.db.from("rooms").update({ emotes_enabled: action.enabled }).eq("id", room.id);
+        break;
       case "end": {
         await this.db.from("rooms").update({ status: "ended" }).eq("id", room.id);
         const seats = await this.seats(room.id);
@@ -199,12 +204,40 @@ export class RoomService {
     return this.broadcastAndView(fresh);
   }
 
+  // ------------------------------------------------------------- emotes
+
+  /**
+   * A seated player sends a sticker: checked against the room (on, mood), ownership
+   * (free set for now) and the per-seat rate limit (atomic, in the database), then broadcast.
+   */
+  async emote(code: string, emote: string): Promise<{ ok: true } | { ok: false; error: RoomErrorCode }> {
+    const room = await this.load(code);
+    if (!room) return { ok: false, error: "not_found" };
+    if (room.status === "ended") return { ok: false, error: "ended" };
+    if (!room.emotes_enabled) return { ok: false, error: "emotes_off" };
+    const { data: seat } = await this.db
+      .from("room_players")
+      .select("id")
+      .eq("room_id", room.id)
+      .eq("profile_id", this.userId)
+      .is("removed_at", null)
+      .maybeSingle<{ id: string }>();
+    if (!seat) return { ok: false, error: "not_seated" };
+    if (checkEmote(emote, room.mood) !== "ok") return { ok: false, error: "emote_not_allowed" };
+    const { data: claimed, error } = await this.db.rpc("emote_claim", { p_seat: seat.id, p_gap_ms: EMOTE_GAP_MS });
+    if (error) throw error;
+    if (!claimed) return { ok: false, error: "emote_too_fast" };
+    await this.send(room.code, { v: 1, type: "emote", key: randomUUID(), seatId: seat.id, emote });
+    void logEvent("emote_sent", { emote, game: room.game }, { profileId: this.userId, roomId: room.id });
+    return { ok: true };
+  }
+
   // ------------------------------------------------------------- helpers
 
   private async load(code: string): Promise<RoomRow | null> {
     const { data } = await this.db
       .from("rooms")
-      .select("id, code, host_profile_id, mood, status, game, expires_at")
+      .select("id, code, host_profile_id, mood, status, game, expires_at, emotes_enabled")
       .eq("code", code)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -258,6 +291,7 @@ export class RoomService {
         // Visitors (not yet joined) only learn how many are seated, not who.
         seats: role === "visitor" ? [] : seats.map(toSeat),
         full: seats.length >= MAX_PLAYERS,
+        emotesEnabled: room.emotes_enabled,
         role,
         mySeatId: mySeat?.id ?? null,
       },
@@ -276,6 +310,7 @@ export class RoomService {
         game: room.game,
         seats: seats.map(toSeat),
         full: seats.length >= MAX_PLAYERS,
+        emotesEnabled: room.emotes_enabled,
       },
     });
     return this.view(room);

@@ -3,7 +3,7 @@
 Arabic-first party games for Arab gatherings, hosted by Kassa the tea glass.
 Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.md` for the full spec.
 
-> Status: Milestone 9: levels, player accounts and a livelier look on top of the pilot build (Milestone 8). Everything in the MVP is built: solo trivia (classic, daily, sudden death), team trivia, charades and "Who among us?" with secret prompts on a TV plus up to 12 phones; Kassa's lines; sounds; story images; the content admin and the pilot dashboard.
+> Status: Milestone 10: stickers (emotes) during nights, on top of levels, player accounts and the new look (Milestone 9). Everything in the MVP is built: solo trivia (classic, daily, sudden death), team trivia, charades and "Who among us?" with secret prompts on a TV plus up to 12 phones; Kassa's lines; sounds; story images; the content admin and the pilot dashboard.
 
 ## What's in it
 
@@ -19,6 +19,8 @@ Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.
 | `/admin`, `/admin/pilot` | Content review and the pilot numbers (admins only) |
 
 **Kassa's lines** come from `content/kassa.ar.json`. They're imported into the `kassa_lines` table as drafts, and Kassa says only the ones an admin approved, for the room's mood (and Family lines on any night). Until a line is approved, the screens use the built-in copy from `messages/*.json`. English screens always use the built-in copy.
+
+**Stickers (emotes)**: on a night, every phone has a sticker button in the corner. A sticker pops up on the TV and on everyone's phone with the sender's name. Players can send one every 2 seconds, teasing stickers only appear on Friends or Roast nights, and the host can switch stickers off from the TV.
 
 **Sounds** are made in the browser (WebAudio), so there are no sound files: a tick in the last 5 seconds, a ding for a right answer, a buzz for a wrong one, a fanfare at a reveal, and a pop when someone joins. Each screen has a mute button; the choice is remembered on that device.
 

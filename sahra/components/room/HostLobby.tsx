@@ -1,5 +1,8 @@
 "use client";
 
+import { EmoteLayer } from "@/components/emotes/EmoteLayer";
+import { HostEmotesToggle } from "@/components/emotes/HostEmotesToggle";
+import { useFloaters } from "@/lib/emotes/useFloaters";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useKassa } from "@/lib/kassa/useKassa";
 import { playSound } from "@/lib/sound";
@@ -76,7 +79,9 @@ export function HostLobby({ code }: { code: string }) {
 
   const seatIds = useMemo(() => room?.seats.map((s) => s.id) ?? [], [room]);
   const onRoom = useCallback((r: Omit<RoomView, "role" | "mySeatId">) => setRoom((prev) => (prev ? { ...prev, ...r } : prev)), []);
+  const floaters = useFloaters();
   const { tracker, channelState } = useRoomChannel({
+    onEmote: floaters.add,
     code,
     role: "host",
     seatId: null,
@@ -152,10 +157,12 @@ export function HostLobby({ code }: { code: string }) {
       <div className="flex min-h-screen flex-col">
         <WeddingLights variant="wide" />
         <ConnToasts tracker={tracker} seats={room.seats} large />
+        <EmoteLayer floaters={floaters.floaters} seats={room.seats} variant="tv" />
         <div className="flex items-center gap-4 px-10">
           <div className="flex-1">
             <SelfConnBanner state={channelState} />
           </div>
+          <HostEmotesToggle enabled={room.emotesEnabled} onChange={(enabled) => void act({ action: "emotes", enabled })} />
           <SoundToggle large />
         </div>
         {game.kind === "who_among_us" ? (
@@ -209,6 +216,7 @@ export function HostLobby({ code }: { code: string }) {
     <div className="flex min-h-screen flex-col">
       <WeddingLights variant="wide" />
       <ConnToasts tracker={tracker} seats={room.seats} large />
+      <EmoteLayer floaters={floaters.floaters} seats={room.seats} variant="tv" />
       <div className="grid flex-1 grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 px-10 pb-8">
         {/* Join panel */}
         <section className="flex flex-col items-center gap-4 rounded-[28px] ink-border-thick bg-paper p-8 text-center">
@@ -310,6 +318,9 @@ export function HostLobby({ code }: { code: string }) {
           <div className="flex flex-col gap-3">
             <h2 className="display-text text-3xl">{t("chooseMood")}</h2>
             <MoodPicker mood={room.mood} onChange={onMood} error={moodError} />
+            <div>
+              <HostEmotesToggle enabled={room.emotesEnabled} onChange={(enabled) => void act({ action: "emotes", enabled })} />
+            </div>
           </div>
 
           {teamGame && (

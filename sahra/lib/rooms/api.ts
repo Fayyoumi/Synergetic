@@ -26,6 +26,7 @@ export const hostActionRequest = z.discriminatedUnion("action", [
   z.object({ action: z.literal("game"), game: z.enum(ROOM_GAMES) }),
   z.object({ action: z.literal("remove"), seatId: z.uuid() }),
   z.object({ action: z.literal("end") }),
+  z.object({ action: z.literal("emotes"), enabled: z.boolean() }),
 ]);
 export type HostAction = z.input<typeof hostActionRequest>;
 
@@ -44,6 +45,8 @@ export type RoomView = {
   game: RoomGame | null;
   seats: Seat[];
   full: boolean;
+  /** The host can switch stickers off for the room. */
+  emotesEnabled: boolean;
   /** Present for the host and seated players only. */
   role: "host" | "player" | "visitor";
   mySeatId: string | null;
@@ -62,6 +65,10 @@ export type RoomErrorCode =
   | "minor_seated"
   | "roast_unconfirmed"
   | "not_host"
+  | "not_seated"
+  | "emotes_off"
+  | "emote_not_allowed"
+  | "emote_too_fast"
   | "server_error";
 
 export type RoomResponse = { ok: true; room: RoomView } | { ok: false; error: RoomErrorCode };
@@ -80,7 +87,13 @@ export const roomBroadcast = z.discriminatedUnion("type", [
   z.object({ v: z.literal(1), type: z.literal("secret"), secret: z.custom<SecretView>((x) => typeof x === "object" && x !== null) }),
   /** A seat answered the current question (who, never what). */
   z.object({ v: z.literal(1), type: z.literal("answered"), seatId: z.string(), index: z.number() }),
+  /** A sticker a player sent (already checked and rate-limited by the server). */
+  z.object({ v: z.literal(1), type: z.literal("emote"), key: z.string(), seatId: z.string(), emote: z.string() }),
 ]);
+
+/** A phone sends a sticker. */
+export const emoteRequest = z.object({ emote: z.string().min(1).max(32) });
+export type EmoteResponse = { ok: true } | { ok: false; error: RoomErrorCode };
 export type RoomBroadcast = z.infer<typeof roomBroadcast>;
 
 /** What each client publishes as its presence. */

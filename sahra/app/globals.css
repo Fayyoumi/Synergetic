@@ -127,6 +127,13 @@ body {
   0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 1; }
   100% { transform: translate3d(var(--dx, 0px), 105vh, 0) rotate(var(--spin, 540deg)); opacity: 0.9; }
 }
+@keyframes emote-float {
+  0% { transform: translateY(16px) scale(0.5); opacity: 0; }
+  12% { transform: translateY(0) scale(1.1); opacity: 1; }
+  20% { transform: translateY(0) scale(1); }
+  80% { transform: translateY(-8px); opacity: 1; }
+  100% { transform: translateY(-22px); opacity: 0; }
+}
 @keyframes wiggle {
   0%, 100% { transform: rotate(-2deg); }
   50% { transform: rotate(2deg); }
@@ -144,10 +151,13 @@ body {
 .anim-rise { animation: rise-in 420ms ease-out both; }
 .anim-shake { animation: shake 420ms ease-in-out; }
 .anim-wiggle { animation: wiggle 2.8s ease-in-out infinite; }
+.emote-float { animation: emote-float 3.2s ease-out both; }
 .confetti-piece { position: absolute; top: 0; animation: confetti-fall var(--dur, 2.2s) ease-in var(--delay, 0s) forwards; }
 
 @media (prefers-reduced-motion: reduce) {
   .confetti-piece { display: none; }
+  /* Stickers stay put (no float) instead of jumping to their faded end state. */
+  .emote-float { animation: none !important; }
   *,
   *::before,
   *::after {

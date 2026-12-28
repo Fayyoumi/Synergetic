@@ -22,6 +22,8 @@ type Options = {
   /** Private messages on this player's own channel (e.g. the charades word). */
   onSecret?: (secret: SecretView) => void;
   onAnswered?: (seatId: string, index: number) => void;
+  /** A sticker someone sent (checked by the server). */
+  onEmote?: (key: string, seatId: string, emote: string) => void;
   /**
    * Called every time the channel (re)connects. Messages sent while this
    * client wasn't subscribed are lost, so callers re-fetch room and game here.
@@ -39,14 +41,14 @@ function visibility(): PresencePayload["status"] {
  * Joins the room's private channel, publishes this client's presence
  * (active / away) and tracks everyone else's. Reconnects on its own.
  */
-export function useRoomChannel({ code, role, seatId, seatIds, onRoom, onRemoved, onState, onAnswered, onSubscribed, onSecret }: Options) {
+export function useRoomChannel({ code, role, seatId, seatIds, onRoom, onRemoved, onState, onAnswered, onSubscribed, onSecret, onEmote }: Options) {
   const [snapshot, setSnapshot] = useState<Record<string, ConnStatus>>({});
   const [synced, setSynced] = useState(0);
   const [channelState, setChannelState] = useState<ChannelState>("connecting");
   const [attempt, setAttempt] = useState(0);
-  const handlers = useRef({ onRoom, onRemoved, onState, onAnswered, onSubscribed, onSecret });
+  const handlers = useRef({ onRoom, onRemoved, onState, onAnswered, onSubscribed, onSecret, onEmote });
   useEffect(() => {
-    handlers.current = { onRoom, onRemoved, onState, onAnswered, onSubscribed, onSecret };
+    handlers.current = { onRoom, onRemoved, onState, onAnswered, onSubscribed, onSecret, onEmote };
   });
 
   // Players also listen on their private channel. Only this player can join it (RLS).
@@ -120,6 +122,10 @@ export function useRoomChannel({ code, role, seatId, seatIds, onRoom, onRemoved,
         .on("broadcast", { event: "answered" }, ({ payload: msg }) => {
           const parsed = roomBroadcast.safeParse(msg);
           if (parsed.success && parsed.data.type === "answered") handlers.current.onAnswered?.(parsed.data.seatId, parsed.data.index);
+        })
+        .on("broadcast", { event: "emote" }, ({ payload: msg }) => {
+          const parsed = roomBroadcast.safeParse(msg);
+          if (parsed.success && parsed.data.type === "emote") handlers.current.onEmote?.(parsed.data.key, parsed.data.seatId, parsed.data.emote);
         })
         .subscribe((status) => {
           if (disposed) return;
