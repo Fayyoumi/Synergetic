@@ -22,9 +22,15 @@ export function AuthCallback() {
       const code = url.searchParams.get("code");
       const tokenHash = url.searchParams.get("token_hash");
       const hash = new URLSearchParams(url.hash.slice(1));
-      if (code) ({ error } = await supabase.auth.exchangeCodeForSession(code));
+      if (code) {
+        // The browser client exchanges ?code itself on start-up (detectSessionInUrl);
+        // getSession() waits for that, so don't exchange it a second time.
+        const { data } = await supabase.auth.getSession();
+        if (!data.session || data.session.user.is_anonymous) error = new Error("code exchange failed");
+      }
       else if (tokenHash) {
-        const type = url.searchParams.get("type") === "signup" ? "signup" : url.searchParams.get("type") === "email" ? "email" : "magiclink";
+        const raw = url.searchParams.get("type");
+        const type = raw === "signup" || raw === "email" || raw === "email_change" ? raw : "magiclink";
         ({ error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type }));
       }
       else if (hash.get("access_token") && hash.get("refresh_token")) {

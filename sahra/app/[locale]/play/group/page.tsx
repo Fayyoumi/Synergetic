@@ -24,7 +24,7 @@ export default async function GroupGamesPage({ params }: PageProps<"/[locale]/pl
         <BackHeader title={t("groupGames")} href="/play" />
         <p className="text-muted">{t("groupSoon")}</p>
         <GroupGameCards />
-        <GameCard disabled tone="ink" name={t("games.mafia.name")} meta={t("games.mafia.meta")} tag={t("games.mafia.tag")} />
+        <GameCard disabled art="mafia" tone="ink" name={t("games.mafia.name")} meta={t("games.mafia.meta")} tag={t("games.mafia.tag")} />
         <p className="text-sm text-muted">{t("gamesSoonNote")}</p>
         <div className="mt-2 rounded-[20px] ink-border bg-paper p-4">
           <JoinCodeForm compact />

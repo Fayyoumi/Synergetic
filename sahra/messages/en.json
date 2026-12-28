@@ -669,5 +669,68 @@
       "named": "Stolen! {name} was listening.",
       "plain": "A successful steal!"
     }
+  },
+  "levels": {
+    "badgeLabel": "Level {level} · {rank}",
+    "levelRank": "Level {level} · {rank}",
+    "toNext": "{xp} XP to level {next}",
+    "maxLevel": "Top level!",
+    "progressLabel": "Progress to the next level",
+    "accountSaved": "Your account is saved",
+    "guestPlaying": "Playing as a guest",
+    "saveProgress": "Save your progress: make an account",
+    "levelUp": "Level up!",
+    "levelUpBody": "You're now level {level} · {rank}",
+    "xpGained": "+{xp} XP",
+    "ranks": {
+      "newcomer": "Newcomer",
+      "regular": "Regular",
+      "star": "Star of the night",
+      "expert": "Expert",
+      "legend": "Legend",
+      "king": "King of the night"
+    }
+  },
+  "account": {
+    "title": "Your account",
+    "pitchSave": "Save your progress! Your level, points and titles stay with you on any device.",
+    "pitchSignIn": "Welcome back! Enter your email and we'll send you a sign-in link.",
+    "perksLabel": "What an account gives you",
+    "perkLevels": "Your level is kept",
+    "perkDevices": "Play on any device",
+    "perkShop": "Your items are kept",
+    "modeLabel": "How to sign in",
+    "tabSave": "New account",
+    "tabSignIn": "I have one",
+    "emailLabel": "Email",
+    "saveHelp": "We'll send a confirmation link. You stay the same player with all your points.",
+    "signInHelp": "We'll send a sign-in link. No password.",
+    "sendSave": "Save my progress",
+    "sendSignIn": "Send me a sign-in link",
+    "sending": "Sending…",
+    "checkEmail": "Check your email",
+    "sentTo": "We sent the link to",
+    "sameBrowser": "Open the link on this device, in this browser.",
+    "useAnother": "Use another email",
+    "signInInstead": "Sign in to that account instead",
+    "leaveGuest": "Note: guest points on this device don't move to an existing account.",
+    "or": "or",
+    "google": "Continue with Google",
+    "googleAccount": "Google account",
+    "privacyNote": "We only use your email to sign you in. No marketing emails.",
+    "signedInTitle": "Your account is saved",
+    "signedInBody": "Your progress and level are saved. Sign in with the same email on any device.",
+    "toProfile": "To my profile",
+    "signOut": "Sign out",
+    "saveCta": "Save your progress",
+    "saveCtaBody": "Make an account with your email so you keep your level if you change phones.",
+    "manage": "Manage account",
+    "errors": {
+      "unconfigured": "Accounts aren't connected yet.",
+      "email_exists": "That email already has an account.",
+      "rate_limited": "Too many links requested. Wait a bit and try again.",
+      "invalid_email": "That email doesn't look right.",
+      "generic": "That didn't work. Try again."
+    }
   }
 }

@@ -13,6 +13,7 @@ export function DailyCard() {
     <GameCard
       href="/play/daily"
       tone="chair"
+      art="daily"
       name={t("games.daily.name")}
       meta={done ? t("games.dailyDone") : t("games.daily.meta")}
       tag={t("games.daily.tag")}

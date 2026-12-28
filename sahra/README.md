@@ -3,7 +3,7 @@
 Arabic-first party games for Arab gatherings, hosted by Kassa the tea glass.
 Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.md` for the full spec.
 
-> Status: Milestone 8, ready for the pilot. Everything in the MVP is built: solo trivia (classic, daily, sudden death), team trivia, charades and "Who among us?" with secret prompts on a TV plus up to 12 phones; Kassa's lines; sounds; story images; the content admin and the pilot dashboard.
+> Status: Milestone 9: levels, player accounts and a livelier look on top of the pilot build (Milestone 8). Everything in the MVP is built: solo trivia (classic, daily, sudden death), team trivia, charades and "Who among us?" with secret prompts on a TV plus up to 12 phones; Kassa's lines; sounds; story images; the content admin and the pilot dashboard.
 
 ## What's in it
 
@@ -13,7 +13,8 @@ Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.
 | `/play/solo` | Solo trivia: classic (5 questions), daily challenge, sudden death |
 | `/play/group` | Create a room on the TV: team trivia, charades, "Who among us?" |
 | `/join` and `/join/<code>` | Phones join by QR code or 4-digit code: no app, no account |
-| `/titles`, `/profile` | The titles you won, and your XP, streaks, badges and "delete my data" |
+| `/titles`, `/profile` | The titles you won, and your level, XP, streaks, badges and "delete my data" |
+| `/login` | Save your progress with an email (or Google), or sign in to your account on another device |
 | `/night/<code>` | After the night: the titles with share buttons |
 | `/admin`, `/admin/pilot` | Content review and the pilot numbers (admins only) |
 
@@ -41,6 +42,7 @@ npm run dev
 
 Open http://localhost:3000 for Arabic, or http://localhost:3000/en for English. Try **العب الآن → فردي → ليلة الأسئلة**. The design guide is at `/design`.
 
+- Sign-in emails (saving your progress at `/login`) don't leave your computer: open the local mailbox at http://127.0.0.1:54324 and click the link there, in the same browser.
 - `npm run db:stop` stops the local stack; `npm run db:reset` wipes it and re-applies migrations + `supabase/seed.sql`.
 - Without Supabase the pages still render, but games show "not connected to its database yet".
 - To use a cloud project instead, copy `.env.example` to `.env.local` and fill it in (Project Settings → API).
@@ -114,10 +116,11 @@ Measured with `next start` and Lighthouse's default mobile throttling:
 
 | Page | Performance | Accessibility | Best practices |
 | --- | --- | --- | --- |
-| `/` | 91 | 100 | 100 |
+| `/` | 87–89 | 100 | 100 |
 | `/play/trivia` | 91 | 100 | 100 |
 | `/join/<code>` | 92 | 100 | 96 |
-| `/profile` | 89 | 100 | 100 |
+| `/profile` | 99 | 100 | 100 |
+| `/login` | 100 | 100 | 100 |
 | `/play/sudden` | 90 | 100 | 100 |
 | `/en` | 91 | 96 | 100 |
 
@@ -134,7 +137,9 @@ The PWA is installable (`app/manifest.ts` and the icons in `public/icons/`). To 
 3. Add the environment variables (Production and Preview):
    - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Supabase → Project Settings → API);
    - `SUPABASE_SERVICE_ROLE_KEY` (server only; never in the browser or the repo).
-4. Deploy, then in Supabase → Authentication → URL Configuration, set the **Site URL** to the Vercel domain and add `https://<domain>/auth/callback` to the redirect URLs (admin magic links).
-5. Make yourself an admin: run `SITE_URL=https://<domain> npm run admin:make -- you@example.com` with `.env.local` pointing at the production project, then open the printed link.
-6. In `/admin`, approve Kassa's lines, the traits and any translations you've checked. Nothing in draft is ever shown to players.
-7. Smoke test on the real domain: open `/play/group` on a laptop, join with two phones on mobile data (not the same Wi-Fi), play one trivia round, and check `/admin/pilot` shows the room.
+4. Deploy, then in Supabase → Authentication → URL Configuration, set the **Site URL** to the Vercel domain and add `https://<domain>/**` to the redirect URLs (admin and player sign-in links, Arabic and `/en`).
+5. **Player accounts**: in Supabase → Authentication → Sign In / Providers, keep email on with **Confirm email** and **Secure email change** on, and turn on **Allow manual linking** (guests keep their progress when they link Google). The free tier's built-in mailer sends only a few emails an hour, which is fine for testing; for the pilot, add a free SMTP sender under Authentication → SMTP (ask before picking a paid one).
+6. *(Optional)* **Google sign-in**: create an OAuth client in Google Cloud (free), add it under Providers → Google, then set `NEXT_PUBLIC_GOOGLE_SIGN_IN=1` in Vercel and redeploy. Without it, the Google button stays hidden.
+7. Make yourself an admin: run `SITE_URL=https://<domain> npm run admin:make -- you@example.com` with `.env.local` pointing at the production project, then open the printed link.
+8. In `/admin`, approve Kassa's lines, the traits and any translations you've checked. Nothing in draft is ever shown to players.
+9. Smoke test on the real domain: open `/play/group` on a laptop, join with two phones on mobile data (not the same Wi-Fi), play one trivia round, and check `/admin/pilot` shows the room.

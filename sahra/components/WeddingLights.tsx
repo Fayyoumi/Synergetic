@@ -41,7 +41,7 @@ export function WeddingLights({ variant = "phone", className }: Props) {
   return (
     <svg
       viewBox={`0 0 ${width} 50`}
-      className={`block w-full h-auto ${className ?? ""}`}
+      className={`lights-anim block w-full h-auto ${className ?? ""}`}
       aria-hidden="true"
       focusable="false"
     >

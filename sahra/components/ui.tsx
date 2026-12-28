@@ -27,9 +27,10 @@ type BaseProps = {
 
 function buttonClass({ tone = "sunflower", size = "lg", selected, block, className }: BaseProps) {
   return [
-    "inline-flex items-center justify-center gap-2 rounded-[16px] select-none",
-    "transition-transform active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed",
-    selected ? "bg-sunflower text-ink ink-border-thick" : `${toneClasses[tone]} ink-border`,
+    "inline-flex items-center justify-center gap-2 rounded-[18px] select-none",
+    "disabled:opacity-50 disabled:cursor-not-allowed",
+    // Chunky ink bottom edge that sinks on press: depth without shadows.
+    selected ? "bg-sunflower text-ink ink-border-thick" : `${toneClasses[tone]} chunky`,
     sizeClasses[size],
     block ? "w-full" : "",
     className ?? "",
@@ -69,13 +70,16 @@ export function Card({
   tone = "paper",
   className,
   children,
+  chunky = false,
 }: {
   tone?: Tone;
   className?: string;
   children: ReactNode;
+  /** A thick bottom edge, for cards that should stand out. */
+  chunky?: boolean;
 }) {
   return (
-    <div className={`${toneClasses[tone]} ink-border rounded-[20px] p-4 ${className ?? ""}`}>
+    <div className={`${toneClasses[tone]} ${chunky ? "chunky-card" : "ink-border"} rounded-[20px] p-4 ${className ?? ""}`}>
       {children}
     </div>
   );

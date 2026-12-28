@@ -1,5 +1,6 @@
 "use client";
 
+import { Confetti } from "@/components/fx/Confetti";
 import { useLocale, useTranslations } from "next-intl";
 import { Chip } from "@/components/Chip";
 import { Countdown } from "@/components/Countdown";
@@ -84,6 +85,7 @@ export function HostWho({ game, seats, tracker, offset, busy, onCommand, onTimeU
     return (
       <div className="flex flex-1 flex-col gap-6 px-10 pb-8" data-testid="host-who" data-phase="final">
         <div className="flex items-center gap-6">
+          <Confetti />
           <Kassa mood="laughing" size={140} />
           <h2 className="display-text text-6xl">{t("finalTitle")}</h2>
         </div>

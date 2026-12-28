@@ -23,6 +23,7 @@ The full product spec is `sahra/docs/SAHRA_SPEC.md`. **The spec wins** over this
 - **Arabic first**: Arabic (RTL) is the default (`/`); English lives under `/en`. Every screen must work in both directions.
 - Keep it simple: no microservices and no custom servers without approval.
 - No cash prizes, paid entry or loot boxes anywhere.
+- **Business model (the user's decision, after the MVP):** the game is free to play. Players may optionally buy items in a shop with real money, in the style of Jawaker: tokens, emotes and cosmetics. Fixed prices only (no random rewards or mystery boxes), no token stakes on games, no cashing out, and no real-money purchases for under-18s. Tokens never affect scores. The payment provider is not chosen yet; ask before adding one.
 - Placeholder text is allowed only on `/privacy` and `/terms`, marked `TODO: lawyer review`.
 - Build one milestone at a time (spec section 12). At the end of each: run the tests, show what works and how to try it, then wait for the user's "go".
 
@@ -73,7 +74,8 @@ design-reference/        PNG screenshots of every screen
 - **No hard-coded UI strings** in `app/` or `components/`. Everything goes in `messages/*.json`; tests fail on Arabic in code or English JSX text. Content data (questions, Kassa lines) lives in `content/`.
 - **Digits**: Arabic UI uses Arabic-Indic digits and English uses Western digits, through `formatNumber`/`formatPoints` in `lib/i18n/digits.ts`. Pre-format numbers before passing them to messages. **Room codes always use Western digits** (`roomCode()`, and render them in a `dir="ltr"` element).
 - **RTL**: use logical Tailwind utilities (`ms-`, `me-`, `ps-`, `start-`, `rounded-es-`, ...). Never use left/right. Pointing icons (back arrows, chevrons, progress) get the `flip-rtl` class.
-- **Design**: flat, with no gradients, no shadows and no emoji. Cards and buttons use a 2px ink border (`ink-border`) and a 16–24px radius. The selected state is a sunflower fill plus a 3–4px ink border (`ink-border-thick`). Touch targets are at least 44px and main buttons 56–64px (`Button size="lg" | "xl"`). Lalezar (`font-display` / `display-text`) is for titles, scores and big buttons; IBM Plex Sans Arabic (400/600/700) is for everything else.
+- **Design**: flat, with no gradients, no blurred shadows and no emoji. Cards and buttons use a 2px ink border (`ink-border`) and a 16–24px radius. Press-able things (buttons, game cards, answer options) use `chunky`: a 6px ink bottom edge that sinks on press; standout cards use `chunky-card`. The page background is a faint eight-point-star tile (in `globals.css`). Game cards show a flat illustration from `components/play/GameArt.tsx`.
+- **Motion** (all off under `prefers-reduced-motion`): Kassa bobs, steams and blinks by default (`animated={false}` to stop it); the wedding lights twinkle; `anim-pop`, `anim-rise`, `anim-shake` classes; `<Confetti />` (`components/fx`) on right answers and every final screen; `<CountUp />` for scores (tests wait for `data-done="true"`). The selected state is a sunflower fill plus a 3–4px ink border (`ink-border-thick`). Touch targets are at least 44px and main buttons 56–64px (`Button size="lg" | "xl"`). Lalezar (`font-display` / `display-text`) is for titles, scores and big buttons; IBM Plex Sans Arabic (400/600/700) is for everything else.
 - Colours: tomato `#E8412C` (wordmark, group actions, hard), sunflower `#FFC93C` (main actions, highlights, selected), chair `#12A6A0` (correct, medium, solo), ink `#2B1B17` (text, outlines, legend), cream `#FFF4DE` (page background), tea `#D9541E` (Kassa's tea only), muted `#6B5147` (secondary text), plus bulb green `#2E8B57` (lights only).
 - `<Kassa mood size label />`: the expression is `neutral | cheeky | shocked | laughing | sad`. Pass a translated `label`, or omit it when Kassa is decorative. The clipPath id comes from `useId()`. `<WeddingLights variant="phone" | "wide" />` goes across the top of the home screen and host screens.
 - Accessibility: use real `<button>`, `<a>` and `<label>` elements; put `aria-label` on icon-only buttons; text contrast at least 4.5:1; 3px turquoise focus ring (global). Never use colour alone: add a text label such as "صح" or "جوابك".
@@ -177,6 +179,15 @@ design-reference/        PNG screenshots of every screen
   - Examples: `TriviaSetup` (only the categories wait for the catalog), `ProfileScreen` (forms render at once), `JoinRoom` (the join form shows while the room check runs). Data that arrives late never overwrites what the user already typed.
   - Fonts: only Plex Arabic is preloaded (`subsets: ["arabic"]`); Lalezar has `preload: false`. Latin faces still load on demand through `unicode-range`.
 - **Full-night e2e:** `tests/e2e/pilot-night.spec.ts` (1 host + 3 phones: team trivia, then "Who among us?" in the same room, then close the night).
+
+**Levels, accounts and the new look (Milestone 9).**
+- **Levels:** `lib/game/levels.ts` (pure, tested) derives the level from `profiles.total_xp`; it's never stored. Level n→n+1 costs `100 + 50·(n−1)` XP, capped at 100. Ranks: newcomer 1, regular 5, star 10, expert 20, legend 35, king 50 (`messages` `levels.ranks.*`). UI: `components/level/LevelBadge.tsx` (`LevelBadge` ring, `XpBar`) and `PlayerCard` (home). Solo results re-read the profile after the finish and celebrate a level-up (`data-testid="level-up"`).
+- **Accounts:** `/login` (`components/account/LoginScreen.tsx`, `lib/account/client.ts`).
+  - A guest saves their progress with `updateUser({ email })`: same user id, so all XP and history stay. Google uses `linkIdentity` (needs `enable_manual_linking`) and shows only when `NEXT_PUBLIC_GOOGLE_SIGN_IN=1`.
+  - "I have an account" sends a one-time link (`signInWithOtp`); the guest progress on that device is left behind (accounts are never merged). An email that's already taken offers to sign in instead.
+  - Links land on `/auth/callback?next=/profile`. The browser client exchanges `?code` itself, so the callback only waits for `getSession()`. Links must be opened in the same browser (PKCE).
+  - Email confirmation is on (locally too), so nobody can claim an address they don't own. Locally every email lands in Mailpit at http://127.0.0.1:54324 (`tests/e2e/account.spec.ts` reads it).
+  - `/api/me` returns `email` for signed-in players. Sign out reloads into a fresh guest.
 
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.

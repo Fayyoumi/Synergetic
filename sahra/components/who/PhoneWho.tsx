@@ -1,5 +1,6 @@
 "use client";
 
+import { Confetti } from "@/components/fx/Confetti";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Chip } from "@/components/Chip";
@@ -54,6 +55,7 @@ export function PhoneWho({ code, game, mySeatId, seats, secret, offset, onVote, 
     return (
       <div className="flex flex-col gap-4" data-testid="phone-who-final">
         <div className="flex items-end gap-3">
+          <Confetti />
           <Kassa mood="laughing" size={100} />
           <h2 className="display-text text-3xl">{t("finalTitle")}</h2>
         </div>

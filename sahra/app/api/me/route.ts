@@ -46,6 +46,7 @@ async function loadProfile(userId: string): Promise<ProfileView | null> {
   return {
     id: profile.id,
     isGuest: auth.user?.is_anonymous ?? true,
+    email: auth.user?.is_anonymous ? null : (auth.user?.email ?? null),
     displayName: profile.display_name,
     nameFlagged: false,
     avatarColor: profile.avatar_color,

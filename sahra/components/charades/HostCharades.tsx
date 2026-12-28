@@ -1,5 +1,6 @@
 "use client";
 
+import { Confetti } from "@/components/fx/Confetti";
 import { useLocale, useTranslations } from "next-intl";
 import { Countdown } from "@/components/Countdown";
 import { Kassa } from "@/components/Kassa";
@@ -157,6 +158,7 @@ export function HostCharades({ game, seats, tracker, offset, busy, onCommand, on
       {game.phase === "final" && (
         <div className="flex flex-1 flex-col gap-6">
           <div className="flex items-center gap-6">
+            <Confetti />
             <Kassa mood="laughing" size={150} />
             <div>
               <p className="text-3xl font-bold">{t("finalTitle")}</p>

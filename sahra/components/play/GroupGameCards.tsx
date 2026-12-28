@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import type { RoomGame } from "@/lib/rooms/api";
 import { roomsApi } from "@/lib/rooms/client";
+import { GameArt } from "./GameArt";
 
 const GAMES: { game: RoomGame; key: "teamTrivia" | "charades" | "whoAmongUs"; tone: string }[] = [
   { game: "trivia_team", key: "teamTrivia", tone: "bg-sunflower text-ink" },
@@ -39,9 +40,12 @@ export function GroupGameCards() {
           type="button"
           disabled={busy !== null}
           onClick={() => void create(game)}
-          className={`flex items-center gap-3 rounded-[20px] ink-border p-4 text-start disabled:opacity-60 ${tone}`}
+          className={`chunky flex items-center gap-3 rounded-[22px] p-3.5 text-start disabled:opacity-60 ${tone}`}
           data-testid={`create-${game}`}
         >
+          <span className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-[18px] border-2 border-ink bg-cream">
+            <GameArt kind={key} size={56} />
+          </span>
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="display-text text-2xl">{t(`games.${key}.name`)}</span>
             <span className="text-sm">{busy === game ? t("creating") : t(`games.${key}.meta`)}</span>

@@ -66,6 +66,8 @@ test.describe("solo trivia", () => {
       await next(page);
     }
     await expect(page.getByTestId("results")).toBeVisible();
+    await expect(page.getByTestId("final-score")).toHaveAttribute("data-done", "true"); // the count-up has finished
+    await expect(page.getByTestId("level-progress")).toBeVisible();
     const score = westernDigits((await page.getByTestId("final-score").textContent())!);
     expect(score).toBeGreaterThan(0);
     expect(score).toBeLessThanOrEqual(max);

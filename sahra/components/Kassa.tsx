@@ -65,9 +65,11 @@ type Props = {
   /** Accessible name from translations. Omit when Kassa is purely decorative. */
   label?: string;
   className?: string;
+  /** Idle animation: a gentle bob, rising steam and blinking (off with reduced motion). */
+  animated?: boolean;
 };
 
-export function Kassa({ mood = "cheeky", size = 120, label, className }: Props) {
+export function Kassa({ mood = "cheeky", size = 120, label, className, animated = true }: Props) {
   // useId keeps the clipPath id unique when several Kassas share a page.
   const clipId = `kassa-glass-${useId().replace(/:/g, "")}`;
   const face = faces[mood];
@@ -78,7 +80,7 @@ export function Kassa({ mood = "cheeky", size = 120, label, className }: Props) 
       viewBox="0 0 200 240"
       width={(size * 200) / 240}
       height={size}
-      className={className}
+      className={`${animated ? "kassa-anim" : ""} ${className ?? ""}`}
       data-mood={mood}
       {...(decorative
         ? { "aria-hidden": true }
@@ -89,21 +91,24 @@ export function Kassa({ mood = "cheeky", size = 120, label, className }: Props) 
           <path d={GLASS} />
         </clipPath>
       </defs>
-      <g fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round">
+      <g className="kassa-steam" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round">
         <path d="M85 44 C75 34 95 24 85 12" />
         <path d="M100 44 C90 31 110 21 100 6" />
         <path d="M115 44 C105 34 125 24 115 12" />
       </g>
       <ellipse cx="100" cy="214" rx="72" ry="14" fill="#12A6A0" stroke={INK} strokeWidth="5" />
+      <g className="kassa-body">
       <path d={GLASS} fill="#FFFDF7" />
       <rect x="40" y="92" width="120" height="120" fill="#D9541E" clipPath={`url(#${clipId})`} />
       <path d={GLASS} fill="none" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
       <ellipse cx="100" cy="60" rx="40" ry="8" fill="#FFFDF7" stroke={INK} strokeWidth="5" />
       <path d="M72 76 C69 92 73 104 71 116" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <circle cx="86" cy="124" r="10" fill="#FFFFFF" stroke={INK} strokeWidth="4" />
-      <circle cx="114" cy="124" r="10" fill="#FFFFFF" stroke={INK} strokeWidth="4" />
-      <circle cx={face.pupils.left[0]} cy={face.pupils.left[1]} r={face.pupils.r} fill={INK} />
-      <circle cx={face.pupils.right[0]} cy={face.pupils.right[1]} r={face.pupils.r} fill={INK} />
+      <g className="kassa-eyes">
+        <circle cx="86" cy="124" r="10" fill="#FFFFFF" stroke={INK} strokeWidth="4" />
+        <circle cx="114" cy="124" r="10" fill="#FFFFFF" stroke={INK} strokeWidth="4" />
+        <circle cx={face.pupils.left[0]} cy={face.pupils.left[1]} r={face.pupils.r} fill={INK} />
+        <circle cx={face.pupils.right[0]} cy={face.pupils.right[1]} r={face.pupils.r} fill={INK} />
+      </g>
       <path d={face.browLeft} stroke={INK} strokeWidth="5" fill="none" strokeLinecap="round" />
       <path d={face.browRight} stroke={INK} strokeWidth="5" fill="none" strokeLinecap="round" />
       {/* Moustache: the same in every expression. */}
@@ -115,6 +120,7 @@ export function Kassa({ mood = "cheeky", size = 120, label, className }: Props) 
       {face.mouth.kind === "oval" && (
         <ellipse cx={face.mouth.cx} cy={face.mouth.cy} rx={face.mouth.rx} ry={face.mouth.ry} fill={INK} />
       )}
+      </g>
     </svg>
   );
 }

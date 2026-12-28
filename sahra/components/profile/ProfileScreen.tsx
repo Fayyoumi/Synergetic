@@ -5,7 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Chip } from "@/components/Chip";
 import { Kassa } from "@/components/Kassa";
 import { LanguageToggle } from "@/components/LanguageToggle";
-import { Button, Card } from "@/components/ui";
+import { Button, ButtonLink, Card } from "@/components/ui";
+import { LevelBadge, XpBar } from "@/components/level/LevelBadge";
 import { formatNumber, toWesternDigits } from "@/lib/i18n/digits";
 import { AVATAR_COLOURS, type ProfilePatch, type ProfileView } from "@/lib/profile/api";
 import { deleteMyData, fetchProfile, patchProfile } from "@/lib/profile/client";
@@ -13,6 +14,7 @@ import { getBrowserSupabase } from "@/lib/supabase/client";
 
 export function ProfileScreen() {
   const t = useTranslations("profile");
+  const ta = useTranslations("account");
   const tb = useTranslations("badges");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -80,8 +82,32 @@ export function ProfileScreen() {
         <div>
           <p className="display-text text-3xl">{profile ? profile.displayName || t("guest") : tc("loading")}</p>
           {profile?.isGuest && <p className="text-sm text-muted">{t("guestNote")}</p>}
+          {profile?.email && (
+            <p className="text-sm text-muted" dir="ltr">
+              {profile.email}
+            </p>
+          )}
         </div>
       </div>
+
+      <Card chunky className="flex items-center gap-3" >
+        <LevelBadge xp={profile?.totalXp ?? 0} size={60} />
+        <XpBar xp={profile?.totalXp ?? 0} />
+      </Card>
+
+      {profile?.isGuest !== false ? (
+        <Card tone="sunflower" chunky className="flex flex-col gap-2" >
+          <p className="display-text text-2xl">{ta("saveCta")}</p>
+          <p className="text-sm">{ta("saveCtaBody")}</p>
+          <ButtonLink href="/login" tone="tomato" size="lg" block data-testid="profile-save-progress">
+            {ta("sendSave")}
+          </ButtonLink>
+        </Card>
+      ) : (
+        <ButtonLink href="/login" tone="paper" size="md" block data-testid="profile-manage-account">
+          {ta("manage")}
+        </ButtonLink>
+      )}
 
       <dl className="grid grid-cols-3 gap-3">
         <div className="flex flex-col-reverse items-center rounded-[18px] ink-border bg-paper py-3">

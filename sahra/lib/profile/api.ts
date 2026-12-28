@@ -17,6 +17,8 @@ export type ProfilePatch = z.infer<typeof profilePatch>;
 export type ProfileView = {
   id: string;
   isGuest: boolean;
+  /** The account's email (null for guests and Google-only accounts without one). */
+  email: string | null;
   displayName: string | null;
   nameFlagged: boolean;
   avatarColor: string;

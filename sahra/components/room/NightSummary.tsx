@@ -1,5 +1,6 @@
 "use client";
 
+import { Confetti } from "@/components/fx/Confetti";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { useLocale, useTranslations } from "next-intl";
@@ -43,6 +44,7 @@ export function HostNightSummary({ code }: { code: string }) {
       <div className="grid flex-1 grid-cols-[minmax(0,7fr)_minmax(0,4fr)] gap-8 px-10 pb-8">
         <section className="flex flex-col gap-6">
           <div className="flex items-end gap-5">
+            <Confetti />
             <Kassa mood="laughing" size={150} />
             <div>
               <h1 className="display-text text-6xl">{tl("endedTitle")}</h1>

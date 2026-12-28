@@ -8,6 +8,7 @@ import { Button } from "@/components/ui";
 import { BASE_POINTS, countdownSeconds } from "@/lib/game/scoring";
 import { formatNumber } from "@/lib/i18n/digits";
 import type { SoloView } from "@/lib/solo/api";
+import { Confetti } from "@/components/fx/Confetti";
 import { Kassa } from "@/components/Kassa";
 import { useKassa } from "@/lib/kassa/useKassa";
 import { playSound } from "@/lib/sound";
@@ -122,17 +123,17 @@ export function QuestionScreen({ view, clockOffset, busy, onAnswer, onFifty, onN
           const hidden = !reveal && q.hidden.includes(i);
           const isCorrect = reveal?.correctChoice === i;
           const isPicked = reveal?.choice === i;
-          let cls = "bg-paper text-ink";
-          if (reveal && isCorrect) cls = "bg-chair text-ink";
-          else if (reveal && isPicked) cls = "bg-tomato text-cream";
-          else if (reveal) cls = "bg-paper text-ink opacity-50";
+          let cls = "bg-paper text-ink chunky";
+          if (reveal && isCorrect) cls = "bg-chair text-ink chunky-card anim-pop";
+          else if (reveal && isPicked) cls = "bg-tomato text-cream chunky-card anim-shake";
+          else if (reveal) cls = "bg-paper text-ink ink-border opacity-50";
           return (
             <li key={i}>
               <button
                 type="button"
                 disabled={!!reveal || busy || hidden}
                 onClick={() => onAnswer(i, Date.now() + clockOffset, doubleArmed)}
-                className={`flex min-h-14 w-full items-center gap-3 rounded-[18px] ink-border px-3 py-2 text-start text-lg font-semibold transition-opacity ${cls} ${
+                className={`flex min-h-14 w-full items-center gap-3 rounded-[18px] px-3 py-2 text-start text-lg font-semibold ${cls} ${
                   hidden ? "invisible" : ""
                 }`}
                 data-testid={`option-${i}`}
@@ -156,7 +157,8 @@ export function QuestionScreen({ view, clockOffset, busy, onAnswer, onFifty, onN
 
       {reveal ? (
         <div className="flex flex-col gap-3" aria-live="assertive">
-          <div className={`rounded-[20px] ink-border p-4 ${reveal.correct ? "bg-chair" : "bg-paper"}`} data-testid="reveal-card">
+          {reveal.correct && <Confetti count={22} />}
+          <div className={`anim-pop rounded-[20px] chunky-card p-4 ${reveal.correct ? "bg-chair" : "bg-paper"}`} data-testid="reveal-card">
             {reveal.correct ? (
               <>
                 <p className="display-text text-3xl">{t("gained", { points: fmt(reveal.points) })}</p>
@@ -174,7 +176,7 @@ export function QuestionScreen({ view, clockOffset, busy, onAnswer, onFifty, onN
           </div>
           {kassaLine && (
             <div className="flex items-end gap-3" data-testid="kassa-line">
-              <Kassa mood={reveal.correct ? "laughing" : reveal.timedOut ? "shocked" : "sad"} size={70} className="shrink-0" />
+              <Kassa mood={reveal.correct ? "laughing" : reveal.timedOut ? "shocked" : "sad"} size={70} className="shrink-0" animated />
               <p className="rounded-[18px] rounded-es-[4px] ink-border bg-paper px-3 py-2 font-semibold">{kassaLine}</p>
             </div>
           )}

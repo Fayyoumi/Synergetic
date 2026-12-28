@@ -1,5 +1,6 @@
 "use client";
 
+import { Confetti } from "@/components/fx/Confetti";
 import { useLocale, useTranslations } from "next-intl";
 import { Chip, difficultyTone } from "@/components/Chip";
 import { Countdown } from "@/components/Countdown";
@@ -244,6 +245,7 @@ function HostFinal({ game, seats, busy, onLobby, onEnd, mood }: Props) {
   return (
     <div className="flex flex-1 flex-col gap-6 px-10 pb-8">
       <div className="flex items-center gap-6">
+        <Confetti />
         <Kassa mood="laughing" size={150} />
         <div>
           <p className="text-3xl font-bold">{t("finalTitle")}</p>

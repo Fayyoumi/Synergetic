@@ -46,10 +46,13 @@ export function BottomNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${
-                  active ? "font-bold text-tomato" : "text-muted"
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs ${
+                  active ? "font-bold text-ink" : "text-muted"
                 }`}
               >
+                <span
+                  className={`flex h-8 w-14 items-center justify-center rounded-full ${active ? "border-2 border-ink bg-sunflower" : ""}`}
+                >
                 <svg
                   viewBox="0 0 24 24"
                   width="22"
@@ -63,6 +66,7 @@ export function BottomNav() {
                 >
                   {icons[key]}
                 </svg>
+                </span>
                 {t(key)}
               </Link>
             </li>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Confetti } from "@/components/fx/Confetti";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Chip } from "@/components/Chip";
@@ -92,7 +93,7 @@ function PhoneQuestion({ game, mySeatId, offset, onAnswer, onTimeUp }: Props) {
                   const ok = await onAnswer(game.index, i);
                   if (!ok) setPicked(null);
                 }}
-                className="flex min-h-16 w-full items-center gap-3 rounded-[18px] ink-border bg-paper px-3 py-2 text-start text-lg font-bold active:bg-sunflower"
+                className="chunky flex min-h-16 w-full items-center gap-3 rounded-[18px] bg-paper px-3 py-2 text-start text-lg font-bold active:bg-sunflower"
               >
                 <span className="display-text flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-ink text-xl text-cream">
                   {letters[i]}
@@ -177,6 +178,7 @@ function PhoneFinal({ game, mySeatId, code }: Props) {
   const winner = game.final?.winner ?? null;
   return (
     <div className="flex flex-col gap-4" data-testid="phone-final">
+      <Confetti />
       <div className="flex items-end gap-3">
         <Kassa mood="laughing" size={100} />
         <h2 className="display-text text-4xl">{winner === null ? tt("tie") : tt("wins", { team: tt(String(winner)) })}</h2>

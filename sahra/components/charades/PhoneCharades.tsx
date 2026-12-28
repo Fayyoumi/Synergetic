@@ -1,5 +1,6 @@
 "use client";
 
+import { Confetti } from "@/components/fx/Confetti";
 import { useLocale, useTranslations } from "next-intl";
 import { Chip } from "@/components/Chip";
 import { Countdown } from "@/components/Countdown";
@@ -146,6 +147,7 @@ export function PhoneCharades({ game, code, mySeatId, seats, secret, offset, bus
       {game.phase === "final" && (
         <div className="flex flex-col gap-3" data-testid="phone-charades-final">
           <div className="flex items-end gap-3">
+            <Confetti />
             <Kassa mood="laughing" size={100} />
             <h2 className="display-text text-3xl">
               {game.final?.winner ? tt("wins", { team: tt(String(game.final.winner)) }) : tt("tie")}

@@ -21,10 +21,10 @@ export default async function SoloGamesPage({ params }: PageProps<"/[locale]/pla
     <>
       <PhoneShell lights={false}>
         <BackHeader title={t("soloGames")} href="/play" />
-        <GameCard href="/play/trivia" tone="sunflower" name={t("games.trivia.name")} meta={t("games.trivia.meta")} tag={t("games.trivia.tag")} />
+        <GameCard href="/play/trivia" art="trivia" tone="sunflower" name={t("games.trivia.name")} meta={t("games.trivia.meta")} tag={t("games.trivia.tag")} />
         <DailyCard />
-        <GameCard href="/play/sudden" tone="tomato" name={t("games.sudden.name")} meta={t("games.sudden.meta")} tag={t("games.sudden.tag")} />
-        <GameCard disabled tone="paper" name={t("games.nameAll.name")} meta={t("games.nameAll.meta")} tag={t("games.nameAll.tag")} />
+        <GameCard href="/play/sudden" art="sudden" tone="tomato" name={t("games.sudden.name")} meta={t("games.sudden.meta")} tag={t("games.sudden.tag")} />
+        <GameCard disabled art="nameAll" tone="paper" name={t("games.nameAll.name")} meta={t("games.nameAll.meta")} tag={t("games.nameAll.tag")} />
       </PhoneShell>
       <BottomNav />
     </>
