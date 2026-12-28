@@ -129,8 +129,13 @@ function ContentReview() {
               </p>
               {Array.isArray(r.options) && (
                 <p dir="auto">
-                  {(r.options as string[]).join(" · ")} —{" "}
-                  <strong>{t("answer", { answer: (r.options as string[])[r.answer_index as number] })}</strong>
+                  {(r.options as string[]).join(" · ")}
+                  {typeof r.answer_index === "number" && (
+                    <>
+                      {" "}
+                      — <strong>{t("answer", { answer: (r.options as string[])[r.answer_index] })}</strong>
+                    </>
+                  )}
                 </p>
               )}
               {type === "questions" && (

@@ -28,6 +28,11 @@ export function buildSeedSql(content: SeedContent): string {
       `insert into public.prompts (id, lang, text, mood_min, status) values (${lit(p.id)}, ${lit(p.lang)}, ${lit(p.text)}, ${lit(p.mood_min)}::public.mood, ${lit(p.status)}::public.content_status) on conflict (id) do update set lang = excluded.lang, text = excluded.text, mood_min = excluded.mood_min, ${keepStatus("prompts")};`,
     );
   }
+  for (const k of content.knowMe) {
+    out.push(
+      `insert into public.knowme_questions (id, lang, text, options, mood_min, status) values (${lit(k.id)}, ${lit(k.lang)}, ${lit(k.text)}, ${arr(k.options)}, ${lit(k.mood_min)}::public.mood, ${lit(k.status)}::public.content_status) on conflict (id) do update set lang = excluded.lang, text = excluded.text, options = excluded.options, mood_min = excluded.mood_min, ${keepStatus("knowme_questions")};`,
+    );
+  }
   for (const t of content.traits) {
     out.push(
       `insert into public.traits (id, lang, text, mood_min, banned, status) values (${lit(t.id)}, ${lit(t.lang)}, ${lit(t.text)}, ${lit(t.mood_min)}::public.mood, ${t.banned}, ${lit(t.status)}::public.content_status) on conflict (id) do update set lang = excluded.lang, text = excluded.text, mood_min = excluded.mood_min, banned = excluded.banned, ${keepStatus("traits")};`,

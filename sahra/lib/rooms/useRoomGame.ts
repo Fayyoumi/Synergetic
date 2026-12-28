@@ -32,6 +32,10 @@ export function useRoomGame(code: string) {
 
   const onAnswered = useCallback((seatId: string, index: number) => {
     setGameState((g) => {
+      if (g?.kind === "know_me") {
+        if (g.phase !== "answer_open" || g.index !== index || g.picked.includes(seatId)) return g;
+        return { ...g, picked: [...g.picked, seatId] };
+      }
       if (!g || g.kind !== "trivia_team" || g.phase !== "question" || g.index !== index || g.answered.includes(seatId)) return g;
       return { ...g, answered: [...g.answered, seatId] };
     });

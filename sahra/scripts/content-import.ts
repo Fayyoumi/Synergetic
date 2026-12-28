@@ -22,6 +22,7 @@ async function main() {
     approvedQuestions: content.questions.filter((q) => q.status === "approved").length,
     charades: content.charades.length,
     prompts: content.prompts.length,
+    knowMe: content.knowMe.length,
     traits: content.traits.length,
     kassaLines: Object.values(content.kassa.ar.events).flatMap((m) => Object.values(m)).flat().length,
   };
@@ -66,6 +67,7 @@ async function main() {
   await upsert("questions", await mergeStatus("questions", (r) => r.id, "id", questions), "id");
   await upsert("charades_words", await mergeStatus("charades_words", (r) => `${r.lang}|${r.word}`, "lang,word", content.charades), "lang,word");
   await upsert("prompts", await mergeStatus("prompts", (r) => r.id, "id", content.prompts), "id");
+  await upsert("knowme_questions", await mergeStatus("knowme_questions", (r) => r.id, "id", content.knowMe), "id");
   await upsert(
     "traits",
     await mergeStatus("traits", (r) => r.id, "id", content.traits.map((t) => ({ id: t.id, lang: t.lang, text: t.text, mood_min: t.mood_min, banned: t.banned, status: t.status }))),

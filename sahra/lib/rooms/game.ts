@@ -112,13 +112,34 @@ export type MafiaPublicView = {
   serverNow: number;
 };
 
-export type GameView = TeamPublicView | CharadesPublicView | WhoPublicView | MafiaPublicView;
+/** Public "Do you know me?" state: who has picked (never what) until the reveal. */
+export type KnowMePublicView = {
+  v: 1;
+  kind: "know_me";
+  phase: "lobby" | "answer_open" | "reveal" | "final";
+  index: number;
+  total: number;
+  answerSeconds: number;
+  startedAt: number;
+  players: string[];
+  hotSeat: string | null;
+  question: { text: string; options: string[] } | null;
+  picked: string[];
+  scores: Record<string, number>;
+  result: { answer: number | null; guesses: Record<string, number>; correct: string[]; hotPoints: number } | null;
+  final: { standings: { seatId: string; points: number; xp: number; rank: number }[]; bestKnown: { seatId: string; correct: number } | null } | null;
+  serverNow: number;
+};
+
+export type GameView = TeamPublicView | CharadesPublicView | WhoPublicView | MafiaPublicView | KnowMePublicView;
 
 /** Private message for one player only (sent on their own channel). */
 export type SecretView =
   | { kind: "charades_word"; turn: number; word: string; category: string; difficulty: 1 | 2 | 3; points: number }
   /** "Who among us?": the answer on screen is yours (only you can veto its reveal). */
   | { kind: "my_answer"; round: number }
+  /** "Do you know me?": this player's pick this round (to re-sync after a refresh). */
+  | { kind: "know_me_pick"; index: number; choice: number }
   /** Mafia: your role, your partners (Mafia only), what you learned, and your current choice. */
   | {
       kind: "mafia_role";
@@ -157,6 +178,9 @@ export const gameCommand = z.discriminatedUnion("action", [
 
 /** Mafia: a night choice or a day vote (target null = no one / skip). */
 export const mafiaActRequest = z.object({ round: z.number().int().min(1).max(50), phase: z.enum(["night", "day"]), target: z.uuid().nullable() });
+
+/** "Do you know me?": a pick (the hot seat's answer, or a guess). */
+export const knowMePickRequest = z.object({ index: z.number().int().min(0).max(49), choice: z.number().int().min(0).max(3) });
 
 export const voteRequest = z.object({ index: z.number().int().min(0).max(49), target: z.uuid() });
 
@@ -201,6 +225,7 @@ export type GameErrorCode =
   | "not_author"
   | "self_vote"
   | "already_voted"
+  | "already_picked"
   | "stale_round"
   | "dead"
   | "already_acted"

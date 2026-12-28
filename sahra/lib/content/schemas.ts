@@ -89,6 +89,21 @@ export const promptSchema = z.object({
 export type Prompt = z.infer<typeof promptSchema>;
 
 /**
+ * "Do you know me?" questions: one about yourself, with 2–4 choices. There's no right
+ * answer (the hot-seat player's own pick is the answer), so no source is needed, but
+ * like everything else they're drafts until a human approves them.
+ */
+export const knowMeSchema = z.object({
+  id: z.string().regex(/^knowme-\d{4}$/),
+  lang,
+  text: nonEmpty,
+  options: z.array(nonEmpty).min(2).max(4),
+  mood_min: mood,
+  status: contentStatus,
+});
+export type KnowMeQuestion = z.infer<typeof knowMeSchema>;
+
+/**
  * Traits for "Who among us?" lines (template: "مين فينا… {trait}؟").
  * Traits that tease appearance, religion, weight, health or family status
  * are banned: the loader drops them, and a banned trait can never be approved.

@@ -152,6 +152,11 @@
         "name": "Who among us?",
         "meta": "Games about your people, from their secret answers",
         "tag": "Laughs"
+      },
+      "knowMe": {
+        "name": "Do you know me?",
+        "meta": "3–12 players · who knows whom best?",
+        "tag": "Laughs"
       }
     },
     "creating": "Setting up the room…",
@@ -354,7 +359,8 @@
       "trivia_team": "Team Trivia",
       "charades": "Charades",
       "who_among_us": "Who among us?",
-      "mafia": "Mafia"
+      "mafia": "Mafia",
+      "know_me": "Do you know me?"
     },
     "teams": "Teams",
     "teamTap": "Tap a team to switch",
@@ -555,7 +561,8 @@
       "traits": "Who-among-us traits",
       "prompts": "Secret prompts",
       "charades": "Charades words",
-      "kassa": "Kassa lines"
+      "kassa": "Kassa lines",
+      "knowme": "Do you know me? questions"
     },
     "status": {
       "draft": "Draft",
@@ -1039,5 +1046,37 @@
     "resultsLink": "See your league place",
     "rulesNoUp": "You're in the top league! Every Friday the bottom {down} move down, so stay up there. XP from every game counts.",
     "intro": "A new league every week! Every game you play earns XP, and the best move up a tier every Friday."
+  },
+  "knowMe": {
+    "title": "Do you know me?",
+    "roundOf": "Round {n} of {total}",
+    "hotSeat": "In the hot seat: {name}",
+    "hotSeatYou": "You're in the hot seat!",
+    "hotAsk": "Answer honestly. Nobody sees your answer until the end of the round.",
+    "guessAsk": "What do you think {name} picked?",
+    "seconds": "{s} s",
+    "pickedCount": "{count} of {total} have answered",
+    "picked": "Answered",
+    "locked": "Got it! Waiting for the others…",
+    "lockedHot": "Your answer is hidden. Let's see who knows you!",
+    "answerWas": "{name}'s answer:",
+    "noAnswer": "{name} didn't answer in time. No points this round.",
+    "knewCount": "{count, plural, =0 {Nobody guessed your answer} one {One person guessed your answer} other {{countText} people guessed your answer}}",
+    "allKnew": "You all know {name}!",
+    "noneKnew": "Nobody knows {name}… who are you?",
+    "someKnew": "{count, plural, one {{names} knows {name} well!} other {{names} know {name} well!}}",
+    "youKnew": "Right! You know them",
+    "youMissed": "Nope, not that",
+    "hotPoints": "+{points} for {name}",
+    "yourPoints": "Your points: {points}",
+    "next": "Next round",
+    "results": "Results",
+    "finalTitle": "Who knows the group best?",
+    "bestKnown": "Easiest to read: {name} ({count, plural, one {one person knew} other {{countText} people knew}})",
+    "rules": "Each round one player in the hot seat answers about themselves and everyone else guesses. A right guess is +100, and the hot seat gets +50 for each person who knew them.",
+    "needPlayers": "Do you know me? needs at least 3 players.",
+    "noQuestions": "No approved questions for this game yet. Approve some in the admin.",
+    "waitNext": "Wait for the next round and you're in.",
+    "theAnswer": "Their answer"
   }
 }

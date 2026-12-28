@@ -3,7 +3,7 @@
  * Decorative: the card's text names the game.
  */
 
-export type GameArtKind = "trivia" | "daily" | "sudden" | "nameAll" | "teamTrivia" | "charades" | "whoAmongUs" | "mafia" | "solo" | "group";
+export type GameArtKind = "trivia" | "daily" | "sudden" | "nameAll" | "teamTrivia" | "charades" | "whoAmongUs" | "mafia" | "knowMe" | "solo" | "group";
 
 const INK = "#2B1B17";
 const S = { stroke: INK, strokeWidth: 3, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
@@ -72,6 +72,16 @@ const art: Record<GameArtKind, React.ReactNode> = {
       <circle cx="32" cy="26" r="13" fill="#FFC93C" {...S} />
       <circle cx="32" cy="26" r="7" fill="#FFFFFF" {...S} />
       <path d="M41 35l8 8" {...S} strokeWidth={5} />
+    </>
+  ),
+  // The hot seat (a chair) with a thought bubble holding a heart.
+  knowMe: (
+    <>
+      <path d="M18 34h22v8H18z" fill="#12A6A0" {...S} />
+      <path d="M18 34V18M22 42v14M36 42v14" fill="none" {...S} />
+      <circle cx="44" cy="16" r="12" fill="#FFFFFF" {...S} />
+      <circle cx="33" cy="30" r="3" fill="#FFFFFF" {...S} />
+      <path d="M44 23c-6-4-8-7-6-10 2-2 5-1 6 1 1-2 4-3 6-1 2 3 0 6-6 10z" fill="#E8412C" {...S} strokeWidth={2} />
     </>
   ),
   // A hat and a mask.

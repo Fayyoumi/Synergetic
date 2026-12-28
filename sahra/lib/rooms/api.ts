@@ -5,7 +5,7 @@ import type { GameView, SecretView } from "./game";
 /** Room HTTP API contract, shared by client and server. */
 
 export const MAX_PLAYERS = 12;
-export const ROOM_GAMES = ["trivia_team", "charades", "who_among_us", "mafia"] as const;
+export const ROOM_GAMES = ["trivia_team", "charades", "who_among_us", "mafia", "know_me"] as const;
 export type RoomGame = (typeof ROOM_GAMES)[number];
 export const MOODS = ["family", "friends", "roast"] as const;
 export type RoomMood = (typeof MOODS)[number];

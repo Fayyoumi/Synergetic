@@ -20,6 +20,7 @@ import { PhoneTrivia } from "@/components/trivia/PhoneTrivia";
 import { PhoneCharades } from "@/components/charades/PhoneCharades";
 import { PhoneWho } from "@/components/who/PhoneWho";
 import { PhoneMafia } from "@/components/mafia/PhoneMafia";
+import { PhoneKnowMe } from "@/components/knowme/PhoneKnowMe";
 import type { SecretView } from "@/lib/rooms/game";
 import { gameApi } from "@/lib/rooms/client";
 import { useRoomGame } from "@/lib/rooms/useRoomGame";
@@ -270,7 +271,27 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
           {tconn("host")}
           <ConnBadge status={hostStatus} />
         </span>
-        {game.kind === "mafia" ? (
+        {game.kind === "know_me" ? (
+          <PhoneKnowMe
+            game={game}
+            mySeatId={initial.mySeatId}
+            seats={room.seats}
+            secret={secret}
+            offset={offset}
+            onPick={async (index, choice) => {
+              const r = await fetch(`/api/rooms/${room.code}/pick`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ index, choice }),
+              })
+                .then((x) => x.json())
+                .catch(() => ({ ok: false }));
+              if (r.ok) setGame(r.game);
+              return r.ok || r.error === "already_picked";
+            }}
+            onTimeUp={() => void gameApi.command(room.code, { action: "timeup", index: game.index }).then((r) => r.ok && setGame(r.game))}
+          />
+        ) : game.kind === "mafia" ? (
           <PhoneMafia
             game={game}
             mySeatId={initial.mySeatId}

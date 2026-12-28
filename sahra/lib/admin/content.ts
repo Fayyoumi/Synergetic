@@ -5,6 +5,7 @@ export const ADMIN_TYPES = {
   questions: { table: "questions", cols: "id, lang, category, difficulty, question, options, answer_index, source_url, status", order: "id" },
   traits: { table: "traits", cols: "id, lang, text, mood_min, banned, status", order: "id" },
   prompts: { table: "prompts", cols: "id, lang, text, mood_min, status", order: "id" },
+  knowme: { table: "knowme_questions", cols: "id, lang, text, options, mood_min, status", order: "id" },
   charades: { table: "charades_words", cols: "id, lang, word, category, difficulty, status", order: "word" },
   kassa: { table: "kassa_lines", cols: "id, lang, event, mood, text, status", order: "id" },
 } as const;
@@ -21,7 +22,7 @@ export const contentAction = z.object({
 
 export const reportAction = z.object({ questionId: z.string().max(40), action: z.enum(["resolve", "retire"]) });
 
-export const UPLOAD_KINDS = ["questions", "charades", "traits", "prompts"] as const;
+export const UPLOAD_KINDS = ["questions", "charades", "traits", "prompts", "knowme"] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
 
 export const uploadRequest = z.object({
@@ -91,5 +92,14 @@ export function csvRowToContent(kind: UploadKind, r: Record<string, string>): Re
       return { id: r.id, lang: r.lang || "ar", text: r.text, mood_min: r.mood_min || "family", banned: r.banned === "true", status };
     case "prompts":
       return { id: r.id, lang: r.lang || "ar", text: r.text, mood_min: r.mood_min || "family", status };
+    case "knowme":
+      return {
+        id: r.id,
+        lang: r.lang || "ar",
+        text: r.text,
+        options: (r.options ?? "").split("|").map((s) => s.trim()).filter(Boolean),
+        mood_min: r.mood_min || "family",
+        status,
+      };
   }
 }

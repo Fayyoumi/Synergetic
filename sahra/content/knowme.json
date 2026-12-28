@@ -1,0 +1,18 @@
+[
+  { "id": "knowme-0001", "lang": "ar", "text": "الصبح بتبلّش يومك بـ…", "options": ["شاي", "قهوة", "ولا إشي", "عصير"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0002", "lang": "ar", "text": "أحلى وجبة عندك؟", "options": ["المنسف", "المقلوبة", "المسخّن", "الكبسة"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0003", "lang": "ar", "text": "يوم الجمعة الأحلى إنه…", "options": ["طلعة برّا", "نوم للظهر", "عزومة عند الأهل", "قعدة بالبيت"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0004", "lang": "ar", "text": "بالسفر، إنت الشخص اللي…", "options": ["بيرتّب كل إشي", "بيمشي مع الجو", "بينسى إشي دايماً", "بيصوّر كل لحظة"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0005", "lang": "ar", "text": "لو ربحت إجازة أسبوع، وين بتروح؟", "options": ["البحر", "الجبل", "مدينة كبيرة", "بضل بالبيت"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0006", "lang": "ar", "text": "بالعرس، وين بتلاقيني؟", "options": ["بالدبكة", "عند الأكل", "بصوّر", "قاعد مع الكبار"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0007", "lang": "ar", "text": "الحلو المفضّل عندي؟", "options": ["الكنافة", "القطايف", "البقلاوة", "البوظة"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0008", "lang": "ar", "text": "لما أزعل، أول إشي بعمله…", "options": ["بسكت", "بحكي مع حدا", "بطلع أتمشّى", "باكل"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0009", "lang": "ar", "text": "إنت نهاري ولا ليلي؟", "options": ["نهاري، بصحى بكّير", "ليلي، بسهر للصبح"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0010", "lang": "ar", "text": "بالقعدة، أنا اللي…", "options": ["بحكي القصص", "بسمع وبضحك", "بجيب الأكل", "بشغّل الأغاني"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0011", "lang": "ar", "text": "شو بختار لو فيلم الليلة؟", "options": ["كوميدي", "أكشن", "رعب", "دراما"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0012", "lang": "ar", "text": "إذا إجاني ضيف فجأة، أنا…", "options": ["بفرح وبضيّف", "بركض أرتّب", "بعمل حالي مش موجود", "بطلب أكل"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0013", "lang": "ar", "text": "أكثر إشي بنساه؟", "options": ["المفاتيح", "الجوال", "المواعيد", "أسامي الناس"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0014", "lang": "ar", "text": "لو بدي أتعلّم إشي جديد، بتعلّم…", "options": ["لغة", "طبخ", "آلة موسيقية", "رياضة"], "mood_min": "family", "status": "draft" },
+  { "id": "knowme-0015", "lang": "ar", "text": "ببلّش الريجيم…", "options": ["من بكرا", "من أول الشهر", "بعد العيد", "أنا أصلاً مش مبلّش"], "mood_min": "friends", "status": "draft" },
+  { "id": "knowme-0016", "lang": "ar", "text": "لما حدا يبعتلي رسالة، أنا…", "options": ["برد فوراً", "بشوفها وبنسى", "برد بعد يومين", "ببعت صوتية طويلة"], "mood_min": "friends", "status": "draft" }
+]

@@ -11,7 +11,7 @@ Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.
 | --- | --- |
 | `/` | Home. `/en` is the English version of every page. |
 | `/play/solo` | Solo trivia: classic (5 questions), daily challenge, sudden death |
-| `/play/group` | Create a room on the TV: team trivia, charades, "Who among us?", Mafia |
+| `/play/group` | Create a room on the TV: team trivia, charades, "Who among us?", "Do you know me?", Mafia |
 | `/join` and `/join/<code>` | Phones join by QR code or 4-digit code: no app, no account |
 | `/leagues` | The weekly league: your tier, this week's group of up to 30, who goes up and down on Friday (18+) |
 | `/titles`, `/profile` | The titles you won, and your level, XP, streaks, badges and "delete my data" |
@@ -20,6 +20,8 @@ Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.
 | `/admin`, `/admin/pilot` | Content review and the pilot numbers (admins only) |
 
 **Kassa's lines** come from `content/kassa.ar.json`. They're imported into the `kassa_lines` table as drafts, and Kassa says only the ones an admin approved, for the room's mood (and Family lines on any night). Until a line is approved, the screens use the built-in copy from `messages/*.json`. English screens always use the built-in copy.
+
+**Do you know me?** (3–12 players): each round one player is in the hot seat and secretly answers a question about themselves ("الصبح بتبلّش يومك بـ…"); everyone else guesses on their phone. A right guess is +100, and the hot seat gets +50 for each person who knew them. The questions in `content/knowme.json` are **drafts**: approve them in `/admin` (Content → أسئلة بتعرفني؟) before the game can start.
 
 **Mafia** (5–12 players): every phone gets a secret role (Mafia, the Mukhtar who protects, the Wise One who asks, and from 6–7 players Umm al-Arif who hears rumours and the Nosy Neighbour who watches). At night everyone picks on their phone, so nobody can tell who has a role; Kassa narrates on the TV. By day the table argues and votes. The TV never shows a role until the end. Points: surviving, saving, catching the Mafia, voting right and winning.
 
