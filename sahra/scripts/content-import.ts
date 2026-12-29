@@ -25,6 +25,7 @@ async function main() {
     knowMe: content.knowMe.length,
     bluff: content.bluff.length,
     lists: content.lists.length,
+    maps: content.maps.length,
     traits: content.traits.length,
     kassaLines: Object.values(content.kassa.ar.events).flatMap((m) => Object.values(m)).flat().length,
   };
@@ -82,6 +83,12 @@ async function main() {
     const sources = new Map((existing ?? []).map((r: { id: string; source_url: string | null }) => [r.id, r.source_url]));
     const rows = content.lists.map((l) => ({ ...l, source_url: l.source_url ?? sources.get(l.id) ?? null }));
     await upsert("name_lists", await mergeStatus("name_lists", (r) => r.id, "id", rows), "id");
+  }
+  {
+    const { data: existing } = await db.from("map_sets").select("id, source_url");
+    const sources = new Map((existing ?? []).map((r: { id: string; source_url: string | null }) => [r.id, r.source_url]));
+    const rows = content.maps.map((m) => ({ ...m, source_url: m.source_url ?? sources.get(m.id) ?? null }));
+    await upsert("map_sets", await mergeStatus("map_sets", (r) => r.id, "id", rows), "id");
   }
   await upsert(
     "traits",

@@ -95,6 +95,13 @@ export function soloExtraBadges(input: { allFound?: boolean; freezesUsed: number
   return out;
 }
 
+/** Map quiz: first game, every region right, a thermos that saved the streak. */
+export function mapQuizBadges(input: { allRight: boolean; isFirstGame: boolean; freezesUsed: number }): BadgeId[] {
+  const out: BadgeId[] = input.isFirstGame ? ["first_round"] : [];
+  if (input.allRight) out.push("map_master");
+  return [...out, ...soloExtraBadges({ freezesUsed: input.freezesUsed })];
+}
+
 /** Orders badges as in the catalog and drops duplicates and unknown ids. */
 export function sortBadges(ids: Iterable<string>): BadgeId[] {
   const set = new Set(ids);

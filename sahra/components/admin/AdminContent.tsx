@@ -141,13 +141,25 @@ function ContentReview() {
               {Array.isArray(r.items) && (
                 <p dir="auto">{(r.items as { name: string; aliases: string[] }[]).map((it) => (it.aliases.length ? `${it.name} (${it.aliases.join(" / ")})` : it.name)).join(" · ")}</p>
               )}
+              {Array.isArray(r.regions) && (
+                <svg viewBox={`0 0 ${Number(r.width)} ${Number(r.height)}`} className="max-h-80 w-full" role="img" aria-label={String(r.title)}>
+                  {(r.regions as { id: string; name: string; path: string; cx: number; cy: number }[]).map((g) => (
+                    <path key={g.id} d={g.path} fill="#FFC93C" stroke="#2B1B17" strokeWidth={2} />
+                  ))}
+                  {(r.regions as { id: string; name: string; path: string; cx: number; cy: number }[]).map((g) => (
+                    <text key={g.id} x={g.cx} y={g.cy} textAnchor="middle" fontSize={16} fontWeight={700} fill="#2B1B17">
+                      {g.name}
+                    </text>
+                  ))}
+                </svg>
+              )}
               {typeof r.answer === "string" && (
                 <p dir="auto">
                   <strong>{t("answer", { answer: r.answer })}</strong>
                   {Array.isArray(r.decoys) && <> · {(r.decoys as string[]).join(" · ")}</>}
                 </p>
               )}
-              {(type === "questions" || type === "bluff" || type === "lists") && (
+              {(type === "questions" || type === "bluff" || type === "lists" || type === "maps") && (
                 <label className="flex flex-col gap-1 text-sm">
                   {t("source")}
                   <input

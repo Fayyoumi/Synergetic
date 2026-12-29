@@ -12,7 +12,7 @@ The full product spec is `sahra/docs/SAHRA_SPEC.md`. **The spec wins** over this
 - Party games for Arab gatherings, hosted by **Kassa (كاسة)**, a cheeky cartoon tea glass. Positioning: "العب، نافس، واضحك مع ناسك" / "Play, compete and laugh with your people."
 - MVP for a 30-gathering pilot in Jordan: a TV/laptop **host screen** plus up to **12 phones** joining by QR code or 4-digit code (no download, no account for guests), and **solo** play on one phone.
 - MVP games: Trivia Night (solo and team), Daily challenge, Sudden death, Charades (2 teams), Who among us? (from secret prompts).
-- Phase 2 (don't build, don't block): map and picture quizzes, payments, native apps. Store XP now so leagues can read it later. Mafia was pulled forward at the user's request (Milestone 12).
+- Phase 2 (don't build, don't block): picture quizzes, more maps (the Arab-world map needs the owner's call on disputed borders), payments, native apps. Store XP now so leagues can read it later. Mafia was pulled forward at the user's request (Milestone 12).
 - Kassa's moods (set by the host): **family (عيلة)** is the default and kid-safe, **friends (شلة)** is cheeky, **roast (تحفيل)** is opt-in only and needs the host to confirm everyone is 18+. Under-18 players get Family only. In the MVP, Kassa's lines come from `content/kassa.ar.json`, not an AI model.
 
 ## Hard rules
@@ -259,6 +259,12 @@ design-reference/        PNG screenshots of every screen
 - **Rules:** `lib/game/countryCup.ts` (pure, tested): `profiles.country` is one of the Arab League's 22 codes (`COUNTRIES`, names in `messages` `countries.*`), optional. Each league week (Friday → Thursday, Amman) countries rank by **average XP per active player** (XP > 0 that week); a country needs `MIN_ACTIVE` (3) active players to be ranked (`rankCup`); the winner is a single rank 1 (`cupWinner`). Only per-country totals are shown (no names), so it's open to every age.
 - **Database** (`20270106000000_country_cup.sql`): `profiles.country` + `country_changed_at`; players update `country` themselves (column grant), and a trigger refuses a change within 30 days of the last (`country_locked`; the first pick is free). `country_cup(week)` (service role only) sums the week's XP per country.
 - **Server/UI:** `GET/PATCH /api/cup` → `lib/server/cup.ts` (`CupView`: week end, my country and lock, my XP this week, standings, last week's winner). `/cup` (`components/cup/CupScreen.tsx`, `CupIcon`) and a link on the home `PlayerCard`. Event `country_set`.
+
+**Map quiz (وين على الخريطة؟, Milestone 21, Phase 2 pulled forward).**
+- **Rules:** `lib/game/mapQuiz.ts` (pure, tested): 10 regions of a map, 10 s each; tap the named one. Right = 100 + 10 per whole second left, wrong or timeout 0, all right +300 (badge `map_master`). Timed by arrival with a 1.5 s grace that never adds points.
+- **Content:** `content/maps.json` (`mapSetSchema`: `map-NNNN`, title, size, regions with id, Arabic and English name, SVG path, centre, `small`), built by `node scripts/make-maps.mjs admin1.geojson` from **Natural Earth** (public domain; source URL stored). Table `map_sets` (`20270107000000_map_quiz.sql`, no client access, approved needs a source). Only Jordan's 12 governorates so far, a **draft**: approve it under "خرائط وين على الخريطة؟" (the admin shows the map with names). An Arab-world map is held back: Natural Earth splits Palestine/Israel and Western Sahara/Morocco, which is the owner's decision.
+- **Server:** `POST /api/map-quiz` (start, state, answer, next) → `lib/server/mapQuiz.ts`, on the solo machinery (`games` type `map_quiz`, `solo_commit`, `finishSoloGame`). The phone gets shapes in a shuffled order with no ids or names, plus only the name being asked.
+- **UI:** `/play/map` (`components/mapQuiz/MapQuizGame.tsx`): each region is a focusable button ("منطقة N"); small regions also get a 40-unit round target in the empty top corner with a dashed line to the region. The reveal colours the right region chair (and a wrong pick tomato) and labels it "هون", with text feedback.
 
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.

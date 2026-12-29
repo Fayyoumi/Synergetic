@@ -25,6 +25,7 @@ export default async function SoloGamesPage({ params }: PageProps<"/[locale]/pla
         <DailyCard />
         <GameCard href="/play/sudden" art="sudden" tone="tomato" name={t("games.sudden.name")} meta={t("games.sudden.meta")} tag={t("games.sudden.tag")} />
         <GameCard href="/play/name-all" art="nameAll" tone="paper" name={t("games.nameAll.name")} meta={t("games.nameAll.meta")} tag={t("games.nameAll.tag")} />
+        <GameCard href="/play/map" art="mapQuiz" tone="chair" name={t("games.mapQuiz.name")} meta={t("games.mapQuiz.meta")} tag={t("games.mapQuiz.tag")} />
       </PhoneShell>
       <BottomNav />
     </>

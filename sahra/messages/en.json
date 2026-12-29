@@ -167,6 +167,11 @@
         "name": "Who wrote it?",
         "meta": "3–12 players · guess who wrote what",
         "tag": "Guessing"
+      },
+      "mapQuiz": {
+        "name": "Where on the map?",
+        "meta": "Tap the right governorate",
+        "tag": "Map"
       }
     },
     "creating": "Setting up the room…",
@@ -261,7 +266,8 @@
     "best_faker": "Best faker",
     "mafia_survivor": "Mafia survivor",
     "mafia_boss": "Mafia rules",
-    "poker_face": "Poker face"
+    "poker_face": "Poker face",
+    "map_master": "Compass"
   },
   "profile": {
     "title": "Profile",
@@ -594,7 +600,8 @@
       "kassa": "Kassa lines",
       "knowme": "Do you know me? questions",
       "bluff": "True or made up? facts",
-      "lists": "Name them all lists"
+      "lists": "Name them all lists",
+      "maps": "Map quiz maps"
     },
     "status": {
       "draft": "Draft",
@@ -1207,7 +1214,8 @@
     "best_faker": "Fool the most people in True or made up?",
     "mafia_survivor": "Stay alive when the village wins at Mafia.",
     "mafia_boss": "Win with the Mafia.",
-    "poker_face": "Fool the most people in Who wrote it?"
+    "poker_face": "Fool the most people in Who wrote it?",
+    "map_master": "Get every region right in the map quiz."
   },
   "whoWrote": {
     "title": "Who wrote it?",
@@ -1302,6 +1310,31 @@
     "rules": "Average = this week's total XP ÷ the number of players who played. The week runs Friday to Thursday, Amman time.",
     "you": "Yours",
     "link": "Country cup",
+    "error": "Something went wrong. Try again."
+  },
+  "mapQuiz": {
+    "intro": "Do you know where every governorate is? I say the name, you tap it on the map!",
+    "ruleRight": "Right and fast: up to +{max}",
+    "ruleWrong": "Wrong or out of time: zero, nothing taken away.",
+    "ruleAll": "All right: +{bonus} more",
+    "start": "Let's go!",
+    "where": "Where is {name}?",
+    "seconds": "{s} s",
+    "questionOf": "{n} of {total}",
+    "regionLabel": "Region {n}",
+    "mapLabel": "Map of {title}",
+    "right": "Right! +{points}",
+    "wrong": "No! {name} is here.",
+    "timeout": "Time's up! {name} is here.",
+    "here": "Here",
+    "next": "Next",
+    "results": "Results",
+    "correctOf": "{correct} of {total} right",
+    "allRight": "All right! +{bonus} more",
+    "xp": "+{xp} XP",
+    "score": "Your points: {points}",
+    "back": "Solo games",
+    "noMaps": "No approved maps yet. Approve them (with a source) in the admin.",
     "error": "Something went wrong. Try again."
   }
 }

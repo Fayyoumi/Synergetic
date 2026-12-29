@@ -3,7 +3,7 @@
  * Decorative: the card's text names the game.
  */
 
-export type GameArtKind = "trivia" | "daily" | "sudden" | "nameAll" | "teamTrivia" | "charades" | "whoAmongUs" | "mafia" | "knowMe" | "bluff" | "whoWrote" | "solo" | "group";
+export type GameArtKind = "trivia" | "daily" | "sudden" | "nameAll" | "mapQuiz" | "teamTrivia" | "charades" | "whoAmongUs" | "mafia" | "knowMe" | "bluff" | "whoWrote" | "solo" | "group";
 
 const INK = "#2B1B17";
 const S = { stroke: INK, strokeWidth: 3, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
@@ -103,6 +103,15 @@ const art: Record<GameArtKind, React.ReactNode> = {
       <path d="M17 26c3-3 5 3 8 0s5 3 8 0M17 35c3-3 5 3 8 0" fill="none" {...S} strokeWidth={2.5} />
       <path d="M36 54l18-18 5 5-18 18-7 2z" fill="#FFC93C" {...S} />
       <path d="M50 40l5 5" {...S} />
+    </>
+  ),
+  // A folded map with a pin.
+  mapQuiz: (
+    <>
+      <path d="M8 16l14-6 20 6 14-6v38l-14 6-20-6-14 6z" fill="#FFFFFF" {...S} />
+      <path d="M22 10v38M42 16v38" fill="none" {...S} />
+      <path d="M32 40c-6-7-9-11-9-16a9 9 0 0 1 18 0c0 5-3 9-9 16z" fill="#E8412C" {...S} />
+      <circle cx="32" cy="24" r="3.5" fill="#FFF4DE" {...S} strokeWidth={2} />
     </>
   ),
   // A hat and a mask.

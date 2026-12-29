@@ -146,6 +146,40 @@ export const nameAllListSchema = z
 export type NameAllListContent = z.infer<typeof nameAllListSchema>;
 
 /**
+ * Map quiz (وين على الخريطة؟) maps: flat SVG regions built by scripts/make-maps.mjs from
+ * public-domain data. A human checks the shapes and names before approving (source needed).
+ */
+export const mapSetSchema = z
+  .object({
+    id: z.string().regex(/^map-\d{4}$/),
+    lang,
+    title: nonEmpty.max(80),
+    title_en: nonEmpty.max(80),
+    width: z.number().int().min(100).max(2000),
+    height: z.number().int().min(100).max(2000),
+    regions: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[A-Z]{2}(-[A-Z0-9]{1,3})?$/),
+          name: nonEmpty.max(40),
+          name_en: nonEmpty.max(40),
+          path: z.string().regex(/^M[-0-9. LMZ]+$/),
+          cx: z.number(),
+          cy: z.number(),
+          small: z.boolean(),
+        }),
+      )
+      .min(4)
+      .max(60),
+    source_url: z.url().nullable().optional(),
+    status: contentStatus,
+  })
+  .superRefine((m, ctx) => {
+    if (m.status === "approved" && !m.source_url) ctx.addIssue({ code: "custom", path: ["source_url"], message: "approved maps need a source_url" });
+  });
+export type MapSetContent = z.infer<typeof mapSetSchema>;
+
+/**
  * Traits for "Who among us?" lines (template: "مين فينا… {trait}؟").
  * Traits that tease appearance, religion, weight, health or family status
  * are banned: the loader drops them, and a banned trait can never be approved.

@@ -10,6 +10,7 @@ export const BADGE_CATALOG = [
   { id: "streak_10", group: "solo" },
   { id: "golden_mind", group: "solo" },
   { id: "list_master", group: "solo" },
+  { id: "map_master", group: "solo" },
   { id: "streak_saver", group: "solo" },
   { id: "team_mvp", group: "group" },
   { id: "charades_winner", group: "group" },
