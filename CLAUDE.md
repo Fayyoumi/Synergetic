@@ -12,7 +12,7 @@ The full product spec is `sahra/docs/SAHRA_SPEC.md`. **The spec wins** over this
 - Party games for Arab gatherings, hosted by **Kassa (كاسة)**, a cheeky cartoon tea glass. Positioning: "العب، نافس، واضحك مع ناسك" / "Play, compete and laugh with your people."
 - MVP for a 30-gathering pilot in Jordan: a TV/laptop **host screen** plus up to **12 phones** joining by QR code or 4-digit code (no download, no account for guests), and **solo** play on one phone.
 - MVP games: Trivia Night (solo and team), Daily challenge, Sudden death, Charades (2 teams), Who among us? (from secret prompts).
-- Phase 2 (don't build, don't block): map and picture quizzes, country cup, payments, native apps. Store XP now so leagues can read it later. Mafia was pulled forward at the user's request (Milestone 12).
+- Phase 2 (don't build, don't block): map and picture quizzes, payments, native apps. Store XP now so leagues can read it later. Mafia was pulled forward at the user's request (Milestone 12).
 - Kassa's moods (set by the host): **family (عيلة)** is the default and kid-safe, **friends (شلة)** is cheeky, **roast (تحفيل)** is opt-in only and needs the host to confirm everyone is 18+. Under-18 players get Family only. In the MVP, Kassa's lines come from `content/kassa.ar.json`, not an AI model.
 
 ## Hard rules
@@ -254,6 +254,11 @@ design-reference/        PNG screenshots of every screen
 - **Anonymity:** the author's phone learns the card is theirs through the `who_wrote_mine` secret and taps "تمام" (stored as a guess of their own seat), so the TV's "who's done" list never gives them away. The author can skip the card before the reveal (cancelled: no points, no name) or hide it after (text and name hidden, points stand), the "veto my own answer" rule.
 - **Server:** `lib/server/whoWroteGame.ts` via `RoomGameService`; phones post to `POST /api/rooms/[code]/who-wrote` `{ action: "write" | "guess" | "veto", stage, … }`. Answers in `who_wrote_entries`, guesses in `who_wrote_guesses` (`20270105000000_who_wrote.sql`, no client access); both are deleted when the game ends, and the stored final state keeps no answer text. Badge `poker_face` (fooled the most).
 - **UI:** `components/whoWrote/*` (TV: prompt, card, who's done with connection badges, the reveal with who guessed whom and Kassa's line, standings and the poker face; phones: write form, guess buttons, the author's keep / skip card, results).
+
+**Country cup (كأس الدول, Milestone 20, Phase 2 pulled forward; rules are my default, the owner may change them).**
+- **Rules:** `lib/game/countryCup.ts` (pure, tested): `profiles.country` is one of the Arab League's 22 codes (`COUNTRIES`, names in `messages` `countries.*`), optional. Each league week (Friday → Thursday, Amman) countries rank by **average XP per active player** (XP > 0 that week); a country needs `MIN_ACTIVE` (3) active players to be ranked (`rankCup`); the winner is a single rank 1 (`cupWinner`). Only per-country totals are shown (no names), so it's open to every age.
+- **Database** (`20270106000000_country_cup.sql`): `profiles.country` + `country_changed_at`; players update `country` themselves (column grant), and a trigger refuses a change within 30 days of the last (`country_locked`; the first pick is free). `country_cup(week)` (service role only) sums the week's XP per country.
+- **Server/UI:** `GET/PATCH /api/cup` → `lib/server/cup.ts` (`CupView`: week end, my country and lock, my XP this week, standings, last week's winner). `/cup` (`components/cup/CupScreen.tsx`, `CupIcon`) and a link on the home `PlayerCard`. Event `country_set`.
 
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.

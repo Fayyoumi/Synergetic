@@ -3,7 +3,7 @@
 Arabic-first party games for Arab gatherings, hosted by Kassa the tea glass.
 Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.md` for the full spec.
 
-> Status: Milestones 12–19 added Mafia, weekly leagues, "Do you know me?", streak freezes, "True or made up?", "Name them all", more badges and "Who wrote it?". Milestone 11: the shop (tokens, sticker packs, frames, Kassa outfits, a TV theme) with a test payment provider, on top of stickers (Milestone 10) and levels, accounts and the new look (Milestone 9). Everything in the MVP is built: solo trivia (classic, daily, sudden death), team trivia, charades and "Who among us?" with secret prompts on a TV plus up to 12 phones; Kassa's lines; sounds; story images; the content admin and the pilot dashboard.
+> Status: Milestones 12–20 added Mafia, weekly leagues, "Do you know me?", streak freezes, "True or made up?", "Name them all", more badges, "Who wrote it?" and the country cup. Milestone 11: the shop (tokens, sticker packs, frames, Kassa outfits, a TV theme) with a test payment provider, on top of stickers (Milestone 10) and levels, accounts and the new look (Milestone 9). Everything in the MVP is built: solo trivia (classic, daily, sudden death), team trivia, charades and "Who among us?" with secret prompts on a TV plus up to 12 phones; Kassa's lines; sounds; story images; the content admin and the pilot dashboard.
 
 ## What's in it
 

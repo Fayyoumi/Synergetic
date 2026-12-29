@@ -10,6 +10,7 @@ import { FramedAvatar } from "@/components/shop/FramedAvatar";
 import { useLocale } from "next-intl";
 import { LevelBadge, XpBar } from "./LevelBadge";
 import { TierBadge } from "@/components/leagues/TierBadge";
+import { CupIcon } from "@/components/cup/CupIcon";
 import { tierName } from "@/lib/game/leagues";
 import { useLeague } from "@/lib/leagues/client";
 
@@ -25,6 +26,7 @@ export function PlayerCard() {
   const result = useProfile();
   const shop = useShop();
   const tl = useTranslations("leagues");
+  const tcup = useTranslations("cup");
   const { league } = useLeague();
   const inLeague = league?.access === "ok";
   const profile = result?.ok ? result.profile : null;
@@ -57,6 +59,13 @@ export function PlayerCard() {
         <span className="text-sm text-sunflower">
           {inLeague ? (league.myRank ? tl("myRank", { rank: formatNumber(league.myRank, locale), total: formatNumber(league.standings.length, locale) }) : tl(`tiers.${tierName(league.tier)}`)) : ""}
         </span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="flip-rtl" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+      </Link>
+      <Link href="/cup" className="inline-flex min-h-11 items-center gap-2 rounded-[14px] bg-cream/10 px-3 font-bold ring-1 ring-cream/30" data-testid="home-cup">
+        <CupIcon size={24} />
+        <span className="flex-1">{tcup("link")}</span>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="flip-rtl" aria-hidden="true">
           <path d="M9 6l6 6-6 6" />
         </svg>
