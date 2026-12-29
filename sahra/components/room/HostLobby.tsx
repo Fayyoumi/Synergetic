@@ -1,5 +1,6 @@
 "use client";
 
+import { HostGroupPicker } from "@/components/groups/HostGroupPicker";
 import { EmoteLayer } from "@/components/emotes/EmoteLayer";
 import { HostEmotesToggle } from "@/components/emotes/HostEmotesToggle";
 import { useFloaters } from "@/lib/emotes/useFloaters";
@@ -466,6 +467,8 @@ export function HostLobby({ code }: { code: string }) {
               ))}
             </div>
           </div>
+
+          <HostGroupPicker group={room.group} onPick={(groupId) => void act({ action: "group", groupId })} />
 
           <div className="flex flex-col gap-3">
             <h2 className="display-text text-3xl">{t("chooseMood")}</h2>

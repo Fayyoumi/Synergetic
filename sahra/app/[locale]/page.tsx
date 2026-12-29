@@ -3,6 +3,7 @@ import { MyKassa } from "@/components/shop/MyKassa";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { PhoneShell } from "@/components/PhoneShell";
 import { ButtonLink, Card, SpeechBubble } from "@/components/ui";
+import { HomeGroups } from "@/components/groups/HomeGroups";
 import { BottomNav } from "@/components/BottomNav";
 import { JoinCodeForm } from "@/components/room/JoinCodeForm";
 import { PlayerCard } from "@/components/level/PlayerCard";
@@ -47,9 +48,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <h2 id="groups-title" className="display-text text-2xl">
           {t("groupsTitle")}
         </h2>
-        <Card>
-          <p className="text-muted">{t("groupsEmpty")}</p>
-        </Card>
+        <HomeGroups />
       </section>
     </PhoneShell>
     <BottomNav />

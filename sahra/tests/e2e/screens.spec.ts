@@ -32,6 +32,7 @@ const PAGES = [
   "/titles",
   "/leagues",
   "/cup",
+  "/groups",
   "/shop",
   "/login",
   "/privacy",

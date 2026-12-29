@@ -1,0 +1,133 @@
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+
+/** Groups: make one, set the next gathering, invite by link, host the group's night, keep its titles. */
+
+test.skip(() => test.info().project.name !== "host-720p", "the host side runs on the TV project");
+
+const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+
+async function phone(browser: import("@playwright/test").Browser) {
+  const ctx: BrowserContext = await browser.newContext(PHONE);
+  return { ctx, page: await ctx.newPage() };
+}
+
+async function joinRoom(page: Page, code: string, name: string) {
+  await page.goto(`/join/${code}`);
+  await page.getByLabel("اسمك").fill(name);
+  const consent = page.getByTestId("consent");
+  if (await consent.count()) await consent.check();
+  await page.getByRole("button", { name: "ادخل السهرة" }).click();
+  await expect(page.getByTestId("player-lobby")).toBeVisible();
+}
+
+test("a group from creation to its first night's title", async ({ browser, page: host }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  host.on("pageerror", (e) => errors.push(e.message));
+
+  // The home screen invites you to make one.
+  await host.goto("/");
+  await host.getByTestId("make-group").click();
+  await expect(host).toHaveURL(/\/groups$/);
+
+  // Names are checked.
+  await host.getByTestId("group-name").fill("   ");
+  await expect(host.getByTestId("group-create")).toBeDisabled();
+  await host.getByTestId("group-name").fill("شلة الجامعة");
+  await host.getByTestId("group-create").click();
+  await expect(host).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
+  await expect(host.getByTestId("group-title")).toHaveText("شلة الجامعة");
+  await expect(host.getByTestId("group-screen")).toContainText("عضو واحد");
+
+  // The next gathering: never in the past.
+  const pad = (n: number) => String(n).padStart(2, "0");
+  // The input is read as Amman time (UTC+3).
+  const local = (d: Date) => {
+    const a = new Date(d.getTime() + 3 * 3_600_000);
+    return `${a.getUTCFullYear()}-${pad(a.getUTCMonth() + 1)}-${pad(a.getUTCDate())}T${pad(a.getUTCHours())}:${pad(a.getUTCMinutes())}`;
+  };
+  await host.getByTestId("group-when").fill(local(new Date(Date.now() - 3_600_000)));
+  await host.getByTestId("group-schedule").click();
+  await expect(host.getByTestId("group-error")).toContainText("اختار وقت لسّا ما إجا");
+  await host.getByTestId("group-when").fill(local(new Date(Date.now() + 3 * 86_400_000)));
+  await host.getByTestId("group-schedule").click();
+  await expect(host.getByTestId("group-error")).toHaveCount(0);
+  await expect(host.getByTestId("group-next")).not.toContainText("ما في سهرة");
+
+  // The home screen shows it.
+  const groupUrl = host.url();
+  const invite = (await host.getByTestId("group-invite").textContent())!.trim();
+  expect(invite).toMatch(/\/groups\/join\/[0-9a-f]{32}$/);
+  await host.goto("/");
+  await expect(host.getByTestId("next-gathering")).toContainText("شلة الجامعة");
+  await expect(host.getByTestId("group-شلة الجامعة")).toBeVisible();
+
+  // Rana joins by the invite link.
+  const rana = await phone(browser);
+  await rana.page.goto(invite);
+  await expect(rana.page.getByTestId("group-invite-screen")).toContainText("شلة الجامعة");
+  await rana.page.getByTestId("group-join").click();
+  await expect(rana.page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
+  await expect(rana.page.getByTestId("group-screen")).toContainText("عضوين");
+  // Members can't change the date or remove people.
+  await expect(rana.page.getByTestId("group-when")).toHaveCount(0);
+  await expect(rana.page.locator('[data-testid^="remove-member-"]')).toHaveCount(0);
+
+  // The host hosts the group's night.
+  await host.goto("/play/group");
+  await host.getByTestId("create-who_among_us").click();
+  await host.waitForURL(/\/host\/\d{4}$/);
+  const code = (await host.getByTestId("room-code").textContent())!.trim();
+  const groupId = groupUrl.split("/").pop()!;
+  await host.getByTestId("host-group").selectOption(groupId);
+  await expect(host.getByTestId("host-group")).toHaveValue(groupId);
+
+  const omar = await phone(browser);
+  const lina = await phone(browser);
+  await joinRoom(rana.page, code, "Rana");
+  await joinRoom(omar.page, code, "Omar");
+  await joinRoom(lina.page, code, "Lina");
+  // Phones see whose night it is; Omar joins the group in one tap, Lina doesn't.
+  await expect(rana.page.getByTestId("room-group")).toContainText("إنت بجماعة شلة الجامعة");
+  await expect(lina.page.getByTestId("room-group")).toContainText("هالسهرة لجماعة شلة الجامعة");
+  await omar.page.getByTestId("room-group-join").click();
+  await expect(omar.page.getByTestId("room-group")).toContainText("إنت بجماعة شلة الجامعة");
+
+  // A round of "Who among us?": Omar gets the title.
+  await expect(host.getByTestId("seat-Lina")).toBeVisible();
+  await host.getByTestId("host-start").click();
+  await expect(host.getByTestId("host-who")).toHaveAttribute("data-phase", "prompts_collect");
+  await host.getByTestId("host-open-voting").click();
+  await expect(host.getByTestId("host-who")).toHaveAttribute("data-phase", "vote_open");
+  await rana.page.getByTestId("vote-Omar").click();
+  await lina.page.getByTestId("vote-Omar").click();
+  await omar.page.getByTestId("vote-Rana").click();
+  await expect(host.getByTestId("host-who")).toHaveAttribute("data-phase", "reveal");
+
+  // The title is in the group's history, for its members.
+  await host.goto(groupUrl);
+  await expect(host.getByTestId("group-titles")).toContainText("Omar");
+  await expect(host.getByTestId("group-screen")).toContainText("٣ أعضاء");
+  await expect(host.getByTestId("group-screen")).toContainText("سهرة واحدة");
+  // Not for people outside it.
+  await lina.page.goto(groupUrl);
+  await expect(lina.page.getByTestId("group-missing")).toBeVisible();
+
+  // The admin removes Omar; Rana leaves.
+  await host.getByTestId("remove-member-Omar").click();
+  await expect(host.getByTestId("group-screen")).toContainText("عضوين");
+  await rana.page.goto(groupUrl);
+  await rana.page.getByTestId("group-leave").click();
+  await rana.page.getByTestId("group-leave-confirm").click();
+  await expect(rana.page).toHaveURL(/\/groups$/);
+  await expect(rana.page.getByTestId("groups-screen")).toContainText("لسّا ما عندك جماعات");
+
+  // The admin deletes the group.
+  await host.goto(groupUrl);
+  await host.getByTestId("group-delete").click();
+  await host.getByTestId("group-delete-confirm").click();
+  await expect(host).toHaveURL(/\/groups$/);
+  await expect(host.getByTestId("groups-screen")).toContainText("لسّا ما عندك جماعات");
+  expect(errors).toEqual([]);
+  for (const p of [rana, omar, lina]) await p.ctx.close();
+});

@@ -16,6 +16,7 @@ import {
   type Seat,
 } from "@/lib/rooms/api";
 import { logEvent } from "./events";
+import { GroupService } from "./groups";
 import { RoomGameService } from "./roomGame";
 import { EMOTE_GAP_MS, checkEmote } from "@/lib/game/emotes";
 import { ownedStickerPacks } from "@/lib/game/shop";
@@ -32,6 +33,7 @@ type RoomRow = {
   game: RoomGame | null;
   expires_at: string;
   emotes_enabled: boolean;
+  group_id: string | null;
 };
 
 type SeatRow = {
@@ -64,7 +66,7 @@ export class RoomService {
       const { data, error } = await this.db
         .from("rooms")
         .insert({ code, host_profile_id: this.userId, game, locale, game_state: { v: 1, phase: "lobby" } })
-        .select("id, code, host_profile_id, mood, status, game, expires_at, emotes_enabled")
+        .select("id, code, host_profile_id, mood, status, game, expires_at, emotes_enabled, group_id")
         .single<RoomRow>();
       if (!error && data) {
         void logEvent("room_created", { game }, { profileId: this.userId, roomId: data.id });
@@ -181,6 +183,10 @@ export class RoomService {
       case "emotes":
         await this.db.from("rooms").update({ emotes_enabled: action.enabled }).eq("id", room.id);
         break;
+      case "group":
+        if (action.groupId && !(await new GroupService(this.db, this.userId).isMember(action.groupId))) return fail("not_member");
+        await this.db.from("rooms").update({ group_id: action.groupId }).eq("id", room.id);
+        break;
       case "end": {
         await this.db.from("rooms").update({ status: "ended" }).eq("id", room.id);
         const seats = await this.seats(room.id);
@@ -240,7 +246,7 @@ export class RoomService {
   private async load(code: string): Promise<RoomRow | null> {
     const { data } = await this.db
       .from("rooms")
-      .select("id, code, host_profile_id, mood, status, game, expires_at, emotes_enabled")
+      .select("id, code, host_profile_id, mood, status, game, expires_at, emotes_enabled, group_id")
       .eq("code", code)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -271,6 +277,12 @@ export class RoomService {
     return (data ?? []).some((p) => isMinor(p.birth_year as number | null) === true);
   }
 
+  private async group(room: RoomRow): Promise<RoomView["group"]> {
+    if (!room.group_id) return null;
+    const { data } = await this.db.from("groups").select("id, name").eq("id", room.group_id).maybeSingle<{ id: string; name: string }>();
+    return data;
+  }
+
   /** Any activity pushes the 6-hour expiry back. */
   private async touch(roomId: string) {
     const now = Date.now();
@@ -295,6 +307,7 @@ export class RoomService {
         seats: role === "visitor" ? [] : seats.map(toSeat),
         full: seats.length >= MAX_PLAYERS,
         emotesEnabled: room.emotes_enabled,
+        group: role === "visitor" ? null : await this.group(room),
         role,
         mySeatId: mySeat?.id ?? null,
       },
@@ -314,6 +327,7 @@ export class RoomService {
         seats: seats.map(toSeat),
         full: seats.length >= MAX_PLAYERS,
         emotesEnabled: room.emotes_enabled,
+        group: await this.group(room),
       },
     });
     return this.view(room);

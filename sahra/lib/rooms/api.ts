@@ -27,6 +27,8 @@ export const hostActionRequest = z.discriminatedUnion("action", [
   z.object({ action: z.literal("remove"), seatId: z.uuid() }),
   z.object({ action: z.literal("end") }),
   z.object({ action: z.literal("emotes"), enabled: z.boolean() }),
+  /** Make this the night of one of the host's groups (titles go to its history), or of none. */
+  z.object({ action: z.literal("group"), groupId: z.uuid().nullable() }),
 ]);
 export type HostAction = z.input<typeof hostActionRequest>;
 
@@ -47,6 +49,8 @@ export type RoomView = {
   full: boolean;
   /** The host can switch stickers off for the room. */
   emotesEnabled: boolean;
+  /** The group whose night this is, if any (not shown to visitors). */
+  group: { id: string; name: string } | null;
   /** Present for the host and seated players only. */
   role: "host" | "player" | "visitor";
   mySeatId: string | null;
@@ -66,6 +70,7 @@ export type RoomErrorCode =
   | "roast_unconfirmed"
   | "not_host"
   | "not_seated"
+  | "not_member"
   | "emotes_off"
   | "emote_not_allowed"
   | "emote_too_fast"

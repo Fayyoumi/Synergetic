@@ -1,5 +1,6 @@
 "use client";
 
+import { RoomGroupCard } from "@/components/groups/RoomGroupCard";
 import { EmoteLayer } from "@/components/emotes/EmoteLayer";
 import { EmoteTray } from "@/components/emotes/EmoteTray";
 import { useFloaters } from "@/lib/emotes/useFloaters";
@@ -593,6 +594,7 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
           {t("youreIn", { name: me?.name ?? "" })} {t("waiting")}
         </SpeechBubble>
       </div>
+      {room.group && <RoomGroupCard code={room.code} group={room.group} />}
       <div className="flex flex-wrap items-center gap-2">
         <Chip tone="sunflower">{t("mood", { mood: tm(room.mood) })}</Chip>
         {room.game && (
