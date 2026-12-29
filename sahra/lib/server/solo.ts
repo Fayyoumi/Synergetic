@@ -1,7 +1,7 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { localDate, nextDayStreak, visibleDayStreak } from "@/lib/game/dayStreak";
+import { localDate } from "@/lib/game/dayStreak";
 import {
   acceptProposedRound,
   buildRound,
@@ -22,6 +22,7 @@ import {
 import { createSoloState, soloReducer, soloSummary, type PlannedQuestion, type SoloAction, type SoloState } from "@/lib/game/soloTrivia";
 import type { SoloErrorCode, SoloParsed, SoloView, SummaryView } from "@/lib/solo/api";
 import { logEvent } from "./events";
+import { finishSoloGame } from "./soloFinish";
 
 type Req<A extends SoloParsed["action"]> = Extract<SoloParsed, { action: A }>;
 
@@ -370,56 +371,26 @@ export class SoloService {
   private async finish(g: GameRow, state: Stored): Promise<Stored | null> {
     const summary = soloSummary(state);
     const xp = xpFor(summary.points);
-    const [{ count }, { data: profile }, { data: wallet }] = await Promise.all([
-      this.db.from("scores").select("id", { count: "exact", head: true }).eq("profile_id", this.userId),
-      this.db
-        .from("profiles")
-        .select("current_streak, longest_streak, last_played_on")
-        .eq("id", this.userId)
-        .single<{ current_streak: number; longest_streak: number; last_played_on: string | null }>(),
-      this.db.from("wallets").select("streak_freezes").eq("profile_id", this.userId).maybeSingle<{ streak_freezes: number }>(),
-    ]);
-    const today = localDate(new Date(this.now()));
-    const streak = nextDayStreak(
-      {
-        current: profile?.current_streak ?? 0,
-        longest: profile?.longest_streak ?? 0,
-        lastPlayedOn: profile?.last_played_on ?? null,
-      },
-      today,
-      wallet?.streak_freezes ?? 0,
-    );
-    const badges = badgesFor({ mode: state.mode, results: summary.results, points: summary.points, isFirstGame: (count ?? 0) === 0 });
-    const finishedState: Stored = {
-      ...state,
-      phase: "finished",
-      hidden: [],
-      summary: {
-        points: summary.points,
-        correct: summary.correct,
-        answered: summary.answered,
-        bestStreak: summary.bestStreak,
-        xp,
-        badges,
-        dayStreak: visibleDayStreak(streak, today),
-        freezesUsed: streak.freezesUsed,
-      },
-    };
-    const { data, error } = await this.db.rpc("solo_finish", {
-      p_game: g.id,
-      p_version: g.version,
-      p_progress: finishedState,
-      p_points: summary.points,
-      p_xp: xp,
-      p_badges: badges,
-      p_current_streak: streak.current,
-      p_longest_streak: streak.longest,
-      p_played_on: today,
-      p_freezes_used: streak.freezesUsed,
+    const finished = await finishSoloGame(this.db, this.userId, g, this.now(), (ctx) => {
+      const badges = badgesFor({ mode: state.mode, results: summary.results, points: summary.points, isFirstGame: ctx.isFirstGame });
+      const progress: Stored = {
+        ...state,
+        phase: "finished",
+        hidden: [],
+        summary: {
+          points: summary.points,
+          correct: summary.correct,
+          answered: summary.answered,
+          bestStreak: summary.bestStreak,
+          xp,
+          badges,
+          dayStreak: ctx.dayStreak,
+          freezesUsed: ctx.freezesUsed,
+        },
+      };
+      return { progress, points: summary.points, xp, badges };
     });
-    if (error) throw error;
-    if (data !== true) return null;
-    if (streak.freezesUsed > 0) void logEvent("streak_frozen", { freezes: streak.freezesUsed, streak: streak.current }, { profileId: this.userId });
+    if (!finished) return null;
     void logEvent(
       "game_finished",
       {
@@ -431,7 +402,7 @@ export class SoloService {
       },
       { profileId: this.userId },
     );
-    return finishedState;
+    return finished;
   }
 
   private async question(id: string | undefined): Promise<QuestionRow> {

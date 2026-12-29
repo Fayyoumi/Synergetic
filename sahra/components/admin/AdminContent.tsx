@@ -125,7 +125,7 @@ function ContentReview() {
                 )}
               </div>
               <p className="text-lg font-bold" lang="ar" dir="auto">
-                {String(r.question ?? r.text ?? r.word ?? "")}
+                {String(r.question ?? r.text ?? r.title ?? r.word ?? "")}
               </p>
               {Array.isArray(r.options) && (
                 <p dir="auto">
@@ -138,13 +138,16 @@ function ContentReview() {
                   )}
                 </p>
               )}
+              {Array.isArray(r.items) && (
+                <p dir="auto">{(r.items as { name: string; aliases: string[] }[]).map((it) => (it.aliases.length ? `${it.name} (${it.aliases.join(" / ")})` : it.name)).join(" · ")}</p>
+              )}
               {typeof r.answer === "string" && (
                 <p dir="auto">
                   <strong>{t("answer", { answer: r.answer })}</strong>
                   {Array.isArray(r.decoys) && <> · {(r.decoys as string[]).join(" · ")}</>}
                 </p>
               )}
-              {(type === "questions" || type === "bluff") && (
+              {(type === "questions" || type === "bluff" || type === "lists") && (
                 <label className="flex flex-col gap-1 text-sm">
                   {t("source")}
                   <input

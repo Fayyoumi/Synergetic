@@ -131,7 +131,7 @@
       "nameAll": {
         "name": "Name them all",
         "meta": "Timed lists",
-        "tag": "Coming soon"
+        "tag": "Speed"
       },
       "teamTrivia": {
         "name": "Team Trivia",
@@ -573,7 +573,8 @@
       "charades": "Charades words",
       "kassa": "Kassa lines",
       "knowme": "Do you know me? questions",
-      "bluff": "True or made up? facts"
+      "bluff": "True or made up? facts",
+      "lists": "Name them all lists"
     },
     "status": {
       "draft": "Draft",
@@ -1145,5 +1146,27 @@
       "flagged": "Please write something else.",
       "generic": "Something went wrong. Try again."
     }
+  },
+  "nameAll": {
+    "intro": "You get a list and not much time. Type everything you know from it, one by one!",
+    "ruleFind": "Each one you name: +{points}",
+    "ruleAll": "Name them all: +{points} more",
+    "ruleWrong": "Wrong guesses cost nothing, so keep trying.",
+    "start": "Let's go!",
+    "seconds": "{s} s",
+    "foundOf": "{found} of {total}",
+    "inputLabel": "Type a name",
+    "send": "Enter",
+    "found": "Yes! “{name}”",
+    "already": "You already named “{name}”.",
+    "miss": "“{name}” isn't on the list.",
+    "allFound": "You got them all! +{bonus} more",
+    "xp": "+{xp} XP",
+    "youFound": "You named",
+    "noneFound": "None this time.",
+    "missed": "You missed",
+    "back": "Solo games",
+    "noLists": "No approved lists yet. Approve them (with a source) in the admin.",
+    "error": "Something went wrong. Try again."
   }
 }

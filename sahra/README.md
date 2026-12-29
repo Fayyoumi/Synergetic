@@ -3,7 +3,7 @@
 Arabic-first party games for Arab gatherings, hosted by Kassa the tea glass.
 Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.md` for the full spec.
 
-> Status: Milestones 12–16 added Mafia, weekly leagues, "Do you know me?", streak freezes and "True or made up?". Milestone 11: the shop (tokens, sticker packs, frames, Kassa outfits, a TV theme) with a test payment provider, on top of stickers (Milestone 10) and levels, accounts and the new look (Milestone 9). Everything in the MVP is built: solo trivia (classic, daily, sudden death), team trivia, charades and "Who among us?" with secret prompts on a TV plus up to 12 phones; Kassa's lines; sounds; story images; the content admin and the pilot dashboard.
+> Status: Milestones 12–17 added Mafia, weekly leagues, "Do you know me?", streak freezes, "True or made up?" and "Name them all". Milestone 11: the shop (tokens, sticker packs, frames, Kassa outfits, a TV theme) with a test payment provider, on top of stickers (Milestone 10) and levels, accounts and the new look (Milestone 9). Everything in the MVP is built: solo trivia (classic, daily, sudden death), team trivia, charades and "Who among us?" with secret prompts on a TV plus up to 12 phones; Kassa's lines; sounds; story images; the content admin and the pilot dashboard.
 
 ## What's in it
 
@@ -22,6 +22,8 @@ Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.
 **Kassa's lines** come from `content/kassa.ar.json`. They're imported into the `kassa_lines` table as drafts, and Kassa says only the ones an admin approved, for the room's mood (and Family lines on any night). Until a line is approved, the screens use the built-in copy from `messages/*.json`. English screens always use the built-in copy.
 
 **Do you know me?** (3–12 players): each round one player is in the hot seat and secretly answers a question about themselves ("الصبح بتبلّش يومك بـ…"); everyone else guesses on their phone. A right guess is +100, and the hot seat gets +50 for each person who knew them. The questions in `content/knowme.json` are **drafts**: approve them in `/admin` (Content → أسئلة بتعرفني؟) before the game can start.
+
+**Name them all** (solo, `/play/name-all`): a list and a timer, for example the 12 governorates of Jordan in 90 seconds. Type every one you know: +100 each, +500 for all of them, and mistakes cost nothing. The lists in `content/lists.json` are **drafts with no source**: add a source and approve them in `/admin` (Content → قوائم سمّيهم كلهم).
 
 **True or made up?** (3–12 players, 5 rounds): the TV shows a strange true fact with a blank. Everyone writes a fake answer on their phone; then the real answer is mixed in with the fakes and everyone picks the one they think is true. Finding it is +200, and each person your fake fools is +100. The facts in `content/bluff.json` are **drafts with no source**: add a source and approve them in `/admin` (Content → حقائق صح ولا مألّفة؟) before the game can start.
 

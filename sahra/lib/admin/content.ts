@@ -6,6 +6,7 @@ export const ADMIN_TYPES = {
   traits: { table: "traits", cols: "id, lang, text, mood_min, banned, status", order: "id" },
   prompts: { table: "prompts", cols: "id, lang, text, mood_min, status", order: "id" },
   knowme: { table: "knowme_questions", cols: "id, lang, text, options, mood_min, status", order: "id" },
+  lists: { table: "name_lists", cols: "id, lang, title, seconds, items, source_url, status", order: "id" },
   bluff: { table: "bluff_facts", cols: "id, lang, text, answer, decoys, mood_min, source_url, status", order: "id" },
   charades: { table: "charades_words", cols: "id, lang, word, category, difficulty, status", order: "word" },
   kassa: { table: "kassa_lines", cols: "id, lang, event, mood, text, status", order: "id" },
@@ -23,7 +24,7 @@ export const contentAction = z.object({
 
 export const reportAction = z.object({ questionId: z.string().max(40), action: z.enum(["resolve", "retire"]) });
 
-export const UPLOAD_KINDS = ["questions", "charades", "traits", "prompts", "knowme", "bluff"] as const;
+export const UPLOAD_KINDS = ["questions", "charades", "traits", "prompts", "knowme", "bluff", "lists"] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
 
 export const uploadRequest = z.object({
@@ -100,6 +101,21 @@ export function csvRowToContent(kind: UploadKind, r: Record<string, string>): Re
         text: r.text,
         options: (r.options ?? "").split("|").map((s) => s.trim()).filter(Boolean),
         mood_min: r.mood_min || "family",
+        status,
+      };
+    case "lists":
+      // items: "name;alias;alias|name2|…"
+      return {
+        id: r.id,
+        lang: r.lang || "ar",
+        title: r.title,
+        seconds: Number(r.seconds || 60),
+        items: (r.items ?? "")
+          .split("|")
+          .map((s) => s.split(";").map((x) => x.trim()).filter(Boolean))
+          .filter((xs) => xs.length > 0)
+          .map(([name, ...aliases]) => ({ name, aliases })),
+        source_url: r.source_url || null,
         status,
       };
     case "bluff":

@@ -127,6 +127,25 @@ export const bluffSchema = z
 export type BluffFact = z.infer<typeof bluffSchema>;
 
 /**
+ * "Name them all" (سمّيهم كلهم) lists: a title, a timer and the accepted items (each with
+ * optional aliases). These are facts, so an approved list needs a source_url.
+ */
+export const nameAllListSchema = z
+  .object({
+    id: z.string().regex(/^list-\d{4}$/),
+    lang,
+    title: nonEmpty.max(80),
+    seconds: z.number().int().min(30).max(180),
+    items: z.array(z.object({ name: nonEmpty.max(40), aliases: z.array(nonEmpty.max(40)).default([]) })).min(3).max(30),
+    source_url: z.url().nullable().optional(),
+    status: contentStatus,
+  })
+  .superRefine((l, ctx) => {
+    if (l.status === "approved" && !l.source_url) ctx.addIssue({ code: "custom", path: ["source_url"], message: "approved lists need a source_url" });
+  });
+export type NameAllListContent = z.infer<typeof nameAllListSchema>;
+
+/**
  * Traits for "Who among us?" lines (template: "مين فينا… {trait}؟").
  * Traits that tease appearance, religion, weight, health or family status
  * are banned: the loader drops them, and a banned trait can never be approved.

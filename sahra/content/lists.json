@@ -1,0 +1,388 @@
+[
+  {
+    "id": "list-0001",
+    "lang": "ar",
+    "title": "محافظات الأردن",
+    "seconds": 90,
+    "items": [
+      {
+        "name": "عمّان",
+        "aliases": []
+      },
+      {
+        "name": "إربد",
+        "aliases": []
+      },
+      {
+        "name": "الزرقاء",
+        "aliases": []
+      },
+      {
+        "name": "البلقاء",
+        "aliases": []
+      },
+      {
+        "name": "مادبا",
+        "aliases": [
+          "مأدبا"
+        ]
+      },
+      {
+        "name": "الكرك",
+        "aliases": []
+      },
+      {
+        "name": "الطفيلة",
+        "aliases": []
+      },
+      {
+        "name": "معان",
+        "aliases": []
+      },
+      {
+        "name": "العقبة",
+        "aliases": []
+      },
+      {
+        "name": "المفرق",
+        "aliases": []
+      },
+      {
+        "name": "جرش",
+        "aliases": []
+      },
+      {
+        "name": "عجلون",
+        "aliases": []
+      }
+    ],
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "list-0002",
+    "lang": "ar",
+    "title": "دول جامعة الدول العربية",
+    "seconds": 150,
+    "items": [
+      {
+        "name": "الأردن",
+        "aliases": []
+      },
+      {
+        "name": "الإمارات",
+        "aliases": [
+          "الإمارات العربية المتحدة"
+        ]
+      },
+      {
+        "name": "البحرين",
+        "aliases": []
+      },
+      {
+        "name": "تونس",
+        "aliases": []
+      },
+      {
+        "name": "الجزائر",
+        "aliases": []
+      },
+      {
+        "name": "جيبوتي",
+        "aliases": []
+      },
+      {
+        "name": "السعودية",
+        "aliases": [
+          "المملكة العربية السعودية"
+        ]
+      },
+      {
+        "name": "السودان",
+        "aliases": []
+      },
+      {
+        "name": "سوريا",
+        "aliases": [
+          "سورية"
+        ]
+      },
+      {
+        "name": "الصومال",
+        "aliases": []
+      },
+      {
+        "name": "العراق",
+        "aliases": []
+      },
+      {
+        "name": "عُمان",
+        "aliases": [
+          "سلطنة عمان"
+        ]
+      },
+      {
+        "name": "فلسطين",
+        "aliases": []
+      },
+      {
+        "name": "قطر",
+        "aliases": []
+      },
+      {
+        "name": "جزر القمر",
+        "aliases": [
+          "القمر"
+        ]
+      },
+      {
+        "name": "الكويت",
+        "aliases": []
+      },
+      {
+        "name": "لبنان",
+        "aliases": []
+      },
+      {
+        "name": "ليبيا",
+        "aliases": []
+      },
+      {
+        "name": "مصر",
+        "aliases": []
+      },
+      {
+        "name": "المغرب",
+        "aliases": []
+      },
+      {
+        "name": "موريتانيا",
+        "aliases": []
+      },
+      {
+        "name": "اليمن",
+        "aliases": []
+      }
+    ],
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "list-0003",
+    "lang": "ar",
+    "title": "أشهر السنة بأسمائها الشامية",
+    "seconds": 60,
+    "items": [
+      {
+        "name": "كانون الثاني",
+        "aliases": []
+      },
+      {
+        "name": "شباط",
+        "aliases": []
+      },
+      {
+        "name": "آذار",
+        "aliases": []
+      },
+      {
+        "name": "نيسان",
+        "aliases": []
+      },
+      {
+        "name": "أيار",
+        "aliases": []
+      },
+      {
+        "name": "حزيران",
+        "aliases": []
+      },
+      {
+        "name": "تموز",
+        "aliases": []
+      },
+      {
+        "name": "آب",
+        "aliases": []
+      },
+      {
+        "name": "أيلول",
+        "aliases": []
+      },
+      {
+        "name": "تشرين الأول",
+        "aliases": []
+      },
+      {
+        "name": "تشرين الثاني",
+        "aliases": []
+      },
+      {
+        "name": "كانون الأول",
+        "aliases": []
+      }
+    ],
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "list-0004",
+    "lang": "ar",
+    "title": "كواكب المجموعة الشمسية",
+    "seconds": 45,
+    "items": [
+      {
+        "name": "عطارد",
+        "aliases": []
+      },
+      {
+        "name": "الزهرة",
+        "aliases": []
+      },
+      {
+        "name": "الأرض",
+        "aliases": []
+      },
+      {
+        "name": "المريخ",
+        "aliases": []
+      },
+      {
+        "name": "المشتري",
+        "aliases": []
+      },
+      {
+        "name": "زحل",
+        "aliases": []
+      },
+      {
+        "name": "أورانوس",
+        "aliases": []
+      },
+      {
+        "name": "نبتون",
+        "aliases": []
+      }
+    ],
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "list-0005",
+    "lang": "ar",
+    "title": "قارات العالم السبع",
+    "seconds": 45,
+    "items": [
+      {
+        "name": "آسيا",
+        "aliases": []
+      },
+      {
+        "name": "أفريقيا",
+        "aliases": [
+          "إفريقيا"
+        ]
+      },
+      {
+        "name": "أوروبا",
+        "aliases": []
+      },
+      {
+        "name": "أمريكا الشمالية",
+        "aliases": [
+          "أميركا الشمالية"
+        ]
+      },
+      {
+        "name": "أمريكا الجنوبية",
+        "aliases": [
+          "أميركا الجنوبية"
+        ]
+      },
+      {
+        "name": "أستراليا",
+        "aliases": [
+          "أوقيانوسيا"
+        ]
+      },
+      {
+        "name": "القارة القطبية الجنوبية",
+        "aliases": [
+          "أنتاركتيكا"
+        ]
+      }
+    ],
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "list-0006",
+    "lang": "ar",
+    "title": "ألوان قوس قزح",
+    "seconds": 45,
+    "items": [
+      {
+        "name": "أحمر",
+        "aliases": []
+      },
+      {
+        "name": "برتقالي",
+        "aliases": []
+      },
+      {
+        "name": "أصفر",
+        "aliases": []
+      },
+      {
+        "name": "أخضر",
+        "aliases": []
+      },
+      {
+        "name": "أزرق",
+        "aliases": []
+      },
+      {
+        "name": "نيلي",
+        "aliases": []
+      },
+      {
+        "name": "بنفسجي",
+        "aliases": []
+      }
+    ],
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "list-0007",
+    "lang": "ar",
+    "title": "الحواس الخمس",
+    "seconds": 30,
+    "items": [
+      {
+        "name": "البصر",
+        "aliases": [
+          "النظر"
+        ]
+      },
+      {
+        "name": "السمع",
+        "aliases": []
+      },
+      {
+        "name": "الشم",
+        "aliases": []
+      },
+      {
+        "name": "الذوق",
+        "aliases": []
+      },
+      {
+        "name": "اللمس",
+        "aliases": []
+      }
+    ],
+    "source_url": null,
+    "status": "draft"
+  }
+]

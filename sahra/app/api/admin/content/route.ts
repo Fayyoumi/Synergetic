@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   const table = ADMIN_TYPES[type].table;
   const status = action === "approve" ? "approved" : action === "retire" ? "retired" : "draft";
   const patch: Record<string, unknown> = { status };
-  if (type === "questions" || type === "bluff") {
+  if (type === "questions" || type === "bluff" || type === "lists") {
     if (sourceUrl) patch.source_url = sourceUrl;
     if (action === "approve") {
       const { data: q } = await ctx.db.from(table).select("source_url").eq("id", id).maybeSingle<{ source_url: string | null }>();

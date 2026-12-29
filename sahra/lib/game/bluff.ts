@@ -1,5 +1,8 @@
 import { shuffle, type Rng } from "./round";
+import { normalizeAnswer } from "./normalize";
 import { xpFor } from "./scoring";
+
+export { normalizeAnswer };
 
 /**
  * "True or made up?" (صح ولا مألّفة؟): pure logic.
@@ -79,25 +82,6 @@ export function createBluffState(): BluffState {
 }
 
 export const currentFact = (s: Pick<BluffState, "facts" | "index">): BluffFact | null => s.facts[s.index] ?? null;
-
-/**
- * Compares answers loosely: case, spaces, Arabic diacritics and tatweel, alef/ya/ta-marbuta
- * forms, Arabic-Indic digits and a leading "ال" on any word don't count.
- */
-export function normalizeAnswer(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
-    .replace(/[أإآٱ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[.,!?؟،:؛"'()\-]/g, " ")
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => (w.length > 3 && w.startsWith("ال") ? w.slice(2) : w))
-    .join(" ");
-}
 
 export type EntryCheck = "ok" | "wrong_phase" | "not_player" | "empty" | "too_long" | "too_true";
 /** A fake answer is valid when it's short, not empty, and isn't the real answer. */

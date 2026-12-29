@@ -38,6 +38,11 @@ export function buildSeedSql(content: SeedContent): string {
       `insert into public.bluff_facts (id, lang, text, answer, decoys, mood_min, source_url, status) values (${lit(b.id)}, ${lit(b.lang)}, ${lit(b.text)}, ${lit(b.answer)}, ${arr(b.decoys)}, ${lit(b.mood_min)}::public.mood, ${lit(b.source_url ?? null)}, ${lit(b.status)}::public.content_status) on conflict (id) do update set lang = excluded.lang, text = excluded.text, answer = excluded.answer, decoys = excluded.decoys, mood_min = excluded.mood_min, source_url = coalesce(excluded.source_url, bluff_facts.source_url), ${keepStatus("bluff_facts")};`,
     );
   }
+  for (const l of content.lists) {
+    out.push(
+      `insert into public.name_lists (id, lang, title, seconds, items, source_url, status) values (${lit(l.id)}, ${lit(l.lang)}, ${lit(l.title)}, ${l.seconds}, ${lit(JSON.stringify(l.items))}::jsonb, ${lit(l.source_url ?? null)}, ${lit(l.status)}::public.content_status) on conflict (id) do update set lang = excluded.lang, title = excluded.title, seconds = excluded.seconds, items = excluded.items, source_url = coalesce(excluded.source_url, name_lists.source_url), ${keepStatus("name_lists")};`,
+    );
+  }
   for (const t of content.traits) {
     out.push(
       `insert into public.traits (id, lang, text, mood_min, banned, status) values (${lit(t.id)}, ${lit(t.lang)}, ${lit(t.text)}, ${lit(t.mood_min)}::public.mood, ${t.banned}, ${lit(t.status)}::public.content_status) on conflict (id) do update set lang = excluded.lang, text = excluded.text, mood_min = excluded.mood_min, banned = excluded.banned, ${keepStatus("traits")};`,
