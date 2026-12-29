@@ -1399,6 +1399,10 @@
       "not_found": "We couldn't find that group. It may have been deleted, or the link is wrong.",
       "generic": "Something went wrong. Try again."
     },
-    "noName": "Guest with no name"
+    "noName": "Guest with no name",
+    "promptsTitle": "Secrets for the next night",
+    "promptsBody": "Answer the secret prompts now: they come up in \"Who among us?\" at the group's next night. Nobody sees your answer before then, it's shown only to the people there, and if it isn't used it's deleted after 30 days.",
+    "promptsCta": "Answer the secret prompts",
+    "promptsDone": "Your secrets are saved for the group's next night."
   }
 }

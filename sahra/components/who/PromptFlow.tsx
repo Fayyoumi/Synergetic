@@ -11,7 +11,19 @@ import type { PromptItem } from "@/lib/rooms/game";
  * Secret prompts, one at a time: textarea + "send" / "skip", a progress bar,
  * and Kassa promising to keep the secret. Answers go to the server only.
  */
-export function PromptFlow({ code, onDone }: { code: string; onDone?: () => void }) {
+export function PromptFlow({
+  code,
+  endpoint,
+  doneBody,
+  onDone,
+}: {
+  code?: string;
+  /** Where the prompts come from: a room's (default) or a group's early prompts. */
+  endpoint?: string;
+  doneBody?: string;
+  onDone?: () => void;
+}) {
+  const url = endpoint ?? `/api/rooms/${code}/prompts`;
   const t = useTranslations("prompts");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -23,7 +35,7 @@ export function PromptFlow({ code, onDone }: { code: string; onDone?: () => void
 
   useEffect(() => {
     let alive = true;
-    void fetch(`/api/rooms/${code}/prompts`, { cache: "no-store" })
+    void fetch(url, { cache: "no-store" })
       .then((r) => r.json())
       .then((r) => {
         if (!alive) return;
@@ -34,7 +46,7 @@ export function PromptFlow({ code, onDone }: { code: string; onDone?: () => void
     return () => {
       alive = false;
     };
-  }, [code]);
+  }, [url]);
 
   if (error) return <p role="alert">{tc("retry")}</p>;
   if (!prompts) return <p className="text-muted">{tc("loading")}</p>;
@@ -48,7 +60,7 @@ export function PromptFlow({ code, onDone }: { code: string; onDone?: () => void
     if (!current) return;
     setBusy(true);
     setMasked(false);
-    const r = await fetch(`/api/rooms/${code}/prompts`, {
+    const r = await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ promptId: current.id, answer: skip ? undefined : text, skip }),
@@ -86,7 +98,7 @@ export function PromptFlow({ code, onDone }: { code: string; onDone?: () => void
         >
           <div className="flex flex-col gap-3 rounded-[24px] ink-border-thick bg-cream p-5">
             <p className="text-sm font-semibold">{t("secretLabel")}</p>
-            <h2 className="display-text text-3xl leading-snug" data-testid="prompt-text" lang="ar" dir="rtl">
+            <h2 className="display-text text-3xl leading-snug" data-testid="prompt-text" dir="auto">
               {current.text}
             </h2>
             <label htmlFor="secret-answer" className="font-semibold">
@@ -115,7 +127,7 @@ export function PromptFlow({ code, onDone }: { code: string; onDone?: () => void
       ) : (
         <div className="flex flex-col gap-2 rounded-[24px] ink-border-thick bg-cream p-5" data-testid="prompts-done">
           <h2 className="display-text text-3xl">{t("doneTitle")}</h2>
-          <p>{t("doneBody")}</p>
+          <p>{doneBody ?? t("doneBody")}</p>
         </div>
       )}
 

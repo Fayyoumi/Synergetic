@@ -178,6 +178,16 @@ export function GroupScreen({ id }: { id: string }) {
         )}
       </Card>
 
+      <section className="flex flex-col gap-3 rounded-[22px] chunky-card bg-chair p-4" aria-labelledby="group-prompts">
+        <h3 id="group-prompts" className="display-text text-2xl">
+          {t("promptsTitle")}
+        </h3>
+        <p>{t("promptsBody")}</p>
+        <ButtonLink href={`/groups/${id}/prompts`} tone="sunflower" size="md" className="self-start" data-testid="group-prompts-link">
+          {t("promptsCta")}
+        </ButtonLink>
+      </section>
+
       <Card className="flex flex-col gap-3">
         <h3 className="display-text text-2xl">{t("invite")}</h3>
         <p className="text-sm text-muted">{t("inviteHint")}</p>

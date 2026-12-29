@@ -68,4 +68,22 @@ describe.skipIf(!TEST_DATABASE_URL)("database: groups", () => {
     await failsAs(db, uid(4), `delete from group_members where group_id = '${g.id}'`);
     await failsAs(db, uid(4), `select public.group_join('${g.id}', auth.uid(), 30)`);
   });
+
+  it("early secret answers: no client access, gone when the member leaves or after 30 days", async () => {
+    await db.query("insert into prompts (id, lang, text, status) values ('prompt-0001', 'ar', 'p', 'approved') on conflict do nothing");
+    const g = await group(uid(1));
+    await join(g.id, uid(2));
+    const add = (p: string, after = "now() + interval '30 days'") =>
+      db.query(`insert into group_prompt_answers (group_id, profile_id, prompt_id, answer_text, delete_after) values ($1, $2, 'prompt-0001', 'سر', ${after})`, [g.id, p]);
+    await add(uid(1));
+    await add(uid(2));
+    await failsAs(db, uid(2), "select * from group_prompt_answers");
+    await failsAs(db, uid(2), `insert into group_prompt_answers (group_id, profile_id, prompt_id, answer_text) values ('${g.id}', auth.uid(), 'prompt-0001', 'x')`);
+    await db.query("delete from group_members where group_id = $1 and profile_id = $2", [g.id, uid(2)]);
+    const left = async () => (await db.query("select profile_id from group_prompt_answers where group_id = $1", [g.id])).rows.map((r) => r.profile_id);
+    expect(await left()).toEqual([uid(1)]);
+    await db.query("update group_prompt_answers set delete_after = now() - interval '1 minute' where group_id = $1", [g.id]);
+    expect((await db.query("select public.purge_expired_prompt_answers() n")).rows[0].n).toBeGreaterThanOrEqual(1);
+    expect(await left()).toEqual([]);
+  });
 });

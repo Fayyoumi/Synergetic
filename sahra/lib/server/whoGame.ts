@@ -37,6 +37,20 @@ function moodsUpTo(mood: RoomMood): RoomMood[] {
   return MOOD_ORDER.slice(0, MOOD_ORDER.indexOf(mood) + 1);
 }
 
+/** The secret prompts asked on a night of this mood and language (shared with the groups' early prompts). */
+export async function approvedPrompts(db: RoomGameService["db"], mood: RoomMood, locale: "ar" | "en" | undefined) {
+  const { data } = await db
+    .from("prompts")
+    .select("id, lang, text, mood_min")
+    .eq("status", "approved")
+    .in("lang", langsFor(locale))
+    .in("mood_min", moodsUpTo(mood))
+    .order("id");
+  return preferLang((data ?? []) as { id: string; lang: string; text: string }[], locale, PROMPTS_PER_PLAYER)
+    .slice(0, PROMPTS_PER_PLAYER)
+    .map(({ id, text }) => ({ id, text }));
+}
+
 /** Server side of "Who among us?" and the secret prompts. */
 export class WhoGame {
   constructor(private svc: RoomGameService) {}
@@ -99,6 +113,7 @@ export class WhoGame {
     if (!(await this.svc.commit(room, next, status))) return fail("conflict");
     const bumped = { ...room, state_version: room.state_version + 1 };
     if (action.type === "collect") {
+      await this.importEarly(room);
       void logEvent("game_started", { type: "who_among_us", players: next.players.length }, { profileId: this.svc.userId, roomId: room.id });
     }
     if (action.type === "lobby") void logEvent("play_again_clicked", { type: "who_among_us" }, { profileId: this.svc.userId, roomId: room.id });
@@ -112,6 +127,7 @@ export class WhoGame {
   async prompts(room: RoomRow & { mood?: RoomMood }): Promise<{ ok: true; prompts: PromptItem[] } | { ok: false; error: GameErrorCode }> {
     const seat = await this.mySeat(room.id);
     if (!seat) return { ok: false, error: "not_member" };
+    await this.importEarly(room, this.svc.userId);
     const list = await this.promptList(room);
     const { data: done } = await this.db.from("prompt_answers").select("prompt_id, skipped").eq("room_player_id", seat);
     const status = new Map((done ?? []).map((d) => [d.prompt_id as string, d.skipped ? "skipped" : "answered"]));
@@ -153,16 +169,42 @@ export class WhoGame {
   }
 
   private async promptList(room: RoomRow & { mood?: RoomMood }) {
-    const { data } = await this.db
-      .from("prompts")
-      .select("id, lang, text, mood_min")
-      .eq("status", "approved")
-      .in("lang", langsFor(room.locale))
-      .in("mood_min", moodsUpTo(room.mood ?? "family"))
-      .order("id");
-    return preferLang((data ?? []) as { id: string; lang: string; text: string }[], room.locale, PROMPTS_PER_PLAYER)
-      .slice(0, PROMPTS_PER_PLAYER)
-      .map(({ id, text }) => ({ id, text }));
+    return approvedPrompts(this.db, room.mood ?? "family", room.locale);
+  }
+
+  /**
+   * On a group's night, answers that seated members gave before the gathering (from the
+   * group's page) move into this room, once. Only prompts asked tonight are taken.
+   */
+  private async importEarly(room: RoomRow & { mood?: RoomMood }, onlyProfile?: string) {
+    const { data: roomRow } = await this.db.from("rooms").select("group_id").eq("id", room.id).single<{ group_id: string | null }>();
+    if (!roomRow?.group_id) return;
+    let seatsQuery = this.db.from("room_players").select("id, profile_id").eq("room_id", room.id).is("removed_at", null).not("profile_id", "is", null);
+    if (onlyProfile) seatsQuery = seatsQuery.eq("profile_id", onlyProfile);
+    const { data: seats } = await seatsQuery;
+    const seatOf = new Map((seats ?? []).map((s) => [s.profile_id as string, s.id as string]));
+    if (!seatOf.size) return;
+    const ids = (await this.promptList(room)).map((p) => p.id);
+    const { data: early } = await this.db
+      .from("group_prompt_answers")
+      .select("id, profile_id, prompt_id, answer_text, flagged, skipped")
+      .eq("group_id", roomRow.group_id)
+      .in("profile_id", [...seatOf.keys()])
+      .in("prompt_id", ids);
+    if (!early?.length) return;
+    const { error } = await this.db.from("prompt_answers").upsert(
+      early.map((e) => ({
+        room_id: room.id,
+        room_player_id: seatOf.get(e.profile_id as string)!,
+        prompt_id: e.prompt_id,
+        answer_text: e.answer_text,
+        flagged: e.flagged,
+        skipped: e.skipped,
+      })),
+      { onConflict: "room_player_id,prompt_id", ignoreDuplicates: true },
+    );
+    if (error) throw error;
+    await this.db.from("group_prompt_answers").delete().in("id", early.map((e) => e.id as string));
   }
 
   // ------------------------------------------------------------- voting

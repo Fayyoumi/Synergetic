@@ -73,6 +73,21 @@ test("a group from creation to its first night's title", async ({ browser, page:
   await expect(rana.page.getByTestId("group-when")).toHaveCount(0);
   await expect(rana.page.locator('[data-testid^="remove-member-"]')).toHaveCount(0);
 
+  // Before the night, Rana answers the secret prompts from the group page.
+  await rana.page.getByTestId("group-prompts-link").click();
+  await expect(rana.page.getByTestId("prompt-flow")).toBeVisible();
+  await rana.page.locator("#secret-answer").fill("بنام وأنا بحكي");
+  await rana.page.getByTestId("prompt-send").click();
+  for (let i = 0; i < 10; i++) {
+    const done = rana.page.getByTestId("prompts-done");
+    const skip = rana.page.getByTestId("prompt-skip").and(rana.page.locator("button:enabled"));
+    await expect(done.or(skip)).toBeVisible();
+    if (await done.isVisible()) break;
+    await skip.click();
+    await expect(rana.page.getByTestId("prompt-skip").and(rana.page.locator("button:disabled"))).toHaveCount(0);
+  }
+  await expect(rana.page.getByTestId("prompts-done")).toContainText("أسرارك محفوظة لسهرة الجماعة الجاية");
+
   // The host hosts the group's night.
   await host.goto("/play/group");
   await host.getByTestId("create-who_among_us").click();
@@ -97,6 +112,10 @@ test("a group from creation to its first night's title", async ({ browser, page:
   await expect(host.getByTestId("seat-Lina")).toBeVisible();
   await host.getByTestId("host-start").click();
   await expect(host.getByTestId("host-who")).toHaveAttribute("data-phase", "prompts_collect");
+  // Rana's early answers came with her: she's already done; the others start from zero.
+  await expect(host.getByTestId("prompt-progress-Rana")).toHaveText(/^(.) من \1$/);
+  await expect(host.getByTestId("prompt-progress-Omar")).toHaveText(/^٠ من /);
+  await expect(rana.page.getByTestId("prompts-done")).toBeVisible();
   await host.getByTestId("host-open-voting").click();
   await expect(host.getByTestId("host-who")).toHaveAttribute("data-phase", "vote_open");
   await rana.page.getByTestId("vote-Omar").click();

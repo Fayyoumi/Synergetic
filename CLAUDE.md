@@ -288,6 +288,11 @@ design-reference/        PNG screenshots of every screen
 - **Rooms:** any member can make a room the group's night (host action `group`, refused with `not_member` otherwise); `RoomView.group` (not for visitors). Titles of that night are saved with the group (Who among us?). Phones see whose night it is and can join the group in one tap (`RoomGroupCard`); nobody is added without tapping.
 - **UI:** home (`HomeGroups`: the next gathering card, up to 3 groups, "make a group"), `/groups` (make one, list), `/groups/[id]` (date, invite link with copy and share, members, the admin removes people, titles, leave, delete), `/groups/join/[token]`, and the TV lobby's group picker (`HostGroupPicker`, only for hosts in a group).
 
+**Secret prompts before the gathering (Milestone 26).**
+- Members answer the secret prompts ahead of the group's next night from the group page (`/groups/[id]/prompts`, the same `PromptFlow` with an `endpoint`). Family prompts only (the night's mood isn't known yet), in the page's language.
+- `GET/POST /api/groups/[id]/prompts?locale=` → `GroupService.earlyPrompts` / `answerEarly` (members only, text filter, one answer or skip per prompt). Stored in `group_prompt_answers` (`20270111000000_group_prompts.sql`, no client access at all), deleted after 30 days by the nightly purge (`purge_expired_prompt_answers` covers both tables) or when the member leaves the group (trigger).
+- On a group's night, `WhoGame.importEarly` moves the seated members' early answers into the room's `prompt_answers` (only prompts asked tonight, never overwriting a room answer) when "Who among us?" starts, and for a late joiner when their phone loads the prompts; the early rows are then deleted. The TV's progress counts them, so those players are already done.
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

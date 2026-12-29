@@ -5,6 +5,8 @@ import { createTextFilter } from "@/lib/content/textFilter";
 import { checkGathering, checkJoin, cleanGroupName, MAX_GROUPS, MAX_MEMBERS, MAX_OWNED } from "@/lib/game/groups";
 import type { GroupAction, GroupDetail, GroupErrorCode, GroupInvite, GroupSummary } from "@/lib/groups/api";
 import { logEvent } from "./events";
+import { approvedPrompts } from "./whoGame";
+import type { PromptItem } from "@/lib/rooms/game";
 
 const filter = createTextFilter(blocklist);
 
@@ -170,6 +172,54 @@ export class GroupService {
         return this.join(room.group_id, "room");
       }
     }
+  }
+
+  // ------------------------------------------------------------- early secret prompts
+
+  /**
+   * The secret prompts for the group's next night, answered ahead from the group page.
+   * Family prompts only (the night's mood isn't known yet). Answers stay private and
+   * move into the room when the group's night starts "Who among us?".
+   */
+  async earlyPrompts(groupId: string, locale: "ar" | "en"): Promise<PromptItem[] | null> {
+    if (!(await this.isMember(groupId))) return null;
+    const list = await approvedPrompts(this.db, "family", locale);
+    const { data: done } = await this.db
+      .from("group_prompt_answers")
+      .select("prompt_id, skipped")
+      .eq("group_id", groupId)
+      .eq("profile_id", this.userId);
+    const status = new Map((done ?? []).map((d) => [d.prompt_id as string, d.skipped ? "skipped" : "answered"]));
+    return list.map((p) => ({ id: p.id, text: p.text, status: (status.get(p.id) as PromptItem["status"]) ?? "pending" }));
+  }
+
+  async answerEarly(
+    groupId: string,
+    locale: "ar" | "en",
+    input: { promptId: string; answer?: string; skip: boolean },
+  ): Promise<{ ok: true; prompts: PromptItem[]; masked: boolean } | { ok: false; error: "not_found" | "bad_request" }> {
+    const list = await this.earlyPrompts(groupId, locale);
+    if (!list) return { ok: false, error: "not_found" };
+    if (!list.some((p) => p.id === input.promptId)) return { ok: false, error: "bad_request" };
+    const text = (input.answer ?? "").trim();
+    if (!input.skip && !text) return { ok: false, error: "bad_request" };
+    const filtered = input.skip ? { text: "", flagged: false } : filter(text);
+    const { error } = await this.db.from("group_prompt_answers").upsert(
+      {
+        group_id: groupId,
+        profile_id: this.userId,
+        prompt_id: input.promptId,
+        answer_text: filtered.text,
+        flagged: filtered.flagged,
+        skipped: input.skip,
+        created_at: new Date().toISOString(),
+        delete_after: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+      },
+      { onConflict: "group_id,profile_id,prompt_id" },
+    );
+    if (error) throw error;
+    void logEvent(input.skip ? "prompt_skipped" : "prompt_answered", { prompt_id: input.promptId, flagged: filtered.flagged, early: true }, { profileId: this.userId });
+    return { ok: true, prompts: (await this.earlyPrompts(groupId, locale))!, masked: filtered.flagged };
   }
 
   /** May this player link a room to the group? Any member may host the group's night. */
