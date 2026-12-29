@@ -23,6 +23,7 @@ async function main() {
     charades: content.charades.length,
     prompts: content.prompts.length,
     knowMe: content.knowMe.length,
+    bluff: content.bluff.length,
     traits: content.traits.length,
     kassaLines: Object.values(content.kassa.ar.events).flatMap((m) => Object.values(m)).flat().length,
   };
@@ -68,6 +69,13 @@ async function main() {
   await upsert("charades_words", await mergeStatus("charades_words", (r) => `${r.lang}|${r.word}`, "lang,word", content.charades), "lang,word");
   await upsert("prompts", await mergeStatus("prompts", (r) => r.id, "id", content.prompts), "id");
   await upsert("knowme_questions", await mergeStatus("knowme_questions", (r) => r.id, "id", content.knowMe), "id");
+  {
+    // Keep a source added in the admin when the seed has none.
+    const { data: existing } = await db.from("bluff_facts").select("id, source_url");
+    const sources = new Map((existing ?? []).map((r: { id: string; source_url: string | null }) => [r.id, r.source_url]));
+    const rows = content.bluff.map((b) => ({ ...b, source_url: b.source_url ?? sources.get(b.id) ?? null }));
+    await upsert("bluff_facts", await mergeStatus("bluff_facts", (r) => r.id, "id", rows), "id");
+  }
   await upsert(
     "traits",
     await mergeStatus("traits", (r) => r.id, "id", content.traits.map((t) => ({ id: t.id, lang: t.lang, text: t.text, mood_min: t.mood_min, banned: t.banned, status: t.status }))),

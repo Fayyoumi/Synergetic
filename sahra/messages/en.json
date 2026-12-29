@@ -157,6 +157,11 @@
         "name": "Do you know me?",
         "meta": "3–12 players · who knows whom best?",
         "tag": "Laughs"
+      },
+      "bluff": {
+        "name": "True or made up?",
+        "meta": "3–12 players · fake it and fool everyone",
+        "tag": "Bluffing"
       }
     },
     "creating": "Setting up the room…",
@@ -364,7 +369,8 @@
       "charades": "Charades",
       "who_among_us": "Who among us?",
       "mafia": "Mafia",
-      "know_me": "Do you know me?"
+      "know_me": "Do you know me?",
+      "bluff": "True or made up?"
     },
     "teams": "Teams",
     "teamTap": "Tap a team to switch",
@@ -566,7 +572,8 @@
       "prompts": "Secret prompts",
       "charades": "Charades words",
       "kassa": "Kassa lines",
-      "knowme": "Do you know me? questions"
+      "knowme": "Do you know me? questions",
+      "bluff": "True or made up? facts"
     },
     "status": {
       "draft": "Draft",
@@ -1093,5 +1100,50 @@
     "noQuestions": "No approved questions for this game yet. Approve some in the admin.",
     "waitNext": "Wait for the next round and you're in.",
     "theAnswer": "Their answer"
+  },
+  "bluff": {
+    "title": "True or made up?",
+    "roundOf": "Round {n} of {total}",
+    "seconds": "{s} s",
+    "writeAsk": "Make up an answer everyone will believe",
+    "writeHint": "Write something wrong that sounds true. The real answer gets mixed in with yours.",
+    "writeLabel": "Your made-up answer",
+    "send": "Send",
+    "writtenCount": "{count} of {total} have written",
+    "written": "Wrote",
+    "lockedWrite": "Done! Waiting for the others to write.",
+    "yourFake": "Your fake: {text}",
+    "pickAsk": "Which answer is real?",
+    "pickHint": "Pick the one you think is true. You can't pick your own.",
+    "yours": "Yours",
+    "pickedCount": "{count} of {total} have picked",
+    "picked": "Picked",
+    "lockedPick": "Picked! Let's see who got fooled.",
+    "truth": "True",
+    "kassaDecoy": "Kassa's fake",
+    "by": "By {names}",
+    "pickedBy": "Picked by {names}",
+    "foundTruth": "You found the truth!",
+    "fooledYou": "You got fooled!",
+    "noPick": "You didn't pick this round.",
+    "youFooled": "{count, plural, one {You fooled one person!} other {You fooled {countText} people!}}",
+    "yourPoints": "Your points: {points}",
+    "roundPoints": "+{points} this round",
+    "noneFound": "Nobody found it! The answer was “{answer}”.",
+    "someFound": "The truth was “{answer}”. Found by: {names}.",
+    "next": "Next round",
+    "results": "Results",
+    "finalTitle": "Who's the best faker?",
+    "bestLiar": "Best faker: {name} ({count, plural, one {fooled one person} other {fooled {countText} people}})",
+    "rules": "Each round shows a strange fact with a blank. Everyone makes up an answer on their phone, then you all pick the real one. Finding it is +200, and each person you fool is +100.",
+    "needPlayers": "True or made up? needs at least 3 players.",
+    "noQuestions": "No approved facts for this game yet. Approve them (with a source) in the admin.",
+    "waitNext": "Wait for the next round and you're in.",
+    "errors": {
+      "too_true": "That's the real answer! Make something else up.",
+      "too_long": "Make it shorter: 40 characters at most.",
+      "flagged": "Please write something else.",
+      "generic": "Something went wrong. Try again."
+    }
   }
 }

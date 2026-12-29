@@ -21,6 +21,7 @@ import { CharadesGame } from "./charadesGame";
 import { WhoGame } from "./whoGame";
 import { MafiaGame } from "./mafiaGame";
 import { KnowMeGame } from "./knowMeGame";
+import { BluffGame } from "./bluffGame";
 
 export type RoomRow = {
   id: string;
@@ -76,6 +77,7 @@ export class RoomGameService {
     if (room.game === "who_among_us") return { ok: true, game: await new WhoGame(this).view(room) };
     if (room.game === "mafia") return { ok: true, game: await new MafiaGame(this).view(room) };
     if (room.game === "know_me") return { ok: true, game: await new KnowMeGame(this).view(room) };
+    if (room.game === "bluff") return { ok: true, game: await new BluffGame(this).view(room) };
     return { ok: true, game: await this.view(room, stateOf(room)) };
   }
 
@@ -106,6 +108,7 @@ export class RoomGameService {
     if (room.game === "who_among_us") return new WhoGame(this).command(room, role, cmd);
     if (room.game === "mafia") return new MafiaGame(this).command(room, role, cmd);
     if (room.game === "know_me") return new KnowMeGame(this).command(room, role, cmd);
+    if (room.game === "bluff") return new BluffGame(this).command(room, role, cmd);
 
     if (cmd.action === "timeup") return this.reveal(room, cmd.index, true);
     if (role !== "host") return fail("not_host");
@@ -320,6 +323,7 @@ export class RoomGameService {
     if (data.game === "who_among_us") return new WhoGame(this).remove(data, seatId);
     if (data.game === "mafia") return new MafiaGame(this).remove(data, seatId);
     if (data.game === "know_me") return new KnowMeGame(this).remove(data, seatId);
+    if (data.game === "bluff") return new BluffGame(this).remove(data, seatId);
     const state = stateOf(data);
     if (!state.players[seatId]) return;
     const result = this.reduce(state, { type: "remove", seatId });

@@ -3,7 +3,7 @@
  * Decorative: the card's text names the game.
  */
 
-export type GameArtKind = "trivia" | "daily" | "sudden" | "nameAll" | "teamTrivia" | "charades" | "whoAmongUs" | "mafia" | "knowMe" | "solo" | "group";
+export type GameArtKind = "trivia" | "daily" | "sudden" | "nameAll" | "teamTrivia" | "charades" | "whoAmongUs" | "mafia" | "knowMe" | "bluff" | "solo" | "group";
 
 const INK = "#2B1B17";
 const S = { stroke: INK, strokeWidth: 3, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
@@ -82,6 +82,17 @@ const art: Record<GameArtKind, React.ReactNode> = {
       <circle cx="44" cy="16" r="12" fill="#FFFFFF" {...S} />
       <circle cx="33" cy="30" r="3" fill="#FFFFFF" {...S} />
       <path d="M44 23c-6-4-8-7-6-10 2-2 5-1 6 1 1-2 4-3 6-1 2 3 0 6-6 10z" fill="#E8412C" {...S} strokeWidth={2} />
+    </>
+  ),
+  // A card with a blank line and a question mark: which answer is real?
+  bluff: (
+    <>
+      <rect x="8" y="10" width="40" height="30" rx="6" fill="#FFFFFF" {...S} />
+      <path d="M15 22h14M15 31h8" {...S} />
+      <path d="M27 31h14" stroke="#E8412C" strokeWidth={4} strokeLinecap="round" />
+      <circle cx="46" cy="44" r="12" fill="#FFC93C" {...S} />
+      <path d="M42 40c0-3 2-5 4-5s4 2 4 4c0 3-4 3-4 6" fill="none" {...S} />
+      <circle cx="46" cy="50" r="1.5" fill={INK} />
     </>
   ),
   // A hat and a mask.

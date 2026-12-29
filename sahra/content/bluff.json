@@ -1,0 +1,184 @@
+[
+  {
+    "id": "bluff-0001",
+    "lang": "ar",
+    "text": "عدد عظام جسم الإنسان البالغ ____ عظمة.",
+    "answer": "206",
+    "decoys": [
+      "180",
+      "250"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0002",
+    "lang": "ar",
+    "text": "أخفض نقطة على سطح اليابسة بالعالم موجودة عند ____.",
+    "answer": "البحر الميت",
+    "decoys": [
+      "وادي عربة",
+      "خليج العقبة"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0003",
+    "lang": "ar",
+    "text": "مدينة البتراء كانت عاصمة مملكة ____.",
+    "answer": "الأنباط",
+    "decoys": [
+      "الآشوريين",
+      "الفينيقيين"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0004",
+    "lang": "ar",
+    "text": "رقبة الزرافة فيها نفس عدد الفقرات اللي برقبة ____.",
+    "answer": "الإنسان",
+    "decoys": [
+      "الجمل",
+      "الحصان"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0005",
+    "lang": "ar",
+    "text": "الأخطبوط عنده ____ قلوب.",
+    "answer": "ثلاث",
+    "decoys": [
+      "قلبين",
+      "خمس"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0006",
+    "lang": "ar",
+    "text": "دم الأخطبوط لونه ____.",
+    "answer": "أزرق",
+    "decoys": [
+      "أخضر",
+      "شفاف"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0007",
+    "lang": "ar",
+    "text": "الموز بعلم النبات بينحسب من ____.",
+    "answer": "التوت",
+    "decoys": [
+      "الخضار",
+      "الأعشاب"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0008",
+    "lang": "ar",
+    "text": "أعلى قمة بالأردن اسمها جبل ____.",
+    "answer": "أم الدامي",
+    "decoys": [
+      "نيبو",
+      "عجلون"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0009",
+    "lang": "ar",
+    "text": "أيام الرومان كان اسم عمّان ____.",
+    "answer": "فيلادلفيا",
+    "decoys": [
+      "جرش",
+      "بترا"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0010",
+    "lang": "ar",
+    "text": "الحلزون عنده آلاف ____ صغيرة.",
+    "answer": "الأسنان",
+    "decoys": [
+      "العيون",
+      "الأرجل"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0011",
+    "lang": "ar",
+    "text": "القطط ما بتقدر تذوق الطعم ____.",
+    "answer": "الحلو",
+    "decoys": [
+      "المالح",
+      "الحامض"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0012",
+    "lang": "ar",
+    "text": "عين النعامة أكبر من ____.",
+    "answer": "دماغها",
+    "decoys": [
+      "منقارها",
+      "بيضتها"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0013",
+    "lang": "ar",
+    "text": "أول ألعاب أولمبية حديثة سنة ١٨٩٦ كانت بمدينة ____.",
+    "answer": "أثينا",
+    "decoys": [
+      "باريس",
+      "روما"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0014",
+    "lang": "ar",
+    "text": "كلمة Algebra بالإنجليزي أصلها كلمة ____ العربية.",
+    "answer": "الجبر",
+    "decoys": [
+      "الحساب",
+      "الخوارزمي"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  }
+]

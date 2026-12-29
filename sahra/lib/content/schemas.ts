@@ -104,6 +104,29 @@ export const knowMeSchema = z.object({
 export type KnowMeQuestion = z.infer<typeof knowMeSchema>;
 
 /**
+ * "True or made up?" (صح ولا مألّفة؟) facts: a true, surprising sentence with a blank
+ * ("____") and its real answer. Players write fake answers to fool each other; the decoys
+ * are Kassa's own fakes, used when too few players wrote one. These are facts, so like
+ * trivia questions an approved one needs a source_url.
+ */
+export const BLUFF_BLANK = "____";
+export const bluffSchema = z
+  .object({
+    id: z.string().regex(/^bluff-\d{4}$/),
+    lang,
+    text: nonEmpty.refine((t) => t.includes(BLUFF_BLANK), "needs a ____ blank"),
+    answer: nonEmpty.max(40),
+    decoys: z.array(nonEmpty.max(40)).min(2).max(3),
+    mood_min: mood,
+    source_url: z.url().nullable().optional(),
+    status: contentStatus,
+  })
+  .superRefine((b, ctx) => {
+    if (b.status === "approved" && !b.source_url) ctx.addIssue({ code: "custom", path: ["source_url"], message: "approved facts need a source_url" });
+  });
+export type BluffFact = z.infer<typeof bluffSchema>;
+
+/**
  * Traits for "Who among us?" lines (template: "مين فينا… {trait}؟").
  * Traits that tease appearance, religion, weight, health or family status
  * are banned: the loader drops them, and a banned trait can never be approved.

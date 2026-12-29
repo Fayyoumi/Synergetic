@@ -138,7 +138,13 @@ function ContentReview() {
                   )}
                 </p>
               )}
-              {type === "questions" && (
+              {typeof r.answer === "string" && (
+                <p dir="auto">
+                  <strong>{t("answer", { answer: r.answer })}</strong>
+                  {Array.isArray(r.decoys) && <> · {(r.decoys as string[]).join(" · ")}</>}
+                </p>
+              )}
+              {(type === "questions" || type === "bluff") && (
                 <label className="flex flex-col gap-1 text-sm">
                   {t("source")}
                   <input

@@ -21,6 +21,7 @@ import { PhoneCharades } from "@/components/charades/PhoneCharades";
 import { PhoneWho } from "@/components/who/PhoneWho";
 import { PhoneMafia } from "@/components/mafia/PhoneMafia";
 import { PhoneKnowMe } from "@/components/knowme/PhoneKnowMe";
+import { PhoneBluff } from "@/components/bluff/PhoneBluff";
 import type { SecretView } from "@/lib/rooms/game";
 import { gameApi } from "@/lib/rooms/client";
 import { useRoomGame } from "@/lib/rooms/useRoomGame";
@@ -271,7 +272,38 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
           {tconn("host")}
           <ConnBadge status={hostStatus} />
         </span>
-        {game.kind === "know_me" ? (
+        {game.kind === "bluff" ? (
+          <PhoneBluff
+            game={game}
+            mySeatId={initial.mySeatId}
+            seats={room.seats}
+            secret={secret}
+            offset={offset}
+            onWrite={async (index, text) => {
+              const r = await fetch(`/api/rooms/${room.code}/bluff`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ action: "write", index, text }),
+              })
+                .then((x) => x.json())
+                .catch(() => ({ ok: false }));
+              if (r.ok) setGame(r.game);
+              return { ok: !!r.ok, error: r.error };
+            }}
+            onPick={async (index, choice) => {
+              const r = await fetch(`/api/rooms/${room.code}/bluff`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ action: "pick", index, choice }),
+              })
+                .then((x) => x.json())
+                .catch(() => ({ ok: false }));
+              if (r.ok) setGame(r.game);
+              return r.ok || r.error === "already_picked";
+            }}
+            onTimeUp={() => void gameApi.command(room.code, { action: "timeup", index: game.index }).then((r) => r.ok && setGame(r.game))}
+          />
+        ) : game.kind === "know_me" ? (
           <PhoneKnowMe
             game={game}
             mySeatId={initial.mySeatId}

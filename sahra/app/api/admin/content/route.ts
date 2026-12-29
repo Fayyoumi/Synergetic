@@ -33,13 +33,15 @@ export async function POST(request: Request) {
   const table = ADMIN_TYPES[type].table;
   const status = action === "approve" ? "approved" : action === "retire" ? "retired" : "draft";
   const patch: Record<string, unknown> = { status };
-  if (type === "questions") {
+  if (type === "questions" || type === "bluff") {
     if (sourceUrl) patch.source_url = sourceUrl;
     if (action === "approve") {
-      const { data: q } = await ctx.db.from("questions").select("source_url").eq("id", id).maybeSingle<{ source_url: string | null }>();
+      const { data: q } = await ctx.db.from(table).select("source_url").eq("id", id).maybeSingle<{ source_url: string | null }>();
       if (!sourceUrl && !q?.source_url) return NextResponse.json({ ok: false, error: "needs_source" }, { status: 400 });
-      patch.approved_by = ctx.userId;
-      patch.approved_at = new Date().toISOString();
+      if (type === "questions") {
+        patch.approved_by = ctx.userId;
+        patch.approved_at = new Date().toISOString();
+      }
     }
   }
   if (type === "kassa") patch.updated_at = new Date().toISOString();

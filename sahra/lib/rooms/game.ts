@@ -131,7 +131,37 @@ export type KnowMePublicView = {
   serverNow: number;
 };
 
-export type GameView = TeamPublicView | CharadesPublicView | WhoPublicView | MafiaPublicView | KnowMePublicView;
+/**
+ * Public "True or made up?" state. While writing: who has written (never what). While picking:
+ * the shuffled options as plain text, with nothing saying which is real or who wrote what.
+ * At the reveal: the truth, the authors and who picked what.
+ */
+export type BluffPublicView = {
+  v: 1;
+  kind: "bluff";
+  phase: "lobby" | "write_open" | "pick_open" | "reveal" | "final";
+  index: number;
+  total: number;
+  writeSeconds: number;
+  pickSeconds: number;
+  startedAt: number;
+  players: string[];
+  fact: string | null;
+  written: string[];
+  options: string[];
+  picked: string[];
+  scores: Record<string, number>;
+  result: {
+    truth: number;
+    options: { authors: string[]; decoy: boolean; pickers: string[] }[];
+    truthPickers: string[];
+    points: Record<string, number>;
+  } | null;
+  final: { standings: { seatId: string; points: number; xp: number; rank: number }[]; bestLiar: { seatId: string; fooled: number } | null } | null;
+  serverNow: number;
+};
+
+export type GameView = TeamPublicView | CharadesPublicView | WhoPublicView | MafiaPublicView | KnowMePublicView | BluffPublicView;
 
 /** Private message for one player only (sent on their own channel). */
 export type SecretView =
@@ -140,6 +170,8 @@ export type SecretView =
   | { kind: "my_answer"; round: number }
   /** "Do you know me?": this player's pick this round (to re-sync after a refresh). */
   | { kind: "know_me_pick"; index: number; choice: number }
+  /** "True or made up?": your fake this round, the options that are yours (you can't pick them), and your pick. */
+  | { kind: "bluff_mine"; index: number; text: string | null; mine: number[]; pick: number | null }
   /** Mafia: your role, your partners (Mafia only), what you learned, and your current choice. */
   | {
       kind: "mafia_role";
@@ -180,6 +212,11 @@ export const gameCommand = z.discriminatedUnion("action", [
 export const mafiaActRequest = z.object({ round: z.number().int().min(1).max(50), phase: z.enum(["night", "day"]), target: z.uuid().nullable() });
 
 /** "Do you know me?": a pick (the hot seat's answer, or a guess). */
+export const bluffRequest = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("write"), index: z.number().int().min(0).max(49), text: z.string().min(1).max(80) }),
+  z.object({ action: z.literal("pick"), index: z.number().int().min(0).max(49), choice: z.number().int().min(0).max(15) }),
+]);
+export type BluffRequest = z.infer<typeof bluffRequest>;
 export const knowMePickRequest = z.object({ index: z.number().int().min(0).max(49), choice: z.number().int().min(0).max(3) });
 
 export const voteRequest = z.object({ index: z.number().int().min(0).max(49), target: z.uuid() });
@@ -226,6 +263,10 @@ export type GameErrorCode =
   | "self_vote"
   | "already_voted"
   | "already_picked"
+  | "already_written"
+  | "too_true"
+  | "too_long"
+  | "flagged"
   | "stale_round"
   | "dead"
   | "already_acted"

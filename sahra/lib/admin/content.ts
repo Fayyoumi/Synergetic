@@ -6,6 +6,7 @@ export const ADMIN_TYPES = {
   traits: { table: "traits", cols: "id, lang, text, mood_min, banned, status", order: "id" },
   prompts: { table: "prompts", cols: "id, lang, text, mood_min, status", order: "id" },
   knowme: { table: "knowme_questions", cols: "id, lang, text, options, mood_min, status", order: "id" },
+  bluff: { table: "bluff_facts", cols: "id, lang, text, answer, decoys, mood_min, source_url, status", order: "id" },
   charades: { table: "charades_words", cols: "id, lang, word, category, difficulty, status", order: "word" },
   kassa: { table: "kassa_lines", cols: "id, lang, event, mood, text, status", order: "id" },
 } as const;
@@ -16,13 +17,13 @@ export const contentAction = z.object({
   type: adminType,
   id: z.string().min(1).max(80),
   action: z.enum(["approve", "retire", "draft"]),
-  /** Questions: the source to save before approving. */
+  /** Questions and bluff facts: the source to save before approving. */
   sourceUrl: z.url().optional(),
 });
 
 export const reportAction = z.object({ questionId: z.string().max(40), action: z.enum(["resolve", "retire"]) });
 
-export const UPLOAD_KINDS = ["questions", "charades", "traits", "prompts", "knowme"] as const;
+export const UPLOAD_KINDS = ["questions", "charades", "traits", "prompts", "knowme", "bluff"] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
 
 export const uploadRequest = z.object({
@@ -99,6 +100,17 @@ export function csvRowToContent(kind: UploadKind, r: Record<string, string>): Re
         text: r.text,
         options: (r.options ?? "").split("|").map((s) => s.trim()).filter(Boolean),
         mood_min: r.mood_min || "family",
+        status,
+      };
+    case "bluff":
+      return {
+        id: r.id,
+        lang: r.lang || "ar",
+        text: r.text,
+        answer: r.answer,
+        decoys: (r.decoys ?? "").split("|").map((s) => s.trim()).filter(Boolean),
+        mood_min: r.mood_min || "family",
+        source_url: r.source_url || null,
         status,
       };
   }

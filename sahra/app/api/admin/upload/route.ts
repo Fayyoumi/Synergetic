@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { csvRowToContent, parseCsv, uploadRequest } from "@/lib/admin/content";
-import { charadesWordSchema, knowMeSchema, promptSchema, questionSchema, traitSchema } from "@/lib/content/schemas";
+import { bluffSchema, charadesWordSchema, knowMeSchema, promptSchema, questionSchema, traitSchema } from "@/lib/content/schemas";
 import { adminContext } from "@/lib/server/admin";
 
-const SCHEMAS = { questions: questionSchema, charades: charadesWordSchema, traits: traitSchema, prompts: promptSchema, knowme: knowMeSchema } as const;
-const TABLES = { questions: "questions", charades: "charades_words", traits: "traits", prompts: "prompts", knowme: "knowme_questions" } as const;
-const KEYS = { questions: "id", charades: "lang,word", traits: "id", prompts: "id", knowme: "id" } as const;
+const SCHEMAS = { questions: questionSchema, charades: charadesWordSchema, traits: traitSchema, prompts: promptSchema, knowme: knowMeSchema, bluff: bluffSchema } as const;
+const TABLES = { questions: "questions", charades: "charades_words", traits: "traits", prompts: "prompts", knowme: "knowme_questions", bluff: "bluff_facts" } as const;
+const KEYS = { questions: "id", charades: "lang,word", traits: "id", prompts: "id", knowme: "id", bluff: "id" } as const;
 
 /**
  * Uploads content from CSV or JSON. Every row is validated (approved questions

@@ -24,6 +24,7 @@ import { HostCharades } from "@/components/charades/HostCharades";
 import { HostWho } from "@/components/who/HostWho";
 import { HostMafia } from "@/components/mafia/HostMafia";
 import { HostKnowMe } from "@/components/knowme/HostKnowMe";
+import { HostBluff } from "@/components/bluff/HostBluff";
 import type { GameErrorCode } from "@/lib/rooms/game";
 import { gameApi } from "@/lib/rooms/client";
 import { useRoomGame } from "@/lib/rooms/useRoomGame";
@@ -54,6 +55,7 @@ export function HostLobby({ code }: { code: string }) {
   const ts = useTranslations("setup");
   const tmf = useTranslations("mafia");
   const tkm = useTranslations("knowMe");
+  const tbl = useTranslations("bluff");
 
   useEffect(() => {
     let alive = true;
@@ -172,7 +174,18 @@ export function HostLobby({ code }: { code: string }) {
           <HostEmotesToggle enabled={room.emotesEnabled} onChange={(enabled) => void act({ action: "emotes", enabled })} />
           <SoundToggle large />
         </div>
-        {game.kind === "know_me" ? (
+        {game.kind === "bluff" ? (
+          <HostBluff
+            game={game}
+            seats={room.seats}
+            tracker={tracker}
+            offset={offset}
+            busy={busy}
+            onCommand={(action) => void command({ action })}
+            onTimeUp={() => void command({ action: "timeup", index: game.index })}
+            onEnd={() => void act({ action: "end" })}
+          />
+        ) : game.kind === "know_me" ? (
           <HostKnowMe
             game={game}
             seats={room.seats}
@@ -243,7 +256,7 @@ export function HostLobby({ code }: { code: string }) {
     (teamGame && room.seats.length >= 2) ||
     (room.game === "who_among_us" && room.seats.length >= 3) ||
     (room.game === "mafia" && room.seats.length >= 5 && room.seats.length <= 12) ||
-    (room.game === "know_me" && room.seats.length >= 3);
+    ((room.game === "know_me" || room.game === "bluff") && room.seats.length >= 3);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -397,7 +410,9 @@ export function HostLobby({ code }: { code: string }) {
             <p role="alert" className="text-xl font-bold text-tomato">
               {room.game === "mafia" && (gameError === "need_players" || gameError === "too_many_players")
                 ? tmf("host.needFive")
-                : room.game === "know_me" && (gameError === "need_players" || gameError === "no_questions")
+                : room.game === "bluff" && (gameError === "need_players" || gameError === "no_questions")
+                  ? tbl(gameError === "need_players" ? "needPlayers" : "noQuestions")
+                  : room.game === "know_me" && (gameError === "need_players" || gameError === "no_questions")
                   ? tkm(gameError === "need_players" ? "needPlayers" : "noQuestions")
                   : t(`errors.${gameError === "need_two_teams" || gameError === "no_questions" || gameError === "no_words" || gameError === "need_players" || gameError === "no_rounds" ? gameError : "generic"}`)}
             </p>
@@ -430,6 +445,8 @@ export function HostLobby({ code }: { code: string }) {
             )}
           </div>
           {room.game === "who_among_us" && room.seats.length < 3 && <p className="text-lg text-muted">{t("errors.need_players")}</p>}
+          {room.game === "bluff" && room.seats.length < 3 && <p className="text-lg text-muted">{tbl("needPlayers")}</p>}
+          {room.game === "bluff" && <p className="text-lg">{tbl("rules")}</p>}
           {room.game === "know_me" && room.seats.length < 3 && <p className="text-lg text-muted">{tkm("needPlayers")}</p>}
           {room.game === "know_me" && <p className="text-lg">{tkm("rules")}</p>}
           {room.game === "mafia" && (room.seats.length < 5 || room.seats.length > 12) && <p className="text-lg text-muted" data-testid="mafia-need">{tmf("host.needFive")}</p>}

@@ -3,11 +3,13 @@ import questionsJson from "@/content/questions.json";
 import charadesJson from "@/content/charades.json";
 import promptsJson from "@/content/prompts.json";
 import knowMeJson from "@/content/knowme.json";
+import bluffJson from "@/content/bluff.json";
 import traitsJson from "@/content/traits.json";
 import kassaArJson from "@/content/kassa.ar.json";
 import blocklistJson from "@/content/blocklist.json";
 import {
   blocklistSchema,
+  bluffSchema,
   charadesWordSchema,
   kassaFileSchema,
   knowMeSchema,
@@ -31,6 +33,7 @@ export function loadSeedContent() {
   const charades = parse("charades.json", z.array(charadesWordSchema), charadesJson);
   const prompts = parse("prompts.json", z.array(promptSchema), promptsJson);
   const knowMe = parse("knowme.json", z.array(knowMeSchema), knowMeJson);
+  const bluff = parse("bluff.json", z.array(bluffSchema), bluffJson);
   const traitsFile = parse(
     "traits.json",
     z.object({ templates: z.array(traitTemplatesSchema), traits: z.array(traitSchema) }),
@@ -42,6 +45,7 @@ export function loadSeedContent() {
   assertUnique("questions.json", questions.map((q) => q.id));
   assertUnique("prompts.json", prompts.map((p) => p.id));
   assertUnique("knowme.json", knowMe.map((k) => k.id));
+  assertUnique("bluff.json", bluff.map((b) => b.id));
   assertUnique("traits.json", traitsFile.traits.map((t) => t.id));
   assertUnique("charades.json", charades.map((c) => `${c.lang}:${c.word}`));
 
@@ -50,6 +54,7 @@ export function loadSeedContent() {
     charades,
     prompts,
     knowMe,
+    bluff,
     traitTemplates: traitsFile.templates,
     // Banned traits never leave the loader.
     traits: traitsFile.traits.filter((t) => !t.banned),
