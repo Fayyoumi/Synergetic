@@ -110,6 +110,7 @@ export function MapQuizGame() {
   const [lastTarget, setLastTarget] = useState<string | null>(null);
   const [maps, setMaps] = useState<MapChoice[] | null>(null);
   const [mapId, setMapId] = useState<string | null>(null);
+  const lang = locale === "en" ? "en" : "ar";
 
   const apply = useCallback((v: MapQuizView) => {
     setOffset(v.serverNow - Date.now());
@@ -139,13 +140,13 @@ export function MapQuizGame() {
 
   useEffect(() => {
     let alive = true;
-    void post({ action: "maps" }).then((r) => {
+    void post({ action: "maps", locale: lang }).then((r) => {
       if (alive && r.ok && "maps" in r) setMaps(r.maps);
     });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [lang]);
 
   const run = async (req: Exclude<MapQuizRequest, { action: "maps" }>) => {
     setBusy(true);
@@ -197,7 +198,7 @@ export function MapQuizGame() {
           </p>
         )}
         <div className="flex flex-col gap-2">
-          <Button tone="sunflower" size="xl" block onClick={() => void run({ action: "start", again: true, mapId: view.mapId })} disabled={busy} data-testid="map-again">
+          <Button tone="sunflower" size="xl" block onClick={() => void run({ action: "start", again: true, locale: lang, mapId: view.mapId })} disabled={busy} data-testid="map-again">
             {tr("again")}
           </Button>
           <ButtonLink href="/play/solo" tone="paper" size="lg" block>
@@ -290,7 +291,7 @@ export function MapQuizGame() {
           })}
         </fieldset>
       )}
-      <Button tone="sunflower" size="xl" block onClick={() => void run({ action: "start", mapId: maps && maps.length > 1 ? (mapId ?? maps[0].id) : undefined })} disabled={busy} data-testid="map-start">
+      <Button tone="sunflower" size="xl" block onClick={() => void run({ action: "start", locale: lang, mapId: maps && maps.length > 1 ? (mapId ?? maps[0].id) : undefined })} disabled={busy} data-testid="map-start">
         {t("start")}
       </Button>
     </div>

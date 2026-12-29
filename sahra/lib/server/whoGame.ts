@@ -1,4 +1,5 @@
 import "server-only";
+import { langsFor, preferLang } from "@/lib/content/lang";
 import { randomInt } from "node:crypto";
 import blocklist from "@/content/blocklist.json";
 import { createTextFilter } from "@/lib/content/textFilter";
@@ -154,13 +155,14 @@ export class WhoGame {
   private async promptList(room: RoomRow & { mood?: RoomMood }) {
     const { data } = await this.db
       .from("prompts")
-      .select("id, text, mood_min")
+      .select("id, lang, text, mood_min")
       .eq("status", "approved")
-      .eq("lang", "ar")
+      .in("lang", langsFor(room.locale))
       .in("mood_min", moodsUpTo(room.mood ?? "family"))
-      .order("id")
-      .limit(PROMPTS_PER_PLAYER);
-    return (data ?? []) as { id: string; text: string }[];
+      .order("id");
+    return preferLang((data ?? []) as { id: string; lang: string; text: string }[], room.locale, PROMPTS_PER_PLAYER)
+      .slice(0, PROMPTS_PER_PLAYER)
+      .map(({ id, text }) => ({ id, text }));
   }
 
   // ------------------------------------------------------------- voting
@@ -218,10 +220,10 @@ export class WhoGame {
     const moods = moodsUpTo(room.mood ?? "family");
     const { data: traits } = await this.db
       .from("traits")
-      .select("id, text")
+      .select("id, lang, text")
       .eq("status", "approved")
       .eq("banned", false)
-      .eq("lang", "ar")
+      .in("lang", langsFor(room.locale))
       .in("mood_min", moods);
     const { data: answers } = await this.db
       .from("prompt_answers")
@@ -231,7 +233,7 @@ export class WhoGame {
       .eq("flagged", false)
       .in("room_player_id", state.players);
     return buildWhoRounds({
-      traits: (traits ?? []) as { id: string; text: string }[],
+      traits: preferLang((traits ?? []) as { id: string; lang: string; text: string }[], room.locale, ROUNDS).map(({ id, text }) => ({ id, text })),
       answers: (answers ?? []).map((a) => ({
         id: a.id as string,
         answer: a.answer_text as string,

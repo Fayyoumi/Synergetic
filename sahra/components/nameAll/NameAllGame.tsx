@@ -81,7 +81,7 @@ export function NameAllGame() {
     setBusy(true);
     setError(null);
     setFeedback(null);
-    const r = await call({ action: "start", again });
+    const r = await call({ action: "start", again, locale: locale === "en" ? "en" : "ar" });
     setBusy(false);
     if (r.ok) {
       apply(r.game);

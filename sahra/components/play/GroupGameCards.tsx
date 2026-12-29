@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import type { RoomGame } from "@/lib/rooms/api";
 import { roomsApi } from "@/lib/rooms/client";
@@ -22,13 +22,14 @@ export function GroupGameCards() {
   const t = useTranslations("play");
   const te = useTranslations("errors");
   const router = useRouter();
+  const locale = useLocale();
   const [busy, setBusy] = useState<RoomGame | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const create = async (game: RoomGame) => {
     setBusy(game);
     setError(null);
-    const r = await roomsApi.create(game);
+    const r = await roomsApi.create(game, locale === "en" ? "en" : "ar");
     if (!r.ok) {
       setBusy(null);
       return setError(r.error === "unconfigured" ? te("unconfigured") : te("generic"));

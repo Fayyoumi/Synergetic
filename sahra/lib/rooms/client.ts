@@ -56,7 +56,7 @@ export const gameApi = {
 };
 
 export const roomsApi = {
-  create: (game: RoomGame) => call("/api/rooms", { method: "POST", body: JSON.stringify({ game }) }),
+  create: (game: RoomGame, locale: "ar" | "en" = "ar") => call("/api/rooms", { method: "POST", body: JSON.stringify({ game, locale }) }),
   get: (code: string) => call(`/api/rooms/${code}`),
   join: (code: string, body: { name: string; avatarColor: string; consent: boolean }) =>
     call(`/api/rooms/${code}/join`, { method: "POST", body: JSON.stringify({ ...body, deviceId: getDeviceId() }) }),

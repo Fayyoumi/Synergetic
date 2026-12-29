@@ -19,8 +19,8 @@ describe.skipIf(!TEST_DATABASE_URL)("database: seed.sql", () => {
     await db.query(seed);
     const n = async (sql: string) => Number((await db.query(sql)).rows[0].n);
     expect(await n("select count(*) n from questions where status = 'approved'")).toBe(12);
-    expect(await n("select count(*) n from charades_words")).toBe(15);
-    expect(await n("select count(*) n from prompts")).toBe(5);
+    expect(await n("select count(*) n from charades_words")).toBe(30);
+    expect(await n("select count(*) n from prompts")).toBe(10);
     expect(await n("select count(*) n from traits where status = 'approved'")).toBe(5);
   });
 

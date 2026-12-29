@@ -180,5 +180,187 @@
     "mood_min": "family",
     "source_url": null,
     "status": "draft"
+  },
+  {
+    "id": "bluff-0001-en",
+    "lang": "en",
+    "text": "An adult human body has ____ bones.",
+    "answer": "206",
+    "decoys": [
+      "180",
+      "250"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0002-en",
+    "lang": "en",
+    "text": "The lowest point on land in the world is at ____.",
+    "answer": "the Dead Sea",
+    "decoys": [
+      "Wadi Araba",
+      "the Gulf of Aqaba"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0003-en",
+    "lang": "en",
+    "text": "Petra was the capital of the ____ kingdom.",
+    "answer": "Nabataean",
+    "decoys": [
+      "Assyrian",
+      "Phoenician"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0004-en",
+    "lang": "en",
+    "text": "A giraffe's neck has as many vertebrae as a ____'s neck.",
+    "answer": "human",
+    "decoys": [
+      "camel",
+      "horse"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0005-en",
+    "lang": "en",
+    "text": "An octopus has ____ hearts.",
+    "answer": "three",
+    "decoys": [
+      "two",
+      "five"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0006-en",
+    "lang": "en",
+    "text": "Octopus blood is ____.",
+    "answer": "blue",
+    "decoys": [
+      "green",
+      "clear"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0007-en",
+    "lang": "en",
+    "text": "Botanically, a banana counts as a ____.",
+    "answer": "berry",
+    "decoys": [
+      "vegetable",
+      "herb"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0008-en",
+    "lang": "en",
+    "text": "Jordan's highest peak is Jabal ____.",
+    "answer": "Umm al-Dami",
+    "decoys": [
+      "Nebo",
+      "Ajloun"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0009-en",
+    "lang": "en",
+    "text": "In Roman times, Amman was called ____.",
+    "answer": "Philadelphia",
+    "decoys": [
+      "Gerasa",
+      "Petra"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0010-en",
+    "lang": "en",
+    "text": "A snail has thousands of tiny ____.",
+    "answer": "teeth",
+    "decoys": [
+      "eyes",
+      "legs"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0011-en",
+    "lang": "en",
+    "text": "Cats can't taste ____ flavours.",
+    "answer": "sweet",
+    "decoys": [
+      "salty",
+      "sour"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0012-en",
+    "lang": "en",
+    "text": "An ostrich's eye is bigger than its ____.",
+    "answer": "brain",
+    "decoys": [
+      "beak",
+      "egg"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0013-en",
+    "lang": "en",
+    "text": "The first modern Olympic Games, in 1896, were held in ____.",
+    "answer": "Athens",
+    "decoys": [
+      "Paris",
+      "Rome"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
+  },
+  {
+    "id": "bluff-0014-en",
+    "lang": "en",
+    "text": "The English word \"algebra\" comes from the Arabic word ____.",
+    "answer": "al-jabr",
+    "decoys": [
+      "al-hisab",
+      "al-Khwarizmi"
+    ],
+    "mood_min": "family",
+    "source_url": null,
+    "status": "draft"
   }
 ]

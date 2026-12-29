@@ -2,7 +2,7 @@
 
 /**
  * Compares answers loosely: case, spaces, Arabic diacritics and tatweel, alef/ya/ta-marbuta
- * forms, the hamza, Arabic-Indic digits and a leading "ال" on any word don't count.
+ * forms, the hamza, Arabic-Indic digits, a leading "ال" on any word and a leading English "the" don't count.
  */
 export function normalizeAnswer(text: string): string {
   return text
@@ -18,6 +18,7 @@ export function normalizeAnswer(text: string): string {
     .replace(/[.,!?؟،:؛"'()\-]/g, " ")
     .split(/\s+/)
     .filter(Boolean)
+    .filter((w, i, all) => !(i === 0 && w === "the" && all.length > 1))
     .map((w) => (w.length > 3 && w.startsWith("ال") ? w.slice(2) : w))
     .join(" ");
 }

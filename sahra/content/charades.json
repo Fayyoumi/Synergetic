@@ -103,5 +103,110 @@
     "category": "مواقف يومية",
     "difficulty": 3,
     "status": "approved"
+  },
+  {
+    "lang": "en",
+    "word": "Mansaf",
+    "category": "Food",
+    "difficulty": 1,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Knafeh",
+    "category": "Food",
+    "difficulty": 1,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Falafel",
+    "category": "Food",
+    "difficulty": 1,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Traffic police officer",
+    "category": "Jobs",
+    "difficulty": 1,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Barber",
+    "category": "Jobs",
+    "difficulty": 1,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Baker",
+    "category": "Jobs",
+    "difficulty": 1,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Dentist",
+    "category": "Jobs",
+    "difficulty": 2,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Bab Al-Hara",
+    "category": "TV series",
+    "difficulty": 2,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Traffic jam",
+    "category": "Everyday life",
+    "difficulty": 2,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Car stuck in the snow",
+    "category": "Everyday life",
+    "difficulty": 2,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Dabke",
+    "category": "Everyday life",
+    "difficulty": 1,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Patience is the key to relief",
+    "category": "Proverbs",
+    "difficulty": 3,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Those who were shy have died",
+    "category": "Proverbs",
+    "difficulty": 3,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Grandma making maqluba",
+    "category": "Everyday life",
+    "difficulty": 3,
+    "status": "draft"
+  },
+  {
+    "lang": "en",
+    "word": "Groom late for his own wedding",
+    "category": "Everyday life",
+    "difficulty": 3,
+    "status": "draft"
   }
 ]

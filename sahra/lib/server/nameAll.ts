@@ -1,4 +1,5 @@
 import "server-only";
+import { langsFor, preferLang } from "@/lib/content/lang";
 import { randomInt } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createNameAllState, guess, isOver, maxNameAllPoints, nameAllPoints, type NameAllItem, type NameAllList, type NameAllState } from "@/lib/game/nameAll";
@@ -24,7 +25,7 @@ export class NameAllService {
   async handle(req: NameAllRequest): Promise<NameAllResponse> {
     switch (req.action) {
       case "start":
-        return this.start(req.again ?? false);
+        return this.start(req.again ?? false, req.locale);
       case "state": {
         const g = await this.game(req.gameId);
         if (!g) return { ok: false, error: "not_found" };
@@ -44,9 +45,10 @@ export class NameAllService {
     }
   }
 
-  private async start(again: boolean): Promise<NameAllResponse> {
-    const { data: lists } = await this.db.from("name_lists").select("id, title, seconds, items").eq("status", "approved").eq("lang", "ar");
-    if (!lists?.length) return { ok: false, error: "no_lists" };
+  private async start(again: boolean, locale?: "ar" | "en"): Promise<NameAllResponse> {
+    const { data: rows } = await this.db.from("name_lists").select("id, lang, title, seconds, items").eq("status", "approved").in("lang", langsFor(locale));
+    const lists = preferLang((rows ?? []) as (ListRow & { lang: string })[], locale);
+    if (!lists.length) return { ok: false, error: "no_lists" };
     // Prefer a list this player hasn't played in the last 30 days.
     const since = new Date(this.now() - 30 * 86_400_000).toISOString();
     const { data: recent } = await this.db.from("games").select("settings").eq("profile_id", this.userId).eq("type", "name_all").gte("started_at", since);

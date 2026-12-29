@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const nameAllRequest = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("start"), again: z.boolean().optional() }),
+  z.object({ action: z.literal("start"), again: z.boolean().optional(), locale: z.enum(["ar", "en"]).optional() }),
   z.object({ action: z.literal("state"), gameId: z.uuid() }),
   z.object({ action: z.literal("guess"), gameId: z.uuid(), text: z.string().min(1).max(80) }),
   /** The timer ran out on the phone: finish now (the server checks the time). */

@@ -253,6 +253,246 @@
       "mood_min": "family",
       "banned": false,
       "status": "draft"
+    },
+    {
+      "id": "trait-0001-en",
+      "lang": "en",
+      "text": "falls asleep first at a night out",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0002-en",
+      "lang": "en",
+      "text": "always gets lost on the way",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0003-en",
+      "lang": "en",
+      "text": "eats the most",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0004-en",
+      "lang": "en",
+      "text": "cries at films",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0005-en",
+      "lang": "en",
+      "text": "replies to messages two days later",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0006-en",
+      "lang": "en",
+      "text": "is late to everything",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0007-en",
+      "lang": "en",
+      "text": "forgets everyone's birthday",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0008-en",
+      "lang": "en",
+      "text": "spends the most time on the phone",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0009-en",
+      "lang": "en",
+      "text": "laughs at their own joke before finishing it",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0010-en",
+      "lang": "en",
+      "text": "photographs the food before eating",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0011-en",
+      "lang": "en",
+      "text": "changes their order ten times at a restaurant",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0012-en",
+      "lang": "en",
+      "text": "knows all the neighbours' news",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0013-en",
+      "lang": "en",
+      "text": "falls asleep in the car on any trip",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0014-en",
+      "lang": "en",
+      "text": "loses and says the game isn't fair",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0015-en",
+      "lang": "en",
+      "text": "knows songs by heart without understanding the words",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0016-en",
+      "lang": "en",
+      "text": "invites everyone and forgets to book",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0017-en",
+      "lang": "en",
+      "text": "buys things they don't need",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0018-en",
+      "lang": "en",
+      "text": "says five minutes and it turns into an hour",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0019-en",
+      "lang": "en",
+      "text": "comments on every series before it ends",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0020-en",
+      "lang": "en",
+      "text": "is first on the dance floor at a wedding",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0021-en",
+      "lang": "en",
+      "text": "loses their keys every day",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0022-en",
+      "lang": "en",
+      "text": "sends long voice notes",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0023-en",
+      "lang": "en",
+      "text": "plans the trip and never goes",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0024-en",
+      "lang": "en",
+      "text": "wakes up earliest",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0025-en",
+      "lang": "en",
+      "text": "always has a charger",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0026-en",
+      "lang": "en",
+      "text": "gives advice nobody asked for",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0027-en",
+      "lang": "en",
+      "text": "talks to animals in the street",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0028-en",
+      "lang": "en",
+      "text": "tells the same story every night out",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0029-en",
+      "lang": "en",
+      "text": "plays on the phone during dinner",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
+    },
+    {
+      "id": "trait-0030-en",
+      "lang": "en",
+      "text": "does the best impressions",
+      "mood_min": "family",
+      "banned": false,
+      "status": "draft"
     }
   ]
 }

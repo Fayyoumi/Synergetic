@@ -80,7 +80,7 @@ export const charadesWordSchema = z.object({
 export type CharadesWord = z.infer<typeof charadesWordSchema>;
 
 export const promptSchema = z.object({
-  id: z.string().regex(/^prompt-\d{4}$/),
+  id: z.string().regex(/^prompt-\d{4}(-en)?$/),
   lang,
   text: nonEmpty,
   mood_min: mood,
@@ -94,7 +94,7 @@ export type Prompt = z.infer<typeof promptSchema>;
  * like everything else they're drafts until a human approves them.
  */
 export const knowMeSchema = z.object({
-  id: z.string().regex(/^knowme-\d{4}$/),
+  id: z.string().regex(/^knowme-\d{4}(-en)?$/),
   lang,
   text: nonEmpty,
   options: z.array(nonEmpty).min(2).max(4),
@@ -112,7 +112,7 @@ export type KnowMeQuestion = z.infer<typeof knowMeSchema>;
 export const BLUFF_BLANK = "____";
 export const bluffSchema = z
   .object({
-    id: z.string().regex(/^bluff-\d{4}$/),
+    id: z.string().regex(/^bluff-\d{4}(-en)?$/),
     lang,
     text: nonEmpty.refine((t) => t.includes(BLUFF_BLANK), "needs a ____ blank"),
     answer: nonEmpty.max(40),
@@ -132,7 +132,7 @@ export type BluffFact = z.infer<typeof bluffSchema>;
  */
 export const nameAllListSchema = z
   .object({
-    id: z.string().regex(/^list-\d{4}$/),
+    id: z.string().regex(/^list-\d{4}(-en)?$/),
     lang,
     title: nonEmpty.max(80),
     seconds: z.number().int().min(30).max(180),
@@ -193,7 +193,7 @@ export type MapSetContent = z.infer<typeof mapSetSchema>;
 export const BANNED_TOPICS = ["appearance", "religion", "weight", "health", "family_status"] as const;
 export const traitSchema = z
   .object({
-    id: z.string().regex(/^trait-\d{4}$/),
+    id: z.string().regex(/^trait-\d{4}(-en)?$/),
     lang,
     text: nonEmpty,
     mood_min: mood,

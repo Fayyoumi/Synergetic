@@ -1,4 +1,5 @@
 import "server-only";
+import { langsFor, preferLang, type ContentLocale } from "@/lib/content/lang";
 import { randomInt } from "node:crypto";
 import blocklist from "@/content/blocklist.json";
 import { createTextFilter } from "@/lib/content/textFilter";
@@ -55,7 +56,7 @@ export class WhoWroteGame {
         if (role !== "host") return fail("not_host");
         const seats = (await this.svc.seats(room.id)).map((s) => s.id);
         if (seats.length < MIN_PLAYERS) return fail("need_players");
-        const prompts = await this.prompts(room.mood ?? "family");
+        const prompts = await this.prompts(room.mood ?? "family", room.locale);
         if (prompts.length === 0) return fail("no_questions");
         const { data: game, error } = await this.db
           .from("games")
@@ -216,10 +217,10 @@ export class WhoWroteGame {
 
   // ------------------------------------------------------------- data
 
-  private async prompts(mood: RoomMood): Promise<WhoWrotePrompt[]> {
+  private async prompts(mood: RoomMood, locale?: ContentLocale): Promise<WhoWrotePrompt[]> {
     const moods = MOOD_ORDER.slice(0, MOOD_ORDER.indexOf(mood) + 1);
-    const { data } = await this.db.from("prompts").select("id, text").eq("status", "approved").eq("lang", "ar").in("mood_min", moods);
-    return (data ?? []) as WhoWrotePrompt[];
+    const { data } = await this.db.from("prompts").select("id, lang, text").eq("status", "approved").in("lang", langsFor(locale)).in("mood_min", moods);
+    return preferLang((data ?? []) as (WhoWrotePrompt & { lang: string })[], locale, 2).map(({ id, text }) => ({ id, text }));
   }
 
   private async entries(state: WhoWroteState): Promise<Record<string, string>> {

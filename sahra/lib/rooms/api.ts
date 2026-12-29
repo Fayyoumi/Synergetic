@@ -12,7 +12,7 @@ export type RoomMood = (typeof MOODS)[number];
 
 export const roomCode = z.string().regex(/^[0-9]{4}$/);
 
-export const createRoomRequest = z.object({ game: z.enum(ROOM_GAMES) });
+export const createRoomRequest = z.object({ game: z.enum(ROOM_GAMES), locale: z.enum(["ar", "en"]).default("ar") });
 
 export const joinRoomRequest = z.object({
   name: z.string().trim().min(1).max(24),

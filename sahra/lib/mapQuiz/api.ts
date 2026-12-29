@@ -2,8 +2,8 @@ import { z } from "zod";
 
 export const mapQuizRequest = z.discriminatedUnion("action", [
   /** The approved maps to choose from. */
-  z.object({ action: z.literal("maps") }),
-  z.object({ action: z.literal("start"), again: z.boolean().optional(), mapId: z.string().regex(/^map-\d{4}$/).optional() }),
+  z.object({ action: z.literal("maps"), locale: z.enum(["ar", "en"]).optional() }),
+  z.object({ action: z.literal("start"), again: z.boolean().optional(), locale: z.enum(["ar", "en"]).optional(), mapId: z.string().regex(/^map-\d{4}$/).optional() }),
   z.object({ action: z.literal("state"), gameId: z.uuid() }),
   /** A tap on region `pick` (the index the phone drew it at), or null when the time ran out. */
   z.object({ action: z.literal("answer"), gameId: z.uuid(), index: z.number().int().min(0).max(59), pick: z.number().int().min(0).max(59).nullable() }),

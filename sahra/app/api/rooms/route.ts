@@ -6,5 +6,5 @@ import { roomRoute } from "@/lib/server/roomRoute";
 export async function POST(request: Request) {
   const parsed = createRoomRequest.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ ok: false, error: "bad_request" }, { status: 400 });
-  return roomRoute(null, (svc) => svc.create(parsed.data.game));
+  return roomRoute(null, (svc) => svc.create(parsed.data.game, parsed.data.locale));
 }

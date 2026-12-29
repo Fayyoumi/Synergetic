@@ -9,8 +9,9 @@ import type { MapQuizRequest, MapQuizResponse, MapQuizSummary, MapQuizView } fro
 import { logEvent } from "./events";
 import { finishSoloGame } from "./soloFinish";
 
-const MAP_COLS = "id, title, width, height, tap_r, regions";
-type Stored = MapQuizState & { summary?: MapQuizSummary };
+const MAP_COLS = "id, title, title_en, width, height, tap_r, regions";
+type Stored = MapQuizState & { summary?: MapQuizSummary; locale?: "ar" | "en" };
+type MapRow = MapSet & { title_en: string };
 type GameRow = { id: string; version: number; progress: Stored; ended_at: string | null };
 
 /** Server side of the map quiz. Every tap is checked and timed here. */
@@ -23,8 +24,8 @@ export class MapQuizService {
   ) {}
 
   async handle(req: MapQuizRequest): Promise<MapQuizResponse> {
-    if (req.action === "maps") return { ok: true, maps: await this.choices() };
-    if (req.action === "start") return this.start(req.again ?? false, req.mapId);
+    if (req.action === "maps") return { ok: true, maps: await this.choices(req.locale) };
+    if (req.action === "start") return this.start(req.again ?? false, req.mapId, req.locale);
     const g = await this.game(req.gameId);
     if (!g) return { ok: false, error: "not_found" };
     const map = await this.map(g.progress.mapId);
@@ -43,18 +44,18 @@ export class MapQuizService {
     return this.commit(g, map, n);
   }
 
-  private async choices() {
-    const { data } = await this.db.from("map_sets").select("id, title, regions").eq("status", "approved").eq("lang", "ar").order("id");
-    return ((data ?? []) as Pick<MapSet, "id" | "title" | "regions">[]).map((m) => ({ id: m.id, title: m.title, regions: m.regions.length }));
+  private async choices(locale?: "ar" | "en") {
+    const { data } = await this.db.from("map_sets").select("id, title, title_en, regions").eq("status", "approved").eq("lang", "ar").order("id");
+    return ((data ?? []) as Pick<MapRow, "id" | "title" | "title_en" | "regions">[]).map((m) => ({ id: m.id, title: locale === "en" ? m.title_en : m.title, regions: m.regions.length }));
   }
 
-  private async start(again: boolean, mapId?: string): Promise<MapQuizResponse> {
+  private async start(again: boolean, mapId?: string, locale?: "ar" | "en"): Promise<MapQuizResponse> {
     let q = this.db.from("map_sets").select(MAP_COLS).eq("status", "approved").eq("lang", "ar");
     if (mapId) q = q.eq("id", mapId);
     const { data: maps } = await q;
     if (!maps?.length) return { ok: false, error: "no_maps" };
-    const map = (maps as MapSet[])[randomInt(0, maps.length)];
-    const state = createMapQuizState(map, seededRng(randomInt(0, 2 ** 31)), this.now());
+    const map = (maps as MapRow[])[randomInt(0, maps.length)];
+    const state: Stored = { ...createMapQuizState(map, seededRng(randomInt(0, 2 ** 31)), this.now()), ...(locale === "en" ? { locale } : {}) };
     const { data: g, error } = await this.db
       .from("games")
       .insert({ profile_id: this.userId, type: "map_quiz", settings: { mapId: map.id }, progress: state })
@@ -66,7 +67,7 @@ export class MapQuizService {
     return { ok: true, game: this.toView(g, map) };
   }
 
-  private async commit(g: GameRow, map: MapSet, state: MapQuizState, after?: () => void): Promise<MapQuizResponse> {
+  private async commit(g: GameRow, map: MapRow, state: MapQuizState, after?: () => void): Promise<MapQuizResponse> {
     const { data, error } = await this.db.rpc("solo_commit", { p_game: g.id, p_version: g.version, p_progress: state, p_answer: null });
     if (error) throw error;
     if (data !== true) {
@@ -78,7 +79,7 @@ export class MapQuizService {
     return { ok: true, game: this.toView({ ...g, version: g.version + 1, progress: state }, map) };
   }
 
-  private async finish(g: GameRow, map: MapSet, s: MapQuizState): Promise<MapQuizView> {
+  private async finish(g: GameRow, map: MapRow, s: MapQuizState): Promise<MapQuizView> {
     const { points, correct, allRight } = mapQuizPoints(s);
     const xp = xpFor(points);
     const finished = await finishSoloGame(this.db, this.userId, g, this.now(), (ctx) => {
@@ -99,21 +100,22 @@ export class MapQuizService {
     return data ?? null;
   }
 
-  private async map(id: string): Promise<MapSet> {
-    const { data, error } = await this.db.from("map_sets").select(MAP_COLS).eq("id", id).single<MapSet>();
+  private async map(id: string): Promise<MapRow> {
+    const { data, error } = await this.db.from("map_sets").select(MAP_COLS).eq("id", id).single<MapRow>();
     if (error || !data) throw error ?? new Error(`map ${id} missing`);
     return data;
   }
 
-  private toView(g: GameRow, map: MapSet): MapQuizView {
+  private toView(g: GameRow, map: MapRow): MapQuizView {
     const s = g.progress;
+    const en = s.locale === "en";
     const byId = new Map(map.regions.map((r) => [r.id, r]));
     const targetKey = s.phase === "finished" ? null : s.order[s.index];
     const last = s.phase === "reveal" ? (s.answers.at(-1) ?? null) : null;
     return {
       gameId: g.id,
       phase: s.phase,
-      title: map.title,
+      title: en ? map.title_en : map.title,
       width: map.width,
       height: map.height,
       shapes: s.keys.map((k) => {
@@ -127,7 +129,7 @@ export class MapQuizService {
       seconds: QUESTION_SECONDS,
       startedAt: s.startedAt,
       serverNow: this.now(),
-      target: targetKey === null ? null : (byId.get(s.keys[targetKey])?.name ?? null),
+      target: targetKey === null ? null : ((en ? byId.get(s.keys[targetKey])?.name_en : byId.get(s.keys[targetKey])?.name) ?? null),
       last,
       score: s.answers.reduce((n, a) => n + a.points, 0),
       maxPoints: maxMapQuizPoints(s.order.length),

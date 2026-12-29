@@ -34,6 +34,8 @@ export type RoomRow = {
   game_state: { kind?: string; phase?: string } | null;
   state_version: number;
   mood?: "family" | "friends" | "roast";
+  /** The language the room was created in; content prefers it. */
+  locale?: "ar" | "en";
 };
 
 type QuestionRow = {
@@ -134,7 +136,7 @@ export class RoomGameService {
           categories: [...CATEGORIES],
           difficulty: cmd.difficulty ?? "mixed",
           count: cmd.count ?? 10,
-          locale: cmd.locale ?? "ar",
+          locale: cmd.locale ?? room.locale ?? "ar",
           rng: rng(),
         });
         if (!round.questions.length) return fail("no_questions");
@@ -312,7 +314,7 @@ export class RoomGameService {
 
   /** Host removed a player mid-game: they stop counting toward their team. */
   async removeFromGame(roomId: string, seatId: string) {
-    const { data } = await this.db.from("rooms").select("id, code, host_profile_id, status, game, game_state, state_version").eq("id", roomId).single<RoomRow>();
+    const { data } = await this.db.from("rooms").select("id, code, host_profile_id, status, game, game_state, state_version, mood, locale").eq("id", roomId).single<RoomRow>();
     if (!data) return;
     if (data.game === "charades") return new CharadesGame(this).remove(data, seatId);
     if (data.game === "who_among_us") return new WhoGame(this).remove(data, seatId);
@@ -335,7 +337,7 @@ export class RoomGameService {
   async load(code: string): Promise<RoomRow | null> {
     const { data } = await this.db
       .from("rooms")
-      .select("id, code, host_profile_id, status, game, game_state, state_version, mood")
+      .select("id, code, host_profile_id, status, game, game_state, state_version, mood, locale")
       .eq("code", code)
       .neq("status", "ended")
       .order("created_at", { ascending: false })

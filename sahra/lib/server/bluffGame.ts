@@ -1,4 +1,5 @@
 import "server-only";
+import { langsFor, preferLang, type ContentLocale } from "@/lib/content/lang";
 import { randomInt } from "node:crypto";
 import blocklist from "@/content/blocklist.json";
 import { createTextFilter } from "@/lib/content/textFilter";
@@ -57,7 +58,7 @@ export class BluffGame {
         if (role !== "host") return fail("not_host");
         const seats = (await this.svc.seats(room.id)).map((s) => s.id);
         if (seats.length < 3) return fail("need_players");
-        const facts = await this.facts(room.mood ?? "family");
+        const facts = await this.facts(room.mood ?? "family", room.locale);
         if (facts.length === 0) return fail("no_questions");
         const { data: game, error } = await this.db
           .from("games")
@@ -204,10 +205,10 @@ export class BluffGame {
 
   // ------------------------------------------------------------- data
 
-  private async facts(mood: RoomMood): Promise<BluffFact[]> {
+  private async facts(mood: RoomMood, locale?: ContentLocale): Promise<BluffFact[]> {
     const moods = MOOD_ORDER.slice(0, MOOD_ORDER.indexOf(mood) + 1);
-    const { data } = await this.db.from("bluff_facts").select("id, text, answer, decoys").eq("status", "approved").eq("lang", "ar").in("mood_min", moods);
-    return (data ?? []) as BluffFact[];
+    const { data } = await this.db.from("bluff_facts").select("id, lang, text, answer, decoys").eq("status", "approved").in("lang", langsFor(locale)).in("mood_min", moods);
+    return preferLang((data ?? []) as (BluffFact & { lang: string })[], locale, 5).map(({ id, text, answer, decoys }) => ({ id, text, answer, decoys }));
   }
 
   private async entries(state: BluffState): Promise<Record<string, string>> {

@@ -1,4 +1,5 @@
 import "server-only";
+import { langsFor, preferLang } from "@/lib/content/lang";
 import { randomInt } from "node:crypto";
 import {
   actingTeam,
@@ -108,10 +109,11 @@ export class CharadesGame {
 
     const { data: words } = await this.svc.db
       .from("charades_words")
-      .select("id, word, category, difficulty")
+      .select("id, lang, word, category, difficulty")
       .eq("status", "approved")
-      .eq("lang", "ar");
-    const deck = shuffle((words ?? []) as WordCard[], seededRng(randomInt(0, 2 ** 31)));
+      .in("lang", langsFor(room.locale));
+    const cards = preferLang((words ?? []) as (WordCard & { lang: string })[], room.locale, 12).map(({ id, word, category, difficulty }) => ({ id, word, category, difficulty }));
+    const deck = shuffle(cards, seededRng(randomInt(0, 2 ** 31)));
 
     const { data: game, error } = await this.svc.db
       .from("games")

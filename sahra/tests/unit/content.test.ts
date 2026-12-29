@@ -7,9 +7,10 @@ const content = loadSeedContent();
 describe("seed content", () => {
   it("validates every seed file", () => {
     expect(content.questions.length).toBeGreaterThanOrEqual(12);
-    expect(content.charades).toHaveLength(15);
-    expect(content.prompts).toHaveLength(5);
-    expect(content.traits).toHaveLength(30);
+    expect(content.charades.filter((w) => w.lang === "ar")).toHaveLength(15);
+    expect(content.charades.filter((w) => w.lang === "en")).toHaveLength(15);
+    expect(content.prompts).toHaveLength(10);
+    expect(content.traits).toHaveLength(60);
   });
 
   it("ships the 12 verified Arabic questions as approved, each with a source", () => {
@@ -104,7 +105,7 @@ describe("seed content", () => {
   });
 
   it("marks only 'شو أكثر شي بتخاف منه' as a friends-level prompt", () => {
-    expect(content.prompts.filter((p) => p.mood_min === "friends").map((p) => p.text)).toEqual([
+    expect(content.prompts.filter((p) => p.mood_min === "friends" && p.lang === "ar").map((p) => p.text)).toEqual([
       "شو أكثر شي بتخاف منه وما حدا بيعرف؟",
     ]);
   });

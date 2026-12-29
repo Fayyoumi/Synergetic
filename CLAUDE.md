@@ -266,6 +266,11 @@ design-reference/        PNG screenshots of every screen
 - **Server:** `POST /api/map-quiz` (start, state, answer, next) → `lib/server/mapQuiz.ts`, on the solo machinery (`games` type `map_quiz`, `solo_commit`, `finishSoloGame`). The phone gets shapes in a shuffled order with no ids or names, plus only the name being asked.
 - **UI:** `/play/map` (`components/mapQuiz/MapQuizGame.tsx`): each region is a focusable button ("منطقة N"); small regions also get a round target with a dashed line to the region (at least 40 px on a phone). The reveal colours the right region chair (and a wrong pick tomato) and labels it "هون", with text feedback.
 
+**English content (Milestone 22).**
+- **Language choice:** `lib/content/lang.ts` (pure, tested): `langsFor(locale)` (English fetches en + ar, Arabic only ar) and `preferLang(rows, locale, min)` (the English rows when there are at least `min` approved, otherwise Arabic). Arabic players never get English content.
+- **Rooms** remember the language they were created in (`rooms.locale`, `20270109000000_content_lang.sql`; `POST /api/rooms` `{ game, locale }`, sent by `GroupGameCards`). Team trivia, charades (12+ words), Who among us? (prompts, traits), Do you know me? (8+), True or made up? (5+) and Who wrote it? (2+) prefer it. Solo: Name them all and the map quiz take `locale` on start (maps are bilingual: `title_en` / `name_en`, stored as `locale` in the game's progress).
+- **Content:** English ids end in `-en` (`knowme-0001-en`; schemas and DB checks allow it). Every Arabic prompt, trait, Do-you-know-me question, fact, list and charades word has an English **draft** translation (AI-drafted, never shown until approved; facts and lists have no source yet, like the Arabic ones). `normalizeAnswer` also ignores a leading English "the".
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

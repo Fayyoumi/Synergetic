@@ -56,14 +56,14 @@ export class RoomService {
 
   // ------------------------------------------------------------- create
 
-  async create(game: RoomGame): Promise<RoomOutcome> {
+  async create(game: RoomGame, locale: "ar" | "en" = "ar"): Promise<RoomOutcome> {
     // Free the codes of rooms that expired.
     await this.db.from("rooms").update({ status: "ended" }).neq("status", "ended").lt("expires_at", new Date().toISOString());
     for (let attempt = 0; attempt < 30; attempt++) {
       const code = String(randomInt(0, 10_000)).padStart(4, "0");
       const { data, error } = await this.db
         .from("rooms")
-        .insert({ code, host_profile_id: this.userId, game, game_state: { v: 1, phase: "lobby" } })
+        .insert({ code, host_profile_id: this.userId, game, locale, game_state: { v: 1, phase: "lobby" } })
         .select("id, code, host_profile_id, mood, status, game, expires_at, emotes_enabled")
         .single<RoomRow>();
       if (!error && data) {

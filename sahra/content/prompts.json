@@ -33,5 +33,40 @@
     "text": "شو أغرب هدية أخذتها بحياتك؟",
     "mood_min": "family",
     "status": "approved"
+  },
+  {
+    "id": "prompt-0001-en",
+    "lang": "en",
+    "text": "What's the strangest food you love?",
+    "mood_min": "family",
+    "status": "draft"
+  },
+  {
+    "id": "prompt-0002-en",
+    "lang": "en",
+    "text": "What lie did you believe for years as a kid?",
+    "mood_min": "family",
+    "status": "draft"
+  },
+  {
+    "id": "prompt-0003-en",
+    "lang": "en",
+    "text": "Who in the group is always the latest?",
+    "mood_min": "family",
+    "status": "draft"
+  },
+  {
+    "id": "prompt-0004-en",
+    "lang": "en",
+    "text": "What are you most scared of that nobody knows about?",
+    "mood_min": "friends",
+    "status": "draft"
+  },
+  {
+    "id": "prompt-0005-en",
+    "lang": "en",
+    "text": "What's the strangest gift you've ever been given?",
+    "mood_min": "family",
+    "status": "draft"
   }
 ]

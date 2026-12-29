@@ -1,4 +1,5 @@
 import "server-only";
+import { langsFor, preferLang, type ContentLocale } from "@/lib/content/lang";
 import { randomInt } from "node:crypto";
 import {
   ANSWER_SECONDS,
@@ -46,7 +47,7 @@ export class KnowMeGame {
         if (role !== "host") return fail("not_host");
         const seats = (await this.svc.seats(room.id)).map((s) => s.id);
         if (seats.length < 3) return fail("need_players");
-        const questions = await this.questions(room.mood ?? "family");
+        const questions = await this.questions(room.mood ?? "family", room.locale);
         if (questions.length === 0) return fail("no_questions");
         const { data: game, error } = await this.db
           .from("games")
@@ -154,10 +155,11 @@ export class KnowMeGame {
 
   // ------------------------------------------------------------- data
 
-  private async questions(mood: RoomMood): Promise<KnowMeQuestion[]> {
+  private async questions(mood: RoomMood, locale?: ContentLocale): Promise<KnowMeQuestion[]> {
     const moods = MOOD_ORDER.slice(0, MOOD_ORDER.indexOf(mood) + 1);
-    const { data } = await this.db.from("knowme_questions").select("id, text, options").eq("status", "approved").eq("lang", "ar").in("mood_min", moods);
-    return (data ?? []) as KnowMeQuestion[];
+    const { data } = await this.db.from("knowme_questions").select("id, lang, text, options").eq("status", "approved").in("lang", langsFor(locale)).in("mood_min", moods);
+    // Enough for every hot seat in a full room.
+    return preferLang((data ?? []) as (KnowMeQuestion & { lang: string })[], locale, 8).map(({ id, text, options }) => ({ id, text, options }));
   }
 
   private async picks(state: KnowMeState): Promise<Record<string, number>> {
