@@ -116,6 +116,13 @@ test("drafts never play; fakes fool people, the truth stays hidden until the rev
   await expect(host.getByTestId("host-bluff")).toHaveAttribute("data-phase", "final");
   for (const p of [laila, karim, sara]) await expect(p.page.getByTestId("bluff-my-points")).toContainText(ar(totals[p.name]));
   await expect(host.getByTestId("bluff-best")).toContainText("ليلى");
+  // Badges: everyone's first game and first group night; Laila also faked best and found the truth every round.
+  const badgesOf = async (name: string) => {
+    const { data } = await db().from("room_players").select("id, scores(badges)").eq("room_id", (await db().from("rooms").select("id").eq("code", code).single()).data!.id).eq("display_name", name).single();
+    return (data!.scores as unknown as { badges: string[] }[])[0].badges;
+  };
+  expect(await badgesOf("ليلى")).toEqual(["first_round", "first_night", "truth_seeker", "best_faker"]);
+  expect(await badgesOf("كريم")).toEqual(["first_round", "first_night"]);
   await host.getByTestId("play-again").click();
   await expect(host.getByTestId("host-start")).toBeVisible();
 });

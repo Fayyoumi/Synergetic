@@ -23,6 +23,7 @@ import { createSoloState, soloReducer, soloSummary, type PlannedQuestion, type S
 import type { SoloErrorCode, SoloParsed, SoloView, SummaryView } from "@/lib/solo/api";
 import { logEvent } from "./events";
 import { finishSoloGame } from "./soloFinish";
+import { soloExtraBadges } from "@/lib/game/badges";
 
 type Req<A extends SoloParsed["action"]> = Extract<SoloParsed, { action: A }>;
 
@@ -372,7 +373,7 @@ export class SoloService {
     const summary = soloSummary(state);
     const xp = xpFor(summary.points);
     const finished = await finishSoloGame(this.db, this.userId, g, this.now(), (ctx) => {
-      const badges = badgesFor({ mode: state.mode, results: summary.results, points: summary.points, isFirstGame: ctx.isFirstGame });
+      const badges = [...badgesFor({ mode: state.mode, results: summary.results, points: summary.points, isFirstGame: ctx.isFirstGame }), ...soloExtraBadges({ freezesUsed: ctx.freezesUsed })];
       const progress: Stored = {
         ...state,
         phase: "finished",

@@ -12,7 +12,7 @@ The full product spec is `sahra/docs/SAHRA_SPEC.md`. **The spec wins** over this
 - Party games for Arab gatherings, hosted by **Kassa (كاسة)**, a cheeky cartoon tea glass. Positioning: "العب، نافس، واضحك مع ناسك" / "Play, compete and laugh with your people."
 - MVP for a 30-gathering pilot in Jordan: a TV/laptop **host screen** plus up to **12 phones** joining by QR code or 4-digit code (no download, no account for guests), and **solo** play on one phone.
 - MVP games: Trivia Night (solo and team), Daily challenge, Sudden death, Charades (2 teams), Who among us? (from secret prompts).
-- Phase 2 (don't build, don't block): Who wrote it?, map and picture quizzes, badges beyond the MVP set, country cup, payments, native apps. Store XP now so leagues can read it later. Mafia was pulled forward at the user's request (Milestone 12).
+- Phase 2 (don't build, don't block): Who wrote it?, map and picture quizzes, country cup, payments, native apps. Store XP now so leagues can read it later. Mafia was pulled forward at the user's request (Milestone 12).
 - Kassa's moods (set by the host): **family (عيلة)** is the default and kid-safe, **friends (شلة)** is cheeky, **roast (تحفيل)** is opt-in only and needs the host to confirm everyone is 18+. Under-18 players get Family only. In the MVP, Kassa's lines come from `content/kassa.ar.json`, not an AI model.
 
 ## Hard rules
@@ -242,6 +242,12 @@ design-reference/        PNG screenshots of every screen
 - **Content:** `content/lists.json` (`nameAllListSchema`: `list-NNNN`, title, seconds, 3–30 items with aliases, `source_url`), table `name_lists` (`20270104000000_name_all.sql`, no client access: the items are the answers; approved needs a source, DB check). The 7 seed lists are AI-drafted **drafts without sources**; approve them under "قوائم سمّيهم كلهم". CSV upload: `items` as `name;alias|name2`.
 - **Server:** `POST /api/name-all` (start, state, guess, finish) → `lib/server/nameAll.ts`. It runs on the solo machinery: `games` type `name_all`, state in `games.progress`, every find through `solo_commit` (optimistic version), the end through the shared `lib/server/soloFinish.ts` `finishSoloGame()` (score, XP, badges, day streak with freezes; solo trivia uses it too). Guesses are timed by arrival. Items reach the phone only once found, or at the end (`missed`). Start prefers a list the player hasn't played in 30 days.
 - **UI:** `/play/name-all` (`components/nameAll/NameAllGame.tsx`): Kassa's intro and rules (server-rendered), then the title, timer, input that keeps focus, feedback (found / already / not on the list), found chips and empty slots; results with the score, found and missed, XP, streak. A refresh resumes the game, or shows its results if the time ran out meanwhile.
+
+**More badges (Milestone 18, Phase 2 pulled forward).**
+- **Catalog:** `lib/game/badgeCatalog.ts` (17 badges, groups start / solo / group; no game imports, so the profile stays light). Names in `messages` `badges.*`, how to earn them in `badgeHints.*` (a unit test checks both languages).
+- **Rules:** `lib/game/badges.ts` (pure, tested): `first_night` (first group game), `team_mvp` (top individual score in team trivia, ties share, only if someone scored), `charades_winner` (winning team, not on a draw), `title_holder` (got a title in Who among us?), `mind_reader` (right about every hot seat, 2+ real rounds), `truth_seeker` (found the truth every round, 3+ rounds) and `best_faker` (`bestLiar`) in True or made up?, `mafia_survivor` (alive villager on a village win), `mafia_boss` (Mafia win), `list_master` (a whole list in Name them all), `streak_saver` (a thermos saved the streak). Badges never change points.
+- **Server:** every room game's finish builds its `scores` rows with `RoomGameService.scoreRows(entries, extra)`, which adds `first_round` / `first_night` and sorts by the catalog. Solo trivia and Name them all add `soloExtraBadges`.
+- **UI:** the profile shows the whole collection ("N من ١٧"): earned badges on sunflower with a coloured `BadgeMedal`, locked ones dashed with the hint.
 
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.

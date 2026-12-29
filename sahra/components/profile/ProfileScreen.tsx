@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Chip } from "@/components/Chip";
 import { Kassa } from "@/components/Kassa";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Button, ButtonLink, Card } from "@/components/ui";
@@ -12,12 +11,15 @@ import { AVATAR_COLOURS, type ProfilePatch, type ProfileView } from "@/lib/profi
 import { deleteMyData, fetchProfile, patchProfile } from "@/lib/profile/client";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { Thermos } from "@/components/shop/Thermos";
+import { BadgeMedal } from "@/components/badges/BadgeMedal";
+import { BADGE_CATALOG } from "@/lib/game/badgeCatalog";
 import { Link } from "@/i18n/navigation";
 
 export function ProfileScreen() {
   const t = useTranslations("profile");
   const ta = useTranslations("account");
   const tb = useTranslations("badges");
+  const tbh = useTranslations("badgeHints");
   const tc = useTranslations("common");
   const locale = useLocale();
   const fmt = (n: number) => formatNumber(n, locale);
@@ -142,21 +144,34 @@ export function ProfileScreen() {
         </Link>
       </div>
 
-      <section aria-labelledby="badges-h" className="flex flex-col gap-2">
-        <h2 id="badges-h" className="display-text text-2xl">
-          {t("badges")}
-        </h2>
-        {profile?.badges.length ? (
-          <ul className="flex flex-wrap gap-2">
-            {profile.badges.map((b) => (
-              <li key={b}>
-                <Chip tone="sunflower">{tb(b)}</Chip>
+      <section aria-labelledby="badges-h" className="flex flex-col gap-3" data-testid="badge-collection">
+        <div className="flex items-baseline justify-between">
+          <h2 id="badges-h" className="display-text text-2xl">
+            {t("badges")}
+          </h2>
+          <span className="font-bold" data-testid="badges-count">
+            {t("badgesCount", { earned: profile ? fmt(BADGE_CATALOG.filter((b) => profile.badges.includes(b.id)).length) : "…", total: fmt(BADGE_CATALOG.length) })}
+          </span>
+        </div>
+        <ul className="grid grid-cols-2 gap-3">
+          {BADGE_CATALOG.map((b) => {
+            const earned = !!profile?.badges.includes(b.id);
+            return (
+              <li
+                key={b.id}
+                className={`flex items-start gap-2 rounded-[18px] p-3 ${earned ? "ink-border-thick bg-sunflower" : "border-2 border-dashed border-ink bg-paper"}`}
+                data-testid={`badge-${b.id}`}
+                data-earned={earned ? "true" : "false"}
+              >
+                <BadgeMedal group={b.group} locked={!earned} size={40} />
+                <div className="flex min-w-0 flex-col">
+                  <span className="font-bold leading-tight">{tb(b.id)}</span>
+                  <span className="text-xs">{earned ? t("badgeEarned") : tbh(b.id)}</span>
+                </div>
               </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-muted">{profile ? t("noBadges") : "…"}</p>
-        )}
+            );
+          })}
+        </ul>
       </section>
 
       <Card className="flex flex-col gap-4">

@@ -58,6 +58,15 @@ test("drafts never play; names are checked loosely; all twelve earn the bonus", 
   await expect(page.getByTestId("name-all-score")).toHaveText("١٬٧٠٠");
   await expect(page.getByTestId("name-all-all")).toBeVisible();
   await expect(page.getByTestId("name-all-missed")).toHaveCount(0);
+
+  // The profile's collection: first game + list master earned, the rest locked with how to earn them.
+  await page.goto("/profile");
+  await expect(page.getByTestId("badges-count")).toHaveText("٢ من ١٧");
+  await expect(page.getByTestId("badge-list_master")).toHaveAttribute("data-earned", "true");
+  await expect(page.getByTestId("badge-first_round")).toHaveAttribute("data-earned", "true");
+  await expect(page.getByTestId("badge-mafia_boss")).toHaveAttribute("data-earned", "false");
+  await expect(page.getByTestId("badge-mafia_boss")).toContainText("اربح مع المافيا.");
+  if (process.env.SHOTS) await page.getByTestId("badge-collection").screenshot({ path: process.env.SHOTS.replace(".png", "-badges.png") });
 });
 
 test("when the time runs out the server ends the game; late names don't count", async ({ page }) => {

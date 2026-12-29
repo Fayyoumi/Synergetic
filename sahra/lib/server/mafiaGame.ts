@@ -18,6 +18,7 @@ import {
 } from "@/lib/game/mafia";
 import { seededRng } from "@/lib/game/round";
 import type { GameCommand, GameErrorCode, MafiaPublicView, SecretView } from "@/lib/rooms/game";
+import { mafiaBadges } from "@/lib/game/badges";
 import { logEvent } from "./events";
 import type { GameOutcome, RoomGameService, RoomRow } from "./roomGame";
 
@@ -159,17 +160,7 @@ export class MafiaGame {
 
   private async finish(room: RoomRow, state: MafiaState): Promise<GameOutcome> {
     const standings = mafiaFinal(state);
-    const { data: seatRows } = await this.db.from("room_players").select("id, profile_id").in("id", state.players);
-    const scores = [];
-    for (const s of standings) {
-      const profile = seatRows?.find((r) => r.id === s.seatId)?.profile_id as string | undefined;
-      let first = false;
-      if (profile) {
-        const { count } = await this.db.from("scores").select("id", { count: "exact", head: true }).eq("profile_id", profile);
-        first = (count ?? 0) === 0;
-      }
-      scores.push({ room_player_id: s.seatId, points: s.points, xp: s.xp, badges: first ? ["first_round"] : [] });
-    }
+    const scores = await this.svc.scoreRows(standings, mafiaBadges(state));
     const { data: ok, error } = await this.db.rpc("room_game_finish", {
       p_room: room.id,
       p_version: room.state_version,

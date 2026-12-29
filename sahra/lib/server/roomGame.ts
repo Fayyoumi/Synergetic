@@ -21,6 +21,7 @@ import { CharadesGame } from "./charadesGame";
 import { WhoGame } from "./whoGame";
 import { MafiaGame } from "./mafiaGame";
 import { KnowMeGame } from "./knowMeGame";
+import { sortBadges, teamTriviaBadges } from "@/lib/game/badges";
 import { BluffGame } from "./bluffGame";
 
 export type RoomRow = {
@@ -281,18 +282,9 @@ export class RoomGameService {
   }
 
   private async finish(room: RoomRow, state: TeamTriviaState): Promise<GameOutcome> {
-    // first_round badge: seats whose profile has no score yet.
-    const seatIds = Object.keys(state.players);
-    const { data: seatRows } = await this.db.from("room_players").select("id, profile_id").in("id", seatIds);
-    const firstGame = new Set<string>();
-    for (const s of seatRows ?? []) {
-      if (!s.profile_id) continue;
-      const { count } = await this.db.from("scores").select("id", { count: "exact", head: true }).eq("profile_id", s.profile_id);
-      if ((count ?? 0) === 0) firstGame.add(s.id as string);
-    }
-    const results = finalResults(state, firstGame);
+    const results = finalResults(state);
     state = { ...state, finalSnapshot: results };
-    const scores = results.standings.map((s) => ({ room_player_id: s.seatId, points: s.points, xp: s.xp, badges: s.badges }));
+    const scores = await this.scoreRows(results.standings, teamTriviaBadges(results.standings));
     const { data: ok, error } = await this.db.rpc("room_game_finish", {
       p_room: room.id,
       p_version: room.state_version,
@@ -357,6 +349,32 @@ export class RoomGameService {
       .eq("profile_id", this.userId)
       .is("removed_at", null);
     return (count ?? 0) > 0 ? "player" : null;
+  }
+
+  /**
+   * The `scores` rows for a finished room game: each seat's points and XP plus its badges:
+   * the game's own (`extra`), `first_round` (first game ever) and `first_night` (first group game).
+   */
+  async scoreRows(
+    entries: readonly { seatId: string; points: number; xp: number; badges?: readonly string[] }[],
+    extra: Readonly<Record<string, readonly string[]>> = {},
+  ): Promise<{ room_player_id: string; points: number; xp: number; badges: string[] }[]> {
+    const { data: seatRows } = await this.db.from("room_players").select("id, profile_id").in("id", entries.map((e) => e.seatId));
+    const rows = [];
+    for (const e of entries) {
+      const badges = new Set<string>([...(e.badges ?? []), ...(extra[e.seatId] ?? [])]);
+      const profile = seatRows?.find((r) => r.id === e.seatId)?.profile_id as string | undefined;
+      if (profile) {
+        const [{ count: all }, { count: rooms }] = await Promise.all([
+          this.db.from("scores").select("id", { count: "exact", head: true }).eq("profile_id", profile),
+          this.db.from("scores").select("id, games!inner(room_id)", { count: "exact", head: true }).eq("profile_id", profile).not("games.room_id", "is", null),
+        ]);
+        if ((all ?? 0) === 0) badges.add("first_round");
+        if ((rooms ?? 0) === 0) badges.add("first_night");
+      }
+      rows.push({ room_player_id: e.seatId, points: e.points, xp: e.xp, badges: sortBadges(badges) });
+    }
+    return rows;
   }
 
   async seats(roomId: string): Promise<{ id: string; team: Team | null }[]> {

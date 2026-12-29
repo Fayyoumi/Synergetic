@@ -15,6 +15,7 @@ import { shuffle, seededRng } from "@/lib/game/round";
 import { CHARADES_ROUNDS_PER_TEAM, CHARADES_SKIPS_PER_TURN, CHARADES_TURN_SECONDS, charadesPoints } from "@/lib/game/scoring";
 import { balanceTeams, type Team } from "@/lib/game/teamTrivia";
 import type { CharadesPublicView, GameCommand, GameErrorCode, SecretView } from "@/lib/rooms/game";
+import { charadesBadges } from "@/lib/game/badges";
 import { logEvent } from "./events";
 import type { GameOutcome, RoomGameService, RoomRow } from "./roomGame";
 
@@ -129,17 +130,7 @@ export class CharadesGame {
 
   private async finish(room: RoomRow, state: CharadesState): Promise<GameOutcome> {
     const results = charadesFinal(state);
-    const { data: seatRows } = await this.svc.db.from("room_players").select("id, profile_id").in("id", Object.keys(state.teams));
-    const scores = [];
-    for (const p of results.players) {
-      const profile = seatRows?.find((s) => s.id === p.seatId)?.profile_id as string | undefined;
-      let first = false;
-      if (profile) {
-        const { count } = await this.svc.db.from("scores").select("id", { count: "exact", head: true }).eq("profile_id", profile);
-        first = (count ?? 0) === 0;
-      }
-      scores.push({ room_player_id: p.seatId, points: p.points, xp: p.xp, badges: first ? ["first_round"] : [] });
-    }
+    const scores = await this.svc.scoreRows(results.players, charadesBadges(state));
     const { data: ok, error } = await this.svc.db.rpc("room_game_finish", {
       p_room: room.id,
       p_version: room.state_version,

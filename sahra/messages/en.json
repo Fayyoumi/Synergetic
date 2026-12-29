@@ -239,12 +239,23 @@
     "freezeUsed": "{count, plural, one {A thermos saved your streak!} other {{countText} thermoses saved your streak!}}"
   },
   "badges": {
+    "first_round": "First round",
+    "first_night": "First night",
     "perfect_round": "Perfect round",
     "streak_3": "Hot streak 3",
     "streak_5": "Hot streak 5",
     "streak_10": "Hot streak 10",
     "golden_mind": "Golden mind",
-    "first_round": "First round"
+    "list_master": "List master",
+    "streak_saver": "Saved by the thermos",
+    "team_mvp": "Team star",
+    "charades_winner": "Charades champs",
+    "title_holder": "Title of the night",
+    "mind_reader": "Mind reader",
+    "truth_seeker": "Eye for the truth",
+    "best_faker": "Best faker",
+    "mafia_survivor": "Mafia survivor",
+    "mafia_boss": "Mafia rules"
   },
   "profile": {
     "title": "Profile",
@@ -266,7 +277,6 @@
     "longestStreak": "Longest: {days}",
     "gamesPlayed": "Games",
     "badges": "Badges",
-    "noBadges": "No badges yet. Play a round!",
     "language": "Language",
     "deleteTitle": "Delete my data",
     "deleteBody": "We'll delete your account, points, answers and secrets. This can't be undone.",
@@ -275,7 +285,10 @@
     "unavailable": "Your profile isn't available right now. Try again soon.",
     "freezes": "Thermoses to save your streak: {count}",
     "freezeSaving": "{count, plural, one {You missed a day; a thermos will save your streak when you play today.} other {You missed {countText} days; your thermoses will save your streak when you play today.}}",
-    "freezeShop": "Shop"
+    "freezeShop": "Shop",
+    "badgesCount": "{earned} of {total}",
+    "badgeEarned": "Earned",
+    "badgeLocked": "Not yet"
   },
   "errors": {
     "unconfigured": "The game isn't connected to its database yet.",
@@ -1168,5 +1181,24 @@
     "back": "Solo games",
     "noLists": "No approved lists yet. Approve them (with a source) in the admin.",
     "error": "Something went wrong. Try again."
+  },
+  "badgeHints": {
+    "first_round": "Play your first game.",
+    "first_night": "Play your first group game.",
+    "perfect_round": "Get every question right in a round of 5 or more.",
+    "streak_3": "Get 3 questions right in a row.",
+    "streak_5": "Get 5 questions right in a row.",
+    "streak_10": "Get 10 questions right in a row.",
+    "golden_mind": "Score 1,500 points in a classic trivia round.",
+    "list_master": "Name a whole list in Name them all.",
+    "streak_saver": "Let a thermos save your day streak.",
+    "team_mvp": "Score the most points in a Team Trivia game.",
+    "charades_winner": "Win Charades with your team.",
+    "title_holder": "Win a title in Who among us?",
+    "mind_reader": "Guess right about everyone in the hot seat in Do you know me?",
+    "truth_seeker": "Find the true answer every round of True or made up?",
+    "best_faker": "Fool the most people in True or made up?",
+    "mafia_survivor": "Stay alive when the village wins at Mafia.",
+    "mafia_boss": "Win with the Mafia."
   }
 }

@@ -6,6 +6,7 @@ import { xpFor } from "@/lib/game/scoring";
 import type { NameAllRequest, NameAllResponse, NameAllSummary, NameAllView } from "@/lib/nameAll/api";
 import { logEvent } from "./events";
 import { finishSoloGame } from "./soloFinish";
+import { soloExtraBadges } from "@/lib/game/badges";
 
 type Stored = NameAllState & { summary?: NameAllSummary };
 type GameRow = { id: string; version: number; progress: Stored; ended_at: string | null };
@@ -90,7 +91,7 @@ export class NameAllService {
     const points = nameAllPoints(s.found.length, s.total);
     const xp = xpFor(points);
     const finished = await finishSoloGame(this.db, this.userId, g, this.now(), (ctx) => {
-      const badges = ctx.isFirstGame ? ["first_round"] : [];
+      const badges: string[] = [...(ctx.isFirstGame ? ["first_round"] : []), ...soloExtraBadges({ allFound: s.found.length >= s.total, freezesUsed: ctx.freezesUsed })];
       const summary: NameAllSummary = {
         points,
         found: s.found.length,
