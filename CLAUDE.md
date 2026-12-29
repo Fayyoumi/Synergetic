@@ -276,6 +276,11 @@ design-reference/        PNG screenshots of every screen
 - Player names that may be cut short use an inner `<span dir="auto" className="inline-block max-w-full truncate align-bottom">`, so a Latin name in the Arabic layout (or the reverse) is cut at its own end and stays next to the avatar.
 - Lobby cards with buttons (team, remove) use two columns on the TV; three only without buttons.
 
+**Reload and reconnect (Milestone 24).**
+- `tests/e2e/resilience.spec.ts`: for all seven room games, the TV and a phone reload mid-phase and a phone closes its tab and reopens the link; each comes back to the same phase (`room-phase` marker: `data-kind`, `data-phase`, on the TV and phones) and follows the next move (charades and Mafia also get their private word / role back). A phone that goes offline is told at once (`self-conn`), the others see it disconnected, and when the network returns it reconnects and catches up within a second.
+- `useRoomChannel` listens to the browser's `offline` / `online` events: offline shows the reconnecting banner at once; online restarts the realtime socket (skipping its back-off) and re-joins both channels, which re-fetches the room, the game and the player's secret.
+- Others notice a dropped connection after about 60 s (the realtime server's heartbeat timeout). Leaving the app (page hidden) still shows at once, so this isn't a cheating gap; a faster client heartbeat would cost too many free-tier realtime messages.
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

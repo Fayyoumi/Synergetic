@@ -354,6 +354,8 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
           {tconn("host")}
           <ConnBadge status={hostStatus} />
         </span>
+        {/* For tests and support: which game and phase this screen shows. */}
+        <span hidden data-testid="room-phase" data-kind={game.kind} data-phase={(game as { phase: string }).phase} />
         {game.kind === "who_wrote" ? (
           <PhoneWhoWrote
             game={game}

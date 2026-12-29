@@ -144,13 +144,29 @@ export function useRoomChannel({ code, role, seatId, seatIds, onRoom, onRemoved,
         });
     })();
 
+    // The browser knows at once when the network goes: say so on this phone straight away,
+    // and reconnect (and re-fetch what we missed) the moment it's back.
+    const onOffline = () => setChannelState("reconnecting");
+    const onOnline = () => {
+      if (disposed) return;
+      // Skip the socket's back-off: reconnect now, then re-join the room channel.
+      if (supabase) {
+        supabase.realtime.disconnect();
+        supabase.realtime.connect();
+      }
+      setAttempt((a) => a + 1);
+    };
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
     return () => {
       disposed = true;
       if (retryTimer) clearTimeout(retryTimer);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("online", onOnline);
       if (channel) void supabase.removeChannel(channel);
     };
   }, [code, role, seatId, presenceKey, attempt]);

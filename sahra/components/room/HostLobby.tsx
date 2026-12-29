@@ -217,6 +217,8 @@ export function HostLobby({ code }: { code: string }) {
           />
           <SoundToggle large />
         </div>
+        {/* For tests and support: which game and phase this screen shows. */}
+        <span hidden data-testid="room-phase" data-kind={game.kind} data-phase={(game as { phase: string }).phase} />
         {game.kind === "who_wrote" ? (
           <HostWhoWrote
             game={game}
