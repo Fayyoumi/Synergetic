@@ -170,7 +170,7 @@
       },
       "mapQuiz": {
         "name": "Where on the map?",
-        "meta": "Tap the right governorate",
+        "meta": "Jordan's governorates and the Arab countries",
         "tag": "Map"
       }
     },
@@ -1313,7 +1313,7 @@
     "error": "Something went wrong. Try again."
   },
   "mapQuiz": {
-    "intro": "Do you know where every governorate is? I say the name, you tap it on the map!",
+    "intro": "Do you know where everything is? I say the name, you tap it on the map!",
     "ruleRight": "Right and fast: up to +{max}",
     "ruleWrong": "Wrong or out of time: zero, nothing taken away.",
     "ruleAll": "All right: +{bonus} more",
@@ -1335,6 +1335,8 @@
     "score": "Your points: {points}",
     "back": "Solo games",
     "noMaps": "No approved maps yet. Approve them (with a source) in the admin.",
-    "error": "Something went wrong. Try again."
+    "error": "Something went wrong. Try again.",
+    "pick": "Choose a map",
+    "places": "{count, plural, one {1 place} other {{countText} places}}"
   }
 }

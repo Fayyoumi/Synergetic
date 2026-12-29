@@ -40,7 +40,7 @@ export function buildSeedSql(content: SeedContent): string {
   }
   for (const m of content.maps) {
     out.push(
-      `insert into public.map_sets (id, lang, title, title_en, width, height, regions, source_url, status) values (${lit(m.id)}, ${lit(m.lang)}, ${lit(m.title)}, ${lit(m.title_en)}, ${m.width}, ${m.height}, ${lit(JSON.stringify(m.regions))}::jsonb, ${lit(m.source_url ?? null)}, ${lit(m.status)}::public.content_status) on conflict (id) do update set lang = excluded.lang, title = excluded.title, title_en = excluded.title_en, width = excluded.width, height = excluded.height, regions = excluded.regions, source_url = coalesce(excluded.source_url, map_sets.source_url), ${keepStatus("map_sets")};`,
+      `insert into public.map_sets (id, lang, title, title_en, width, height, tap_r, regions, source_url, status) values (${lit(m.id)}, ${lit(m.lang)}, ${lit(m.title)}, ${lit(m.title_en)}, ${m.width}, ${m.height}, ${m.tap_r}, ${lit(JSON.stringify(m.regions))}::jsonb, ${lit(m.source_url ?? null)}, ${lit(m.status)}::public.content_status) on conflict (id) do update set lang = excluded.lang, title = excluded.title, title_en = excluded.title_en, width = excluded.width, height = excluded.height, tap_r = excluded.tap_r, regions = excluded.regions, source_url = coalesce(excluded.source_url, map_sets.source_url), ${keepStatus("map_sets")};`,
     );
   }
   for (const l of content.lists) {

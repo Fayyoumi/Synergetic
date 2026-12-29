@@ -9,17 +9,20 @@ import { CountUp } from "@/components/fx/CountUp";
 import { Button, ButtonLink, SpeechBubble } from "@/components/ui";
 import { ALL_BONUS, QUESTION_SECONDS, RIGHT_POINTS, SECOND_POINTS } from "@/lib/game/mapQuiz";
 import { formatNumber } from "@/lib/i18n/digits";
-import type { MapQuizRequest, MapQuizResponse, MapQuizView } from "@/lib/mapQuiz/api";
+import type { MapChoice, MapQuizErrorCode, MapQuizRequest, MapQuizResponse, MapQuizView } from "@/lib/mapQuiz/api";
 import { useQuestionCountdown } from "@/lib/rooms/useRoomGame";
 import { playSound } from "@/lib/sound";
 import { ensureGuestSession } from "@/lib/supabase/session";
 
 const STORAGE_KEY = "sahra:map-quiz";
 const INK = "#2B1B17";
-/** Radius of the round tap targets for small regions (about 44 px on a phone). */
-const CALLOUT_R = 40;
+type GameResponse = { ok: true; game: MapQuizView } | { ok: false; error: MapQuizErrorCode };
 
-async function call(req: MapQuizRequest): Promise<MapQuizResponse> {
+async function call(req: Exclude<MapQuizRequest, { action: "maps" }>): Promise<GameResponse> {
+  const r = await post(req);
+  return r.ok && !("game" in r) ? { ok: false, error: "server_error" } : (r as GameResponse);
+}
+async function post(req: MapQuizRequest): Promise<MapQuizResponse> {
   const session = await ensureGuestSession();
   if (session.status === "unconfigured") return { ok: false, error: "unconfigured" };
   try {
@@ -58,15 +61,18 @@ function MapBoard({ game, onPick, disabled }: { game: MapQuizView; onPick: (i: n
     },
     className: disabled ? "" : "cursor-pointer outline-none hover:fill-sunflower focus-visible:fill-sunflower",
   });
-  const callouts = game.shapes
-    .map((s, i) => ({ s, i }))
-    .filter(({ s }) => s.small)
-    .sort((a, b) => a.s.cx - b.s.cx)
-    .map(({ i }, n) => ({ i, x: CALLOUT_R + 8 + n * (CALLOUT_R * 2 + 16), y: CALLOUT_R - 4 }));
+  const R = game.tapR;
+  const callouts = game.shapes.flatMap((s, i) => (s.small && s.tx !== undefined && s.ty !== undefined ? [{ i, x: s.tx, y: s.ty }] : []));
   const shown = last ? (callouts.find((c) => c.i === last.target) ?? null) : null;
-  const target = last ? (shown ? { cx: shown.x, cy: shown.y - CALLOUT_R + 12 } : game.shapes[last.target]) : null;
+  const target = last ? (shown ? { cx: shown.x, cy: shown.y - R + 12 } : game.shapes[last.target]) : null;
+  // Fit the map and every tap target, with room for the "here" label.
+  const pad = 20;
+  const x0 = Math.min(0, ...callouts.map((c) => c.x - R)) - pad;
+  const y0 = Math.min(0, ...callouts.map((c) => c.y - R)) - pad - (last ? 36 : 0);
+  const x1 = Math.max(game.width, ...callouts.map((c) => c.x + R)) + pad;
+  const y1 = Math.max(game.height, ...callouts.map((c) => c.y + R)) + pad;
   return (
-    <svg viewBox={`-20 -20 ${game.width + 40} ${game.height + 40}`} className="w-full touch-manipulation select-none" role="group" aria-label={t("mapLabel", { title: game.title })} data-testid="map-board">
+    <svg viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} className="w-full touch-manipulation select-none" role="group" aria-label={t("mapLabel", { title: game.title })} data-testid="map-board">
       {game.shapes.map((s, i) => (
         <path key={i} d={s.path} fill={fill(i)} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" {...button(i)} />
       ))}
@@ -75,7 +81,7 @@ function MapBoard({ game, onPick, disabled }: { game: MapQuizView; onPick: (i: n
         <g key={`c${i}`}>
           <path d={`M${x} ${y}L${game.shapes[i].cx} ${game.shapes[i].cy}`} stroke={INK} strokeWidth={2.5} strokeDasharray="6 4" aria-hidden="true" />
           <circle cx={game.shapes[i].cx} cy={game.shapes[i].cy} r={5} fill={INK} aria-hidden="true" />
-          <circle cx={x} cy={y} r={CALLOUT_R} fill={fill(i)} stroke={INK} strokeWidth={3} {...button(i)} data-testid={`map-dot-${i}`} />
+          <circle cx={x} cy={y} r={R} fill={fill(i)} stroke={INK} strokeWidth={3} {...button(i)} data-testid={`map-dot-${i}`} />
         </g>
       ))}
       {target && (
@@ -102,6 +108,8 @@ export function MapQuizGame() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastTarget, setLastTarget] = useState<string | null>(null);
+  const [maps, setMaps] = useState<MapChoice[] | null>(null);
+  const [mapId, setMapId] = useState<string | null>(null);
 
   const apply = useCallback((v: MapQuizView) => {
     setOffset(v.serverNow - Date.now());
@@ -129,7 +137,17 @@ export function MapQuizGame() {
     };
   }, [apply]);
 
-  const run = async (req: MapQuizRequest) => {
+  useEffect(() => {
+    let alive = true;
+    void post({ action: "maps" }).then((r) => {
+      if (alive && r.ok && "maps" in r) setMaps(r.maps);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const run = async (req: Exclude<MapQuizRequest, { action: "maps" }>) => {
     setBusy(true);
     setError(null);
     const r = await call(req);
@@ -179,7 +197,7 @@ export function MapQuizGame() {
           </p>
         )}
         <div className="flex flex-col gap-2">
-          <Button tone="sunflower" size="xl" block onClick={() => void run({ action: "start", again: true })} disabled={busy} data-testid="map-again">
+          <Button tone="sunflower" size="xl" block onClick={() => void run({ action: "start", again: true, mapId: view.mapId })} disabled={busy} data-testid="map-again">
             {tr("again")}
           </Button>
           <ButtonLink href="/play/solo" tone="paper" size="lg" block>
@@ -251,7 +269,28 @@ export function MapQuizGame() {
           {error}
         </p>
       )}
-      <Button tone="sunflower" size="xl" block onClick={() => void run({ action: "start" })} disabled={busy} data-testid="map-start">
+      {maps && maps.length > 1 && (
+        <fieldset className="flex flex-col gap-2" data-testid="map-choices">
+          <legend className="mb-2 font-bold">{t("pick")}</legend>
+          {maps.map((m) => {
+            const on = (mapId ?? maps[0].id) === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setMapId(m.id)}
+                className={`chunky flex min-h-14 items-center justify-between gap-3 rounded-[18px] px-4 py-2 text-start font-bold ${on ? "ink-border-thick bg-sunflower" : "ink-border bg-paper"}`}
+                data-testid={`map-choice-${m.id}`}
+              >
+                <span>{m.title}</span>
+                <span className="text-sm font-semibold">{t("places", { count: m.regions, countText: fmt(m.regions) })}</span>
+              </button>
+            );
+          })}
+        </fieldset>
+      )}
+      <Button tone="sunflower" size="xl" block onClick={() => void run({ action: "start", mapId: maps && maps.length > 1 ? (mapId ?? maps[0].id) : undefined })} disabled={busy} data-testid="map-start">
         {t("start")}
       </Button>
     </div>

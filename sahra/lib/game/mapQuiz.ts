@@ -18,8 +18,8 @@ export const SECOND_POINTS = 10;
 export const ALL_BONUS = 300;
 export const GRACE_MS = 1500;
 
-export type MapRegion = { id: string; name: string; name_en: string; path: string; cx: number; cy: number; small: boolean };
-export type MapSet = { id: string; title: string; width: number; height: number; regions: MapRegion[] };
+export type MapRegion = { id: string; name: string; name_en: string; path: string; cx: number; cy: number; small: boolean; tx?: number; ty?: number };
+export type MapSet = { id: string; title: string; width: number; height: number; tap_r?: number; regions: MapRegion[] };
 
 export type MapAnswer = { target: number; picked: number | null; correct: boolean; points: number };
 export type MapQuizState = {

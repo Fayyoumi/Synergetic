@@ -15,7 +15,7 @@ const env = Object.fromEntries(
     .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
 );
 const db = () => createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-const setStatus = (status: "draft" | "approved") => db().from("map_sets").update({ status }).eq("id", "map-0001");
+const setStatus = (status: "draft" | "approved", id = "map-0001") => db().from("map_sets").update({ status }).eq("id", id);
 
 /** The stored game: which shape index is the answer now (the test peeks, players can't). */
 async function answerNow(page: Page): Promise<number> {
@@ -79,5 +79,26 @@ test("a wrong tap and a timeout score 0 and show where it was", async ({ page })
   // Let the clock run out: the phone sends the timeout and the server agrees.
   await expect(page.getByTestId("map-feedback")).toContainText("خلص الوقت!", { timeout: 15_000 });
   await expect(page.getByTestId("map-running")).toHaveText("نقاطك: ٠");
+  await setStatus("draft");
+});
+
+test("with two maps approved the player chooses; the Arab world has 22 countries and tap targets for the small ones", async ({ page }) => {
+  await setStatus("approved");
+  await setStatus("approved", "map-0002");
+  await page.goto("/play/map");
+  await page.getByTestId("map-choice-map-0002").click();
+  await expect(page.getByTestId("map-choice-map-0002")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("map-start").click();
+  await expect(page.getByTestId("map-game")).toHaveAttribute("data-phase", "question");
+  await expect(page.getByTestId("map-board").locator('[data-testid^="map-region-"]')).toHaveCount(22);
+  await expect(page.getByTestId("map-board").locator('[data-testid^="map-dot-"]')).toHaveCount(9);
+  // Every tap target is at least 40 px across on a phone.
+  for (const box of await page.getByTestId("map-board").locator('[data-testid^="map-dot-"]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width)))
+    expect(box).toBeGreaterThanOrEqual(40);
+  const target = await answerNow(page);
+  const dot = page.getByTestId(`map-dot-${target}`);
+  await ((await dot.count()) ? dot : page.getByTestId(`map-region-${target}`)).dispatchEvent("click");
+  await expect(page.getByTestId("map-feedback")).toHaveAttribute("data-correct", "true");
+  await setStatus("draft", "map-0002");
   await setStatus("draft");
 });

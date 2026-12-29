@@ -167,10 +167,16 @@ export const mapSetSchema = z
           cx: z.number(),
           cy: z.number(),
           small: z.boolean(),
+          /** Small regions: where their round tap target sits (map units), with a line to the region. */
+          tx: z.number().optional(),
+          ty: z.number().optional(),
         }),
       )
       .min(4)
-      .max(60),
+      .max(60)
+      .refine((rs) => rs.every((r) => !r.small || (r.tx !== undefined && r.ty !== undefined)), "every small region needs a tap target (tx, ty)"),
+    /** Radius of the round tap targets. */
+    tap_r: z.number().min(20).max(80).default(40),
     source_url: z.url().nullable().optional(),
     status: contentStatus,
   })

@@ -1,7 +1,9 @@
 import { z } from "zod";
 
 export const mapQuizRequest = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("start"), again: z.boolean().optional() }),
+  /** The approved maps to choose from. */
+  z.object({ action: z.literal("maps") }),
+  z.object({ action: z.literal("start"), again: z.boolean().optional(), mapId: z.string().regex(/^map-\d{4}$/).optional() }),
   z.object({ action: z.literal("state"), gameId: z.uuid() }),
   /** A tap on region `pick` (the index the phone drew it at), or null when the time ran out. */
   z.object({ action: z.literal("answer"), gameId: z.uuid(), index: z.number().int().min(0).max(59), pick: z.number().int().min(0).max(59).nullable() }),
@@ -18,7 +20,10 @@ export type MapQuizView = {
   title: string;
   width: number;
   height: number;
-  shapes: { path: string; cx: number; cy: number; small: boolean }[];
+  /** Small regions also have a round tap target at (tx, ty), radius tapR. */
+  shapes: { path: string; cx: number; cy: number; small: boolean; tx?: number; ty?: number }[];
+  tapR: number;
+  mapId: string;
   index: number;
   total: number;
   seconds: number;
@@ -34,4 +39,5 @@ export type MapQuizView = {
 };
 
 export type MapQuizErrorCode = "unconfigured" | "unauthenticated" | "bad_request" | "not_found" | "no_maps" | "wrong_phase" | "server_error";
-export type MapQuizResponse = { ok: true; game: MapQuizView } | { ok: false; error: MapQuizErrorCode };
+export type MapChoice = { id: string; title: string; regions: number };
+export type MapQuizResponse = { ok: true; game: MapQuizView } | { ok: true; maps: MapChoice[] } | { ok: false; error: MapQuizErrorCode };

@@ -76,6 +76,8 @@ test("a guest saves their progress with an email, signs out and signs back in", 
   await page.getByTestId("sign-out").click();
   await page.waitForURL((u) => u.pathname === "/");
   await expect(page.getByTestId("save-progress")).toBeVisible();
+  // The fresh guest session may still be starting: wait for it.
+  await expect.poll(async () => (await me(page))?.id, { timeout: 10_000 }).toEqual(expect.any(String));
   expect((await me(page)).id).not.toBe(guest.id);
 
   // A new browser signs in to the same account with a one-time link.

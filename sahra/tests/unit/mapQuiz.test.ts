@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { seededRng } from "@/lib/game/round";
 import { ALL_BONUS, ROUNDS, answer, createMapQuizState, mapQuizPoints, maxMapQuizPoints, next, secondsLeft, type MapSet, type MapQuizState } from "@/lib/game/mapQuiz";
 import maps from "@/content/maps.json";
+import ar from "@/messages/ar.json";
+import en from "@/messages/en.json";
+import { COUNTRIES } from "@/lib/game/countryCup";
+import { mapSetSchema } from "@/lib/content/schemas";
 
 const map: MapSet = { id: "map-0001", title: "t", width: 10, height: 10, regions: Array.from({ length: 12 }, (_, i) => ({ id: `JO-${i}`, name: `r${i}`, name_en: `r${i}`, path: "M0 0Z", cx: 0, cy: 0, small: false })) };
 const start = () => createMapQuizState(map, seededRng(3), 0);
@@ -48,5 +52,24 @@ describe("map quiz", () => {
   it("the Jordan map has the 12 governorates, named like the lists", () => {
     expect(maps[0].regions.map((r) => r.name).sort()).toEqual(["إربد", "البلقاء", "الزرقاء", "الطفيلة", "العقبة", "الكرك", "المفرق", "جرش", "عجلون", "عمّان", "مادبا", "معان"].sort());
     expect(maps[0].status).toBe("draft");
+  });
+
+  it("the Arab-world map has the 22 Arab League countries, named as in the country cup", () => {
+    const arab = maps[1];
+    expect(arab.regions.map((r) => r.id).sort()).toEqual([...COUNTRIES].sort());
+    for (const r of arab.regions) {
+      expect(r.name).toBe(ar.countries[r.id as keyof typeof ar.countries]);
+      expect(r.name_en).toBe(en.countries[r.id as keyof typeof en.countries]);
+    }
+    expect(arab.status).toBe("draft");
+  });
+
+  it("every small region has a tap target that doesn't overlap another", () => {
+    for (const raw of maps) {
+      const m = mapSetSchema.parse(raw);
+      const taps = m.regions.filter((r) => r.small).map((r) => [r.tx!, r.ty!]);
+      for (let a = 0; a < taps.length; a++)
+        for (let b = a + 1; b < taps.length; b++) expect(Math.hypot(taps[a][0] - taps[b][0], taps[a][1] - taps[b][1])).toBeGreaterThan(m.tap_r * 2 + 4);
+    }
   });
 });
