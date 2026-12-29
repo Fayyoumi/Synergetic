@@ -3,7 +3,7 @@
 import { EmoteLayer } from "@/components/emotes/EmoteLayer";
 import { EmoteTray } from "@/components/emotes/EmoteTray";
 import { useFloaters } from "@/lib/emotes/useFloaters";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Kassa } from "@/components/Kassa";
 import { Chip } from "@/components/Chip";
@@ -52,6 +52,8 @@ const JOIN_ERRORS = new Set([
   "removed",
   "consent_required",
 ]);
+
+const noSubscribe = () => () => {};
 
 /** Phone: join form (name, colour, consent) then the lobby, which becomes the game controller. */
 export function JoinRoom({ code }: { code: string }) {
@@ -111,12 +113,15 @@ function JoinForm({
   const locale = useLocale();
   const [name, setName] = useState("");
   const [colour, setColour] = useState<string>(AVATAR_COLOURS[2]);
-  const [consent, setConsent] = useState(false);
-  const [askConsent, setAskConsent] = useState(true);
+  const [ticked, setConsent] = useState(false);
+  // Skip the consent box if this device already agreed (it's stored on the device).
+  const remembered = useSyncExternalStore(noSubscribe, hasConsented, () => false);
+  const consent = ticked || remembered;
+  const askConsent = !remembered;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Pre-fill from the profile; skip the consent box if this device already agreed.
+  // Pre-fill from the profile.
   useEffect(() => {
     let alive = true;
     void fetchProfile().then((r) => {
@@ -125,10 +130,6 @@ function JoinForm({
         if (r.profile.displayName)
           setName((typed) => typed || r.profile.displayName!.slice(0, 24));
         setColour(r.profile.avatarColor);
-      }
-      if (hasConsented()) {
-        setConsent(true);
-        setAskConsent(false);
       }
     });
     return () => {

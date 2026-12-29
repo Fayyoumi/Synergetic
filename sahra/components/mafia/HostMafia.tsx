@@ -27,18 +27,38 @@ type Props = {
 };
 
 /** TV narrator screen for Mafia. It shows only what the whole table may know: never a role before the end. */
-export function HostMafia({ game, seats, tracker, offset, busy, onCommand, onTimeUp, onEnd }: Props) {
+export function HostMafia({
+  game,
+  seats,
+  tracker,
+  offset,
+  busy,
+  onCommand,
+  onTimeUp,
+  onEnd,
+}: Props) {
   const t = useTranslations("mafia");
   const th = useTranslations("host");
   const locale = useLocale();
   const fmt = (n: number) => formatNumber(n, locale);
   const nameOf = (id: string) => seats.find((s) => s.id === id)?.name ?? "?";
   const active = game.phase === "night" || game.phase === "day";
-  const seconds = useQuestionCountdown(game.startedAt, offset, active, onTimeUp, game.phase === "day" ? game.daySeconds : game.nightSeconds);
+  const seconds = useQuestionCountdown(
+    game.startedAt,
+    offset,
+    active,
+    onTimeUp,
+    game.phase === "day" ? game.daySeconds : game.nightSeconds,
+  );
   useEffect(() => {
     if (active && seconds > 0 && seconds <= 5) playSound("tick");
   }, [seconds, active]);
-  const outcomeKey = game.phase === "morning" || game.phase === "verdict" || game.phase === "final" ? `${game.phase}:${game.round}` : null;
+  const outcomeKey =
+    game.phase === "morning" ||
+    game.phase === "verdict" ||
+    game.phase === "final"
+      ? `${game.phase}:${game.round}`
+      : null;
   useEffect(() => {
     if (outcomeKey) playSound("reveal");
   }, [outcomeKey]);
@@ -46,32 +66,60 @@ export function HostMafia({ game, seats, tracker, offset, busy, onCommand, onTim
   const dark = game.phase === "roles" || game.phase === "night";
   const living = game.players.filter((p) => game.alive[p]);
   const line =
-    game.phase === "roles" ? t("host.rolesLine") : game.phase === "night" ? t("host.nightLine") : game.phase === "day" ? t("host.dayLine") : null;
+    game.phase === "roles"
+      ? t("host.rolesLine")
+      : game.phase === "night"
+        ? t("host.nightLine")
+        : game.phase === "day"
+          ? t("host.dayLine")
+          : null;
 
   const roster = (
     <ul className="grid grid-cols-4 gap-3" data-testid="mafia-roster">
       {game.players.map((id) => {
         const out = !game.alive[id];
-        const done = game.phase === "roles" ? game.ready.includes(id) : game.acted.includes(id);
+        const done =
+          game.phase === "roles"
+            ? game.ready.includes(id)
+            : game.acted.includes(id);
         const role = game.final?.players.find((p) => p.seatId === id)?.role;
         return (
           <li
             key={id}
             className={`flex items-center justify-between gap-2 rounded-[18px] border-2 px-4 py-3 text-2xl ${
-              out ? "border-current opacity-60 line-through" : dark ? "border-cream bg-cream/10" : "border-ink bg-paper text-ink"
+              out
+                ? "border-current opacity-60 line-through"
+                : dark
+                  ? "border-cream bg-cream/10"
+                  : "border-ink bg-paper text-ink"
             }`}
             data-testid={`mafia-seat-${nameOf(id)}`}
             data-out={out ? "true" : undefined}
           >
-            <span className="min-w-0 truncate font-bold">{nameOf(id)}</span>
+            <span className="min-w-0 font-bold">
+              <span
+                dir="auto"
+                className="inline-block max-w-full truncate align-bottom"
+              >
+                {nameOf(id)}
+              </span>
+            </span>
             <span className="flex shrink-0 items-center gap-2">
-              {role && <span className="text-lg no-underline">{t(`roles.${role}.name`)}</span>}
+              {role && (
+                <span className="text-lg no-underline">
+                  {t(`roles.${role}.name`)}
+                </span>
+              )}
               {out ? (
-                <span className="rounded-full bg-tomato px-2 text-lg text-cream no-underline">{t("host.outBadge")}</span>
+                <span className="rounded-full bg-tomato px-2 text-lg text-cream no-underline">
+                  {t("host.outBadge")}
+                </span>
               ) : (
                 (game.phase === "roles" || active) &&
                 done && (
-                  <span className="rounded-full bg-chair px-2 text-lg font-bold text-ink">{t("host.done")}</span>
+                  <span className="rounded-full bg-chair px-2 text-lg font-bold text-ink">
+                    {t("host.done")}
+                  </span>
                 )
               )}
               <ConnBadge status={tracker.statuses[id] ?? "offline"} large />
@@ -85,10 +133,17 @@ export function HostMafia({ game, seats, tracker, offset, busy, onCommand, onTim
   if (game.phase === "final" && game.final) {
     const sorted = [...game.final.players].sort((a, b) => b.points - a.points);
     return (
-      <div className="flex flex-1 flex-col gap-6 px-10 pb-8" data-testid="host-mafia" data-phase="final">
+      <div
+        className="flex flex-1 flex-col gap-6 px-10 pb-8"
+        data-testid="host-mafia"
+        data-phase="final"
+      >
         <Confetti />
         <div className="flex items-center gap-6">
-          <Kassa mood={game.final.winner === "village" ? "laughing" : "shocked"} size={140} />
+          <Kassa
+            mood={game.final.winner === "village" ? "laughing" : "shocked"}
+            size={140}
+          />
           <div className="flex-1">
             <MafiaOutcome game={game} nameOf={nameOf} large />
           </div>
@@ -112,7 +167,13 @@ export function HostMafia({ game, seats, tracker, offset, busy, onCommand, onTim
           ))}
         </ul>
         <div className="mt-auto flex gap-4">
-          <Button tone="tomato" size="xl" onClick={() => onCommand("lobby")} disabled={busy} data-testid="host-again">
+          <Button
+            tone="tomato"
+            size="xl"
+            onClick={() => onCommand("lobby")}
+            disabled={busy}
+            data-testid="host-again"
+          >
             {t("host.newRound")}
           </Button>
           <Button tone="paper" size="xl" onClick={onEnd}>
@@ -143,14 +204,26 @@ export function HostMafia({ game, seats, tracker, offset, busy, onCommand, onTim
 
       {line ? (
         <div className="flex items-end gap-5">
-          <Kassa mood={game.phase === "night" ? "cheeky" : "neutral"} size={140} />
+          <Kassa
+            mood={game.phase === "night" ? "cheeky" : "neutral"}
+            size={140}
+          />
           <SpeechBubble className="flex-1 text-3xl text-ink">
             <span data-testid="kassa-line">{line}</span>
           </SpeechBubble>
         </div>
       ) : (
         <div className="flex items-center gap-6">
-          <Kassa mood={game.lastNight?.killed && game.phase === "morning" ? "sad" : game.lastDay?.exiledWasMafia ? "laughing" : "shocked"} size={140} />
+          <Kassa
+            mood={
+              game.lastNight?.killed && game.phase === "morning"
+                ? "sad"
+                : game.lastDay?.exiledWasMafia
+                  ? "laughing"
+                  : "shocked"
+            }
+            size={140}
+          />
           <div className="flex-1">
             <MafiaOutcome game={game} nameOf={nameOf} large />
           </div>
@@ -158,32 +231,60 @@ export function HostMafia({ game, seats, tracker, offset, busy, onCommand, onTim
       )}
 
       {game.phase === "day" && <p className="text-2xl">{t("dayBody")}</p>}
-      {(game.phase === "roles" || game.phase === "night") && <RolesInGame counts={game.roleCounts} large />}
+      {(game.phase === "roles" || game.phase === "night") && (
+        <RolesInGame counts={game.roleCounts} large />
+      )}
 
       {active && (
         <p className="display-text text-3xl" data-testid="mafia-acted">
-          {t(game.phase === "day" ? "host.votedCount" : "host.acted", { done: fmt(game.acted.filter((a) => game.alive[a]).length), total: fmt(living.length) })}
+          {t(game.phase === "day" ? "host.votedCount" : "host.acted", {
+            done: fmt(game.acted.filter((a) => game.alive[a]).length),
+            total: fmt(living.length),
+          })}
         </p>
       )}
       {game.phase === "roles" && (
-        <p className="display-text text-3xl">{t("waitingReady", { done: fmt(game.ready.length), total: fmt(game.players.length) })}</p>
+        <p className="display-text text-3xl">
+          {t("waitingReady", {
+            done: fmt(game.ready.length),
+            total: fmt(game.players.length),
+          })}
+        </p>
       )}
 
       {roster}
 
       <div className="mt-auto flex justify-end gap-4">
         {game.phase === "morning" && (
-          <Button tone="sunflower" size="xl" onClick={() => onCommand("advance")} disabled={busy} data-testid="host-to-day">
+          <Button
+            tone="sunflower"
+            size="xl"
+            onClick={() => onCommand("advance")}
+            disabled={busy}
+            data-testid="host-to-day"
+          >
             {t("host.toDay")}
           </Button>
         )}
         {game.phase === "verdict" && (
-          <Button tone="sunflower" size="xl" onClick={() => onCommand("advance")} disabled={busy} data-testid="host-next-night">
+          <Button
+            tone="sunflower"
+            size="xl"
+            onClick={() => onCommand("advance")}
+            disabled={busy}
+            data-testid="host-next-night"
+          >
             {t("host.nextNight")}
           </Button>
         )}
         {game.phase === "roles" && (
-          <Button tone="sunflower" size="xl" onClick={() => onCommand("advance")} disabled={busy} data-testid="host-start-night">
+          <Button
+            tone="sunflower"
+            size="xl"
+            onClick={() => onCommand("advance")}
+            disabled={busy}
+            data-testid="host-start-night"
+          >
             {t("host.startNight")}
           </Button>
         )}

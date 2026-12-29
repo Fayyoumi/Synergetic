@@ -422,7 +422,7 @@ export function HostLobby({ code }: { code: string }) {
                             });
                             await refreshRoom();
                           }}
-                          className={`min-h-11 rounded-full ink-border px-3 text-lg font-bold ${
+                          className={`min-h-11 min-w-11 shrink-0 rounded-full ink-border px-3 text-lg font-bold ${
                             s.team === 1
                               ? "bg-tomato text-cream"
                               : s.team === 2
@@ -430,7 +430,7 @@ export function HostLobby({ code }: { code: string }) {
                                 : "bg-cream text-muted"
                           }`}
                         >
-                          {s.team ? tt(`short${s.team}`) : "?"}
+                          {s.team ? tt(`short${s.team}`) : tt("none")}
                         </button>
                       )
                     : undefined

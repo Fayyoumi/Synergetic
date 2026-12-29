@@ -419,7 +419,8 @@
     "short2": "القهوة",
     "score": "{points} نقطة",
     "tie": "تعادل!",
-    "wins": "{team} ربح!"
+    "wins": "{team} ربح!",
+    "none": "فريق؟"
   },
   "trivia": {
     "questionOf": "السؤال {n} من {total}",

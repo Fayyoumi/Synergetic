@@ -271,6 +271,11 @@ design-reference/        PNG screenshots of every screen
 - **Rooms** remember the language they were created in (`rooms.locale`, `20270109000000_content_lang.sql`; `POST /api/rooms` `{ game, locale }`, sent by `GroupGameCards`). Team trivia, charades (12+ words), Who among us? (prompts, traits), Do you know me? (8+), True or made up? (5+) and Who wrote it? (2+) prefer it. Solo: Name them all and the map quiz take `locale` on start (maps are bilingual: `title_en` / `name_en`, stored as `locale` in the game's progress).
 - **Content:** English ids end in `-en` (`knowme-0001-en`; schemas and DB checks allow it). Every Arabic prompt, trait, Do-you-know-me question, fact, list and charades word has an English **draft** translation (AI-drafted, never shown until approved; facts and lists have no source yet, like the Arabic ones). `normalizeAnswer` also ignores a leading English "the".
 
+**Screen sweep (Milestone 23).**
+- `tests/e2e/screens.spec.ts` visits every page in Arabic and English on the phone and the 720p TV, and the lobby and first game screen of all seven room games (a host and 5 phones). It fails on console errors, sideways scrolling, a control with no accessible name, a tap target under 44 px (links in running text and map shapes excepted) and cut-off text narrower than 40 px. Keep it passing when adding screens (add new pages to `PAGES`).
+- Player names that may be cut short use an inner `<span dir="auto" className="inline-block max-w-full truncate align-bottom">`, so a Latin name in the Arabic layout (or the reverse) is cut at its own end and stays next to the avatar.
+- Lobby cards with buttons (team, remove) use two columns on the TV; three only without buttons.
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

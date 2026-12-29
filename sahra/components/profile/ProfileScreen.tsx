@@ -139,7 +139,7 @@ export function ProfileScreen() {
             ? t("freezeSaving", { count: profile.missedDays, countText: num(profile.missedDays) })
             : t("freezes", { count: num(profile?.freezes) })}
         </p>
-        <Link href="/shop" className="text-sm font-bold underline">
+        <Link href="/shop" className="inline-flex min-h-11 min-w-11 items-center text-sm font-bold underline">
           {t("freezeShop")}
         </Link>
       </div>

@@ -419,7 +419,8 @@
     "short2": "Coffee",
     "score": "{points} points",
     "tie": "It's a tie!",
-    "wins": "{team} wins!"
+    "wins": "{team} wins!",
+    "none": "Team?"
   },
   "trivia": {
     "questionOf": "Question {n} of {total}",
