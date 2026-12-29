@@ -17,6 +17,7 @@ export const BADGE_CATALOG = [
   { id: "mind_reader", group: "group" },
   { id: "truth_seeker", group: "group" },
   { id: "best_faker", group: "group" },
+  { id: "poker_face", group: "group" },
   { id: "mafia_survivor", group: "group" },
   { id: "mafia_boss", group: "group" },
 ] as const satisfies readonly { id: string; group: BadgeGroup }[];

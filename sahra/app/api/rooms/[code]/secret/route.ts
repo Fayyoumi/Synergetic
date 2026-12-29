@@ -7,6 +7,7 @@ import { WhoGame } from "@/lib/server/whoGame";
 import { MafiaGame } from "@/lib/server/mafiaGame";
 import { KnowMeGame } from "@/lib/server/knowMeGame";
 import { BluffGame } from "@/lib/server/bluffGame";
+import { WhoWroteGame } from "@/lib/server/whoWroteGame";
 
 /** The caller's private game data (the charades word, for the actor only). Used to re-sync after a reconnect. */
 export async function GET(_request: Request, { params }: RouteContext<"/api/rooms/[code]/secret">) {
@@ -28,6 +29,8 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/room
             ? await new KnowMeGame(svc).secret(room)
             : room.game === "bluff"
               ? await new BluffGame(svc).secret(room)
+              : room.game === "who_wrote"
+                ? await new WhoWroteGame(svc).secret(room)
               : null;
   return NextResponse.json({ ok: true, secret });
 }

@@ -161,7 +161,44 @@ export type BluffPublicView = {
   serverNow: number;
 };
 
-export type GameView = TeamPublicView | CharadesPublicView | WhoPublicView | MafiaPublicView | KnowMePublicView | BluffPublicView;
+/**
+ * Public "Who wrote it?" state. While writing: who has written (never what). While guessing:
+ * the answer on the card, with no author, and who is done (the author's "keep" counts, so
+ * it never gives them away). At the reveal: the author, who guessed whom, and points,
+ * unless the author skipped the card.
+ */
+export type WhoWrotePublicView = {
+  v: 1;
+  kind: "who_wrote";
+  phase: "lobby" | "write_open" | "guess_open" | "reveal" | "final";
+  stage: number;
+  set: number;
+  sets: number;
+  card: number;
+  cards: number;
+  writeSeconds: number;
+  guessSeconds: number;
+  startedAt: number;
+  players: string[];
+  prompt: string | null;
+  written: string[];
+  /** The card's answer; null when its author skipped it. */
+  answer: string | null;
+  done: string[];
+  scores: Record<string, number>;
+  result: {
+    vetoed: "before" | "after" | null;
+    author: string | null;
+    guesses: Record<string, string>;
+    correct: string[];
+    fooled: number;
+    points: Record<string, number>;
+  } | null;
+  final: { standings: { seatId: string; points: number; xp: number; rank: number }[]; pokerFace: { seatId: string; fooled: number } | null } | null;
+  serverNow: number;
+};
+
+export type GameView = TeamPublicView | CharadesPublicView | WhoPublicView | MafiaPublicView | KnowMePublicView | BluffPublicView | WhoWrotePublicView;
 
 /** Private message for one player only (sent on their own channel). */
 export type SecretView =
@@ -172,6 +209,8 @@ export type SecretView =
   | { kind: "know_me_pick"; index: number; choice: number }
   /** "True or made up?": your fake this round, the options that are yours (you can't pick them), and your pick. */
   | { kind: "bluff_mine"; index: number; text: string | null; mine: number[]; pick: number | null }
+  /** "Who wrote it?": your answer to this prompt, whether the card on screen is yours, and your guess. */
+  | { kind: "who_wrote_mine"; stage: number; text: string | null; mine: boolean; guess: string | null }
   /** Mafia: your role, your partners (Mafia only), what you learned, and your current choice. */
   | {
       kind: "mafia_role";
@@ -217,6 +256,13 @@ export const bluffRequest = z.discriminatedUnion("action", [
   z.object({ action: z.literal("pick"), index: z.number().int().min(0).max(49), choice: z.number().int().min(0).max(15) }),
 ]);
 export type BluffRequest = z.infer<typeof bluffRequest>;
+/** "Who wrote it?": write an answer, guess the author (the author sends their own seat to keep), or skip your own card. */
+export const whoWroteRequest = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("write"), stage: z.number().int().min(1).max(99), text: z.string().min(1).max(120) }),
+  z.object({ action: z.literal("guess"), stage: z.number().int().min(1).max(99), target: z.uuid() }),
+  z.object({ action: z.literal("veto"), stage: z.number().int().min(1).max(99) }),
+]);
+export type WhoWroteRequest = z.infer<typeof whoWroteRequest>;
 export const knowMePickRequest = z.object({ index: z.number().int().min(0).max(49), choice: z.number().int().min(0).max(3) });
 
 export const voteRequest = z.object({ index: z.number().int().min(0).max(49), target: z.uuid() });

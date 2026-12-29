@@ -162,6 +162,11 @@
         "name": "True or made up?",
         "meta": "3–12 players · fake it and fool everyone",
         "tag": "Bluffing"
+      },
+      "whoWrote": {
+        "name": "Who wrote it?",
+        "meta": "3–12 players · guess who wrote what",
+        "tag": "Guessing"
       }
     },
     "creating": "Setting up the room…",
@@ -255,7 +260,8 @@
     "truth_seeker": "Eye for the truth",
     "best_faker": "Best faker",
     "mafia_survivor": "Mafia survivor",
-    "mafia_boss": "Mafia rules"
+    "mafia_boss": "Mafia rules",
+    "poker_face": "Poker face"
   },
   "profile": {
     "title": "Profile",
@@ -383,7 +389,8 @@
       "who_among_us": "Who among us?",
       "mafia": "Mafia",
       "know_me": "Do you know me?",
-      "bluff": "True or made up?"
+      "bluff": "True or made up?",
+      "who_wrote": "Who wrote it?"
     },
     "teams": "Teams",
     "teamTap": "Tap a team to switch",
@@ -1199,6 +1206,57 @@
     "truth_seeker": "Find the true answer every round of True or made up?",
     "best_faker": "Fool the most people in True or made up?",
     "mafia_survivor": "Stay alive when the village wins at Mafia.",
-    "mafia_boss": "Win with the Mafia."
+    "mafia_boss": "Win with the Mafia.",
+    "poker_face": "Fool the most people in Who wrote it?"
+  },
+  "whoWrote": {
+    "title": "Who wrote it?",
+    "roundOf": "Question {n} of {total}",
+    "cardOf": "Answer {n} of {total}",
+    "seconds": "{s} s",
+    "writeAsk": "Answer in secret",
+    "writeHint": "Nobody will know who wrote what, unless they guess right.",
+    "writeLabel": "Your answer",
+    "send": "Send",
+    "writtenCount": "{count} of {total} answered",
+    "written": "Answered",
+    "lockedWrite": "Done! Waiting for the others.",
+    "yourAnswer": "Your answer: {text}",
+    "guessAsk": "Who wrote this?",
+    "lockedGuess": "Locked in! Let's see.",
+    "doneCount": "{count} of {total} done",
+    "done": "Done",
+    "mineTitle": "This one is yours!",
+    "mineHint": "Keep a straight face and tap “OK” so nobody suspects. Or skip it and your name won't be shown.",
+    "keep": "OK",
+    "veto": "Skip my answer",
+    "vetoAfter": "Hide my answer",
+    "kept": "OK, not a word!",
+    "correct": "You got it!",
+    "wrong": "Nope, not them!",
+    "noGuess": "You didn't guess this time.",
+    "youFooled": "{count, plural, one {One person missed you!} other {{countText} people missed you!}}",
+    "nobodyFooled": "Everyone knew it was you!",
+    "yourPoints": "Your points: {points}",
+    "roundPoints": "+{points} this time",
+    "guessedOf": "{name}: {target}",
+    "someKnew": "{name} wrote it! Who knew: {names}.",
+    "noneKnew": "{name} wrote it, and nobody knew!",
+    "skippedBefore": "Whoever wrote this one skipped it. Moving on!",
+    "hiddenAfter": "This answer was hidden by whoever wrote it.",
+    "next": "Next answer",
+    "results": "Results",
+    "finalTitle": "Who was hardest to read?",
+    "pokerFace": "Poker face: {name} ({count, plural, one {one person missed} other {{countText} people missed}})",
+    "rules": "Everyone answers a secret question on their phone. Then the answers come up one by one with no names, and everyone guesses who wrote each. A right guess is +100, and the writer gets +50 for each person who missed. Writers can skip their own answer.",
+    "needPlayers": "Who wrote it? needs at least 3 players.",
+    "noQuestions": "No approved secret questions for this mood yet.",
+    "waitNext": "Wait for the next question and you're in.",
+    "errors": {
+      "too_long": "A bit shorter please: 80 characters at most.",
+      "flagged": "Please write something else.",
+      "generic": "Something went wrong. Try again."
+    },
+    "by": "{name} wrote it"
   }
 }

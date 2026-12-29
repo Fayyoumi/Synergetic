@@ -22,11 +22,36 @@ import { PhoneWho } from "@/components/who/PhoneWho";
 import { PhoneMafia } from "@/components/mafia/PhoneMafia";
 import { PhoneKnowMe } from "@/components/knowme/PhoneKnowMe";
 import { PhoneBluff } from "@/components/bluff/PhoneBluff";
-import type { SecretView } from "@/lib/rooms/game";
+import { PhoneWhoWrote } from "@/components/whoWrote/PhoneWhoWrote";
+import type {
+  GameResponse,
+  SecretView,
+  WhoWroteRequest,
+} from "@/lib/rooms/game";
 import { gameApi } from "@/lib/rooms/client";
 import { useRoomGame } from "@/lib/rooms/useRoomGame";
 
-const JOIN_ERRORS = new Set(["not_found", "ended", "full", "minor_mood", "removed", "consent_required"]);
+async function whoWrote(
+  code: string,
+  body: WhoWroteRequest,
+): Promise<GameResponse> {
+  return fetch(`/api/rooms/${code}/who-wrote`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  })
+    .then((x) => x.json() as Promise<GameResponse>)
+    .catch(() => ({ ok: false, error: "server_error" }) as GameResponse);
+}
+
+const JOIN_ERRORS = new Set([
+  "not_found",
+  "ended",
+  "full",
+  "minor_mood",
+  "removed",
+  "consent_required",
+]);
 
 /** Phone: join form (name, colour, consent) then the lobby, which becomes the game controller. */
 export function JoinRoom({ code }: { code: string }) {
@@ -52,7 +77,8 @@ export function JoinRoom({ code }: { code: string }) {
   // The join form renders on the server straight away (fast first paint on a freshly scanned QR);
   // the room check swaps it for the lobby (already seated) or an error when it comes back.
   if (loading) return <JoinForm code={code} onJoined={setRoom} checking />;
-  if (room && room.mySeatId && room.status !== "ended") return <PlayerLobby initial={room} />;
+  if (room && room.mySeatId && room.status !== "ended")
+    return <PlayerLobby initial={room} />;
   if (error && error !== "consent_required") {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
@@ -72,7 +98,15 @@ export function JoinRoom({ code }: { code: string }) {
   return <JoinForm code={code} onJoined={setRoom} />;
 }
 
-function JoinForm({ code, onJoined, checking = false }: { code: string; onJoined: (room: RoomView) => void; checking?: boolean }) {
+function JoinForm({
+  code,
+  onJoined,
+  checking = false,
+}: {
+  code: string;
+  onJoined: (room: RoomView) => void;
+  checking?: boolean;
+}) {
   const t = useTranslations("join");
   const locale = useLocale();
   const [name, setName] = useState("");
@@ -88,7 +122,8 @@ function JoinForm({ code, onJoined, checking = false }: { code: string; onJoined
     void fetchProfile().then((r) => {
       if (!alive) return;
       if (r.ok) {
-        if (r.profile.displayName) setName((typed) => typed || r.profile.displayName!.slice(0, 24));
+        if (r.profile.displayName)
+          setName((typed) => typed || r.profile.displayName!.slice(0, 24));
         setColour(r.profile.avatarColor);
       }
       if (hasConsented()) {
@@ -106,16 +141,27 @@ function JoinForm({ code, onJoined, checking = false }: { code: string; onJoined
     if (!consent) return setError(t("consentRequired"));
     setBusy(true);
     setError(null);
-    const r = await roomsApi.join(code, { name: name.trim(), avatarColor: colour, consent });
+    const r = await roomsApi.join(code, {
+      name: name.trim(),
+      avatarColor: colour,
+      consent,
+    });
     setBusy(false);
-    if (!r.ok) return setError(t(`errors.${JOIN_ERRORS.has(r.error) ? r.error : "generic"}`));
+    if (!r.ok)
+      return setError(
+        t(`errors.${JOIN_ERRORS.has(r.error) ? r.error : "generic"}`),
+      );
     rememberConsent();
     onJoined(r.room);
   };
 
   return (
     <form onSubmit={submit} className="flex flex-1 flex-col gap-4">
-      <p className="display-text text-center text-6xl tracking-[0.15em] text-tomato" dir="ltr" lang="en">
+      <p
+        className="display-text text-center text-6xl tracking-[0.15em] text-tomato"
+        dir="ltr"
+        lang="en"
+      >
         {roomCode(code)}
       </p>
       <div className="flex flex-col gap-2">
@@ -180,7 +226,13 @@ function JoinForm({ code, onJoined, checking = false }: { code: string; onJoined
         </p>
       )}
       <div className="mt-auto">
-        <Button type="submit" tone="tomato" size="xl" block disabled={busy || checking || !name.trim()}>
+        <Button
+          type="submit"
+          tone="tomato"
+          size="xl"
+          block
+          disabled={busy || checking || !name.trim()}
+        >
           {t("submit")}
         </Button>
       </div>
@@ -200,19 +252,27 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
   const [removed, setRemoved] = useState(false);
 
   const seatIds = useMemo(() => room.seats.map((s) => s.id), [room.seats]);
-  const onRoom = useCallback((r: Omit<RoomView, "role" | "mySeatId">) => setRoom((prev) => ({ ...prev, ...r })), []);
+  const onRoom = useCallback(
+    (r: Omit<RoomView, "role" | "mySeatId">) =>
+      setRoom((prev) => ({ ...prev, ...r })),
+    [],
+  );
   const onRemoved = useCallback(
     (seatId: string) => {
       if (seatId === initial.mySeatId) setRemoved(true);
     },
     [initial.mySeatId],
   );
-  const { game, setGame, onAnswered, offset, refresh } = useRoomGame(initial.code);
+  const { game, setGame, onAnswered, offset, refresh } = useRoomGame(
+    initial.code,
+  );
   const [secret, setSecret] = useState<SecretView | null>(null);
   const [busy, setBusy] = useState(false);
   const fetchSecret = async () => {
     try {
-      const r = await (await fetch(`/api/rooms/${initial.code}/secret`, { cache: "no-store" })).json();
+      const r = await (
+        await fetch(`/api/rooms/${initial.code}/secret`, { cache: "no-store" })
+      ).json();
       if (r.ok && r.secret) setSecret(r.secret);
     } catch {
       // the broadcast will deliver it
@@ -248,8 +308,14 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
   if (removed || room.status === "ended") {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-        <Kassa mood={removed ? "sad" : "laughing"} size={130} label={tc("kassa")} />
-        <h2 className="display-text text-3xl">{removed ? t("removedTitle") : t("endedTitle")}</h2>
+        <Kassa
+          mood={removed ? "sad" : "laughing"}
+          size={130}
+          label={tc("kassa")}
+        />
+        <h2 className="display-text text-3xl">
+          {removed ? t("removedTitle") : t("endedTitle")}
+        </h2>
         <p>{removed ? t("removedBody") : t("endedBody")}</p>
         <ButtonLink href="/" tone="sunflower" size="md">
           {t("backHome")}
@@ -263,16 +329,67 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
 
   if (game && game.phase !== "lobby" && initial.mySeatId) {
     return (
-      <div className="flex flex-1 flex-col gap-3 pb-20" data-testid="player-game">
-        <EmoteLayer floaters={floaters.floaters} seats={room.seats} variant="phone" />
-        <EmoteTray code={room.code} mood={room.mood} enabled={room.emotesEnabled} />
+      <div
+        className="flex flex-1 flex-col gap-3 pb-20"
+        data-testid="player-game"
+      >
+        <EmoteLayer
+          floaters={floaters.floaters}
+          seats={room.seats}
+          variant="phone"
+        />
+        <EmoteTray
+          code={room.code}
+          mood={room.mood}
+          enabled={room.emotesEnabled}
+        />
         <ConnToasts tracker={tracker} seats={room.seats} />
         <SelfConnBanner state={channelState} />
-        <span className="inline-flex items-center gap-2 self-end text-sm font-semibold" data-testid="host-status" data-status={hostStatus}>
+        <span
+          className="inline-flex items-center gap-2 self-end text-sm font-semibold"
+          data-testid="host-status"
+          data-status={hostStatus}
+        >
           {tconn("host")}
           <ConnBadge status={hostStatus} />
         </span>
-        {game.kind === "bluff" ? (
+        {game.kind === "who_wrote" ? (
+          <PhoneWhoWrote
+            game={game}
+            mySeatId={initial.mySeatId}
+            seats={room.seats}
+            secret={secret}
+            offset={offset}
+            onWrite={async (stage, text) => {
+              const r = await whoWrote(room.code, {
+                action: "write",
+                stage,
+                text,
+              });
+              if (r.ok) setGame(r.game);
+              return r.ok ? { ok: true } : { ok: false, error: r.error };
+            }}
+            onGuess={async (stage, target) => {
+              const r = await whoWrote(room.code, {
+                action: "guess",
+                stage,
+                target,
+              });
+              if (r.ok) setGame(r.game);
+              return r.ok || r.error === "already_voted";
+            }}
+            onVeto={async (stage) => {
+              const r = await whoWrote(room.code, { action: "veto", stage });
+              if (r.ok) setGame(r.game);
+              return !!r.ok;
+            }}
+            onTimeUp={() =>
+              void gameApi
+                .command(room.code, { action: "timeup", index: game.stage })
+                .then((r) => r.ok && setGame(r.game))
+            }
+          />
+        ) : game.kind === "bluff" ? (
           <PhoneBluff
             game={game}
             mySeatId={initial.mySeatId}
@@ -301,7 +418,11 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
               if (r.ok) setGame(r.game);
               return r.ok || r.error === "already_picked";
             }}
-            onTimeUp={() => void gameApi.command(room.code, { action: "timeup", index: game.index }).then((r) => r.ok && setGame(r.game))}
+            onTimeUp={() =>
+              void gameApi
+                .command(room.code, { action: "timeup", index: game.index })
+                .then((r) => r.ok && setGame(r.game))
+            }
           />
         ) : game.kind === "know_me" ? (
           <PhoneKnowMe
@@ -321,7 +442,11 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
               if (r.ok) setGame(r.game);
               return r.ok || r.error === "already_picked";
             }}
-            onTimeUp={() => void gameApi.command(room.code, { action: "timeup", index: game.index }).then((r) => r.ok && setGame(r.game))}
+            onTimeUp={() =>
+              void gameApi
+                .command(room.code, { action: "timeup", index: game.index })
+                .then((r) => r.ok && setGame(r.game))
+            }
           />
         ) : game.kind === "mafia" ? (
           <PhoneMafia
@@ -347,7 +472,11 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
               void fetchSecret();
               return r.ok || r.error === "already_acted";
             }}
-            onTimeUp={() => void gameApi.command(room.code, { action: "timeup", index: game.round }).then((r) => r.ok && setGame(r.game))}
+            onTimeUp={() =>
+              void gameApi
+                .command(room.code, { action: "timeup", index: game.round })
+                .then((r) => r.ok && setGame(r.game))
+            }
           />
         ) : game.kind === "who_among_us" ? (
           <PhoneWho
@@ -368,8 +497,16 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
               if (r.ok) setGame(r.game);
               return r.ok || r.error === "already_voted";
             }}
-            onVeto={() => void gameApi.command(room.code, { action: "veto" }).then((r) => r.ok && setGame(r.game))}
-            onTimeUp={() => void gameApi.command(room.code, { action: "timeup", index: game.index }).then((r) => r.ok && setGame(r.game))}
+            onVeto={() =>
+              void gameApi
+                .command(room.code, { action: "veto" })
+                .then((r) => r.ok && setGame(r.game))
+            }
+            onTimeUp={() =>
+              void gameApi
+                .command(room.code, { action: "timeup", index: game.index })
+                .then((r) => r.ok && setGame(r.game))
+            }
           />
         ) : game.kind === "charades" ? (
           <PhoneCharades
@@ -386,44 +523,85 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
               setBusy(false);
               if (r.ok) setGame(r.game);
               // The word may have arrived before the state; fetch it if missing.
-              if (action === "begin" || action === "got_it" || action === "skip") void fetchSecret();
+              if (
+                action === "begin" ||
+                action === "got_it" ||
+                action === "skip"
+              )
+                void fetchSecret();
             }}
-            onTimeUp={() => void gameApi.command(room.code, { action: "timeup", index: game.turn }).then((r) => r.ok && setGame(r.game))}
+            onTimeUp={() =>
+              void gameApi
+                .command(room.code, { action: "timeup", index: game.turn })
+                .then((r) => r.ok && setGame(r.game))
+            }
           />
         ) : (
-        <PhoneTrivia
-          game={game}
-          code={room.code}
-          mySeatId={initial.mySeatId}
-          offset={offset}
-          onAnswer={async (index, choice) => {
-            const r = await gameApi.answer(room.code, { index, choice, answeredAt: Date.now() + offset });
-            if (r.ok) setGame(r.game);
-            return r.ok || r.error === "already_answered";
-          }}
-          onTimeUp={() => void gameApi.command(room.code, { action: "timeup", index: game.index }).then((r) => r.ok && setGame(r.game))}
-        />
+          <PhoneTrivia
+            game={game}
+            code={room.code}
+            mySeatId={initial.mySeatId}
+            offset={offset}
+            onAnswer={async (index, choice) => {
+              const r = await gameApi.answer(room.code, {
+                index,
+                choice,
+                answeredAt: Date.now() + offset,
+              });
+              if (r.ok) setGame(r.game);
+              return r.ok || r.error === "already_answered";
+            }}
+            onTimeUp={() =>
+              void gameApi
+                .command(room.code, { action: "timeup", index: game.index })
+                .then((r) => r.ok && setGame(r.game))
+            }
+          />
         )}
       </div>
     );
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4 pb-20" data-testid="player-lobby">
-      <EmoteLayer floaters={floaters.floaters} seats={room.seats} variant="phone" />
-      <EmoteTray code={room.code} mood={room.mood} enabled={room.emotesEnabled} />
+    <div
+      className="flex flex-1 flex-col gap-4 pb-20"
+      data-testid="player-lobby"
+    >
+      <EmoteLayer
+        floaters={floaters.floaters}
+        seats={room.seats}
+        variant="phone"
+      />
+      <EmoteTray
+        code={room.code}
+        mood={room.mood}
+        enabled={room.emotesEnabled}
+      />
       <ConnToasts tracker={tracker} seats={room.seats} />
       <SelfConnBanner state={channelState} />
       <div className="flex items-end gap-3">
-        <Kassa mood="cheeky" size={90} label={tc("kassa")} className="shrink-0" />
+        <Kassa
+          mood="cheeky"
+          size={90}
+          label={tc("kassa")}
+          className="shrink-0"
+        />
         <SpeechBubble>
           {t("youreIn", { name: me?.name ?? "" })} {t("waiting")}
         </SpeechBubble>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Chip tone="sunflower">{t("mood", { mood: tm(room.mood) })}</Chip>
-        {room.game && <Chip tone="paper">{t("game", { game: th(`games.${room.game}`) })}</Chip>}
-        <span className="inline-flex items-center gap-2 text-sm font-semibold" data-testid="host-status" data-status={hostStatus}>
+        {room.game && (
+          <Chip tone="paper">
+            {t("game", { game: th(`games.${room.game}`) })}
+          </Chip>
+        )}
+        <span
+          className="inline-flex items-center gap-2 text-sm font-semibold"
+          data-testid="host-status"
+          data-status={hostStatus}
+        >
           {tconn("host")}
           <ConnBadge status={hostStatus} />
         </span>
@@ -438,8 +616,14 @@ function PlayerLobby({ initial }: { initial: RoomView }) {
           <span className="font-semibold">{tp("cardCta")}</span>
         </Link>
       )}
-      <h2 className="display-text text-2xl">{t("players", { count: formatNumber(room.seats.length, locale) })}</h2>
-      <PlayerList seats={room.seats} tracker={tracker} mySeatId={initial.mySeatId} />
+      <h2 className="display-text text-2xl">
+        {t("players", { count: formatNumber(room.seats.length, locale) })}
+      </h2>
+      <PlayerList
+        seats={room.seats}
+        tracker={tracker}
+        mySeatId={initial.mySeatId}
+      />
       <p className="text-sm text-muted">{tconn("fairPlay")}</p>
     </div>
   );

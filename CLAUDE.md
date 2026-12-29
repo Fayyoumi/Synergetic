@@ -12,7 +12,7 @@ The full product spec is `sahra/docs/SAHRA_SPEC.md`. **The spec wins** over this
 - Party games for Arab gatherings, hosted by **Kassa (كاسة)**, a cheeky cartoon tea glass. Positioning: "العب، نافس، واضحك مع ناسك" / "Play, compete and laugh with your people."
 - MVP for a 30-gathering pilot in Jordan: a TV/laptop **host screen** plus up to **12 phones** joining by QR code or 4-digit code (no download, no account for guests), and **solo** play on one phone.
 - MVP games: Trivia Night (solo and team), Daily challenge, Sudden death, Charades (2 teams), Who among us? (from secret prompts).
-- Phase 2 (don't build, don't block): Who wrote it?, map and picture quizzes, country cup, payments, native apps. Store XP now so leagues can read it later. Mafia was pulled forward at the user's request (Milestone 12).
+- Phase 2 (don't build, don't block): map and picture quizzes, country cup, payments, native apps. Store XP now so leagues can read it later. Mafia was pulled forward at the user's request (Milestone 12).
 - Kassa's moods (set by the host): **family (عيلة)** is the default and kid-safe, **friends (شلة)** is cheeky, **roast (تحفيل)** is opt-in only and needs the host to confirm everyone is 18+. Under-18 players get Family only. In the MVP, Kassa's lines come from `content/kassa.ar.json`, not an AI model.
 
 ## Hard rules
@@ -248,6 +248,12 @@ design-reference/        PNG screenshots of every screen
 - **Rules:** `lib/game/badges.ts` (pure, tested): `first_night` (first group game), `team_mvp` (top individual score in team trivia, ties share, only if someone scored), `charades_winner` (winning team, not on a draw), `title_holder` (got a title in Who among us?), `mind_reader` (right about every hot seat, 2+ real rounds), `truth_seeker` (found the truth every round, 3+ rounds) and `best_faker` (`bestLiar`) in True or made up?, `mafia_survivor` (alive villager on a village win), `mafia_boss` (Mafia win), `list_master` (a whole list in Name them all), `streak_saver` (a thermos saved the streak). Badges never change points.
 - **Server:** every room game's finish builds its `scores` rows with `RoomGameService.scoreRows(entries, extra)`, which adds `first_round` / `first_night` and sorts by the catalog. Solo trivia and Name them all add `soloExtraBadges`.
 - **UI:** the profile shows the whole collection ("N من ١٧"): earned badges on sunflower with a coloured `BadgeMedal`, locked ones dashed with the hint.
+
+**Who wrote it? (مين كتبها؟, Milestone 19, Phase 2 pulled forward).**
+- **Rules:** `lib/game/whoWrote.ts` (pure, tested): `lobby → write_open → guess_open → reveal → … → final`, 3–12 players, 2 approved secret prompts (`prompts`, filtered by mood). In 60 s everyone secretly answers (1–80 characters, text filter; flagged answers are refused). Then up to 6 answers per prompt come up one at a time with no name; in 20 s everyone guesses who wrote it. Right guess +100; the author +50 per wrong guess. Every timed phase has its own `stage` (requests, `timeup` and the `answered` broadcast use it).
+- **Anonymity:** the author's phone learns the card is theirs through the `who_wrote_mine` secret and taps "تمام" (stored as a guess of their own seat), so the TV's "who's done" list never gives them away. The author can skip the card before the reveal (cancelled: no points, no name) or hide it after (text and name hidden, points stand), the "veto my own answer" rule.
+- **Server:** `lib/server/whoWroteGame.ts` via `RoomGameService`; phones post to `POST /api/rooms/[code]/who-wrote` `{ action: "write" | "guess" | "veto", stage, … }`. Answers in `who_wrote_entries`, guesses in `who_wrote_guesses` (`20270105000000_who_wrote.sql`, no client access); both are deleted when the game ends, and the stored final state keeps no answer text. Badge `poker_face` (fooled the most).
+- **UI:** `components/whoWrote/*` (TV: prompt, card, who's done with connection badges, the reveal with who guessed whom and Kassa's line, standings and the poker face; phones: write form, guess buttons, the author's keep / skip card, results).
 
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.

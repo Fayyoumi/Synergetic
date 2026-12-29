@@ -6,6 +6,7 @@ import type { KnowMeState } from "./knowMe";
 import type { MafiaState } from "./mafia";
 import { mafiaFinal } from "./mafia";
 import type { WhoState } from "./whoAmongUs";
+import { pokerFace, type WhoWroteState } from "./whoWrote";
 
 /**
  * Badges beyond the MVP set (Milestone 18). Pure. Each game's finish adds the badges a
@@ -64,6 +65,14 @@ export function bluffBadges(state: BluffState): PerSeat {
   const liar = bestLiar(state);
   if (liar) add(out, liar.seatId, "best_faker");
   if (state.results.length >= 3) for (const seat of state.players) if (state.results.every((r) => r.truthPickers.includes(seat))) add(out, seat, "truth_seeker");
+  return out;
+}
+
+/** Who wrote it: the author who fooled the most guessers. */
+export function whoWroteBadges(state: Pick<WhoWroteState, "results" | "players">): PerSeat {
+  const out: PerSeat = {};
+  const best = pokerFace(state);
+  if (best) add(out, best.seatId, "poker_face");
   return out;
 }
 

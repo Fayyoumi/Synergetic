@@ -61,7 +61,7 @@ test("drafts never play; names are checked loosely; all twelve earn the bonus", 
 
   // The profile's collection: first game + list master earned, the rest locked with how to earn them.
   await page.goto("/profile");
-  await expect(page.getByTestId("badges-count")).toHaveText("٢ من ١٧");
+  await expect(page.getByTestId("badges-count")).toHaveText("٢ من ١٨");
   await expect(page.getByTestId("badge-list_master")).toHaveAttribute("data-earned", "true");
   await expect(page.getByTestId("badge-first_round")).toHaveAttribute("data-earned", "true");
   await expect(page.getByTestId("badge-mafia_boss")).toHaveAttribute("data-earned", "false");

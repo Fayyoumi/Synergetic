@@ -38,6 +38,13 @@ export function useRoomGame(code: string) {
         if (g.phase === "pick_open" && index === g.index * 2 + 1 && !g.picked.includes(seatId)) return { ...g, picked: [...g.picked, seatId] };
         return g;
       }
+      if (g?.kind === "who_wrote") {
+        // The index is the stage: one per timed phase.
+        if (index !== g.stage) return g;
+        if (g.phase === "write_open" && !g.written.includes(seatId)) return { ...g, written: [...g.written, seatId] };
+        if (g.phase === "guess_open" && !g.done.includes(seatId)) return { ...g, done: [...g.done, seatId] };
+        return g;
+      }
       if (g?.kind === "know_me") {
         if (g.phase !== "answer_open" || g.index !== index || g.picked.includes(seatId)) return g;
         return { ...g, picked: [...g.picked, seatId] };

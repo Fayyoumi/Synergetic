@@ -7,12 +7,13 @@ import type { RoomGame } from "@/lib/rooms/api";
 import { roomsApi } from "@/lib/rooms/client";
 import { GameArt } from "./GameArt";
 
-const GAMES: { game: RoomGame; key: "teamTrivia" | "charades" | "whoAmongUs" | "mafia" | "knowMe" | "bluff"; tone: string }[] = [
+const GAMES: { game: RoomGame; key: "teamTrivia" | "charades" | "whoAmongUs" | "mafia" | "knowMe" | "bluff" | "whoWrote"; tone: string }[] = [
   { game: "trivia_team", key: "teamTrivia", tone: "bg-sunflower text-ink" },
   { game: "charades", key: "charades", tone: "bg-tomato text-cream" },
   { game: "who_among_us", key: "whoAmongUs", tone: "bg-chair text-ink" },
   { game: "know_me", key: "knowMe", tone: "bg-paper text-ink" },
   { game: "bluff", key: "bluff", tone: "bg-sunflower text-ink" },
+  { game: "who_wrote", key: "whoWrote", tone: "bg-tomato text-cream" },
   { game: "mafia", key: "mafia", tone: "bg-ink text-cream" },
 ];
 

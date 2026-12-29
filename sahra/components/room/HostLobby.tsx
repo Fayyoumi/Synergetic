@@ -16,7 +16,13 @@ import { Button, ButtonLink, SpeechBubble } from "@/components/ui";
 import { WeddingLights } from "@/components/WeddingLights";
 import { formatNumber, roomCode } from "@/lib/i18n/digits";
 import { useRoomChannel } from "@/lib/realtime/useRoomChannel";
-import { ROOM_GAMES, type RoomErrorCode, type RoomGame, type RoomMood, type RoomView } from "@/lib/rooms/api";
+import {
+  ROOM_GAMES,
+  type RoomErrorCode,
+  type RoomGame,
+  type RoomMood,
+  type RoomView,
+} from "@/lib/rooms/api";
 import { MoodPicker } from "./MoodPicker";
 import { HostNightSummary } from "./NightSummary";
 import { HostTrivia } from "@/components/trivia/HostTrivia";
@@ -25,6 +31,7 @@ import { HostWho } from "@/components/who/HostWho";
 import { HostMafia } from "@/components/mafia/HostMafia";
 import { HostKnowMe } from "@/components/knowme/HostKnowMe";
 import { HostBluff } from "@/components/bluff/HostBluff";
+import { HostWhoWrote } from "@/components/whoWrote/HostWhoWrote";
 import type { GameErrorCode } from "@/lib/rooms/game";
 import { gameApi } from "@/lib/rooms/client";
 import { useRoomGame } from "@/lib/rooms/useRoomGame";
@@ -49,13 +56,16 @@ export function HostLobby({ code }: { code: string }) {
   const [busy, setBusy] = useState(false);
   const [gameError, setGameError] = useState<GameErrorCode | null>(null);
   const [count, setCount] = useState<5 | 10 | 15>(10);
-  const [difficulty, setDifficulty] = useState<"easy" | "mixed" | "hard">("mixed");
+  const [difficulty, setDifficulty] = useState<"easy" | "mixed" | "hard">(
+    "mixed",
+  );
   const { game, setGame, onAnswered, offset, refresh } = useRoomGame(code);
   const tt = useTranslations("teams");
   const ts = useTranslations("setup");
   const tmf = useTranslations("mafia");
   const tkm = useTranslations("knowMe");
   const tbl = useTranslations("bluff");
+  const tww = useTranslations("whoWrote");
 
   useEffect(() => {
     let alive = true;
@@ -65,7 +75,11 @@ export function HostLobby({ code }: { code: string }) {
       else setError(r.error);
     });
     const url = `${window.location.origin}/join/${code}`;
-    void QRCode.toString(url, { type: "svg", margin: 1, color: { dark: "#2B1B17", light: "#FFFFFF" } }).then((svg) => {
+    void QRCode.toString(url, {
+      type: "svg",
+      margin: 1,
+      color: { dark: "#2B1B17", light: "#FFFFFF" },
+    }).then((svg) => {
       if (!alive) return;
       setQr(svg);
       setJoinUrl(url);
@@ -85,7 +99,11 @@ export function HostLobby({ code }: { code: string }) {
   }, [seatCount]);
 
   const seatIds = useMemo(() => room?.seats.map((s) => s.id) ?? [], [room]);
-  const onRoom = useCallback((r: Omit<RoomView, "role" | "mySeatId">) => setRoom((prev) => (prev ? { ...prev, ...r } : prev)), []);
+  const onRoom = useCallback(
+    (r: Omit<RoomView, "role" | "mySeatId">) =>
+      setRoom((prev) => (prev ? { ...prev, ...r } : prev)),
+    [],
+  );
   const floaters = useFloaters();
   const shop = useShop();
   const lights = shop?.equipped.theme === "theme_gold" ? "gold" : "classic";
@@ -112,7 +130,8 @@ export function HostLobby({ code }: { code: string }) {
     const r = await gameApi.command(code, cmd);
     setBusy(false);
     if (r.ok) setGame(r.game);
-    else if (r.error !== "too_early" && r.error !== "conflict") setGameError(r.error);
+    else if (r.error !== "too_early" && r.error !== "conflict")
+      setGameError(r.error);
     return r;
   };
 
@@ -131,11 +150,21 @@ export function HostLobby({ code }: { code: string }) {
     setMoodError(null);
     const r = await act({ action: "mood", mood, roastConfirmed });
     if (!r.ok) {
-      setMoodError(r.error === "roast_unconfirmed" ? tm("roastNeedsConfirm") : r.error === "minor_seated" ? tm("minorSeated") : null);
+      setMoodError(
+        r.error === "roast_unconfirmed"
+          ? tm("roastNeedsConfirm")
+          : r.error === "minor_seated"
+            ? tm("minorSeated")
+            : null,
+      );
     }
   };
 
-  if (error === "not_host" || room?.role === "player" || room?.role === "visitor") {
+  if (
+    error === "not_host" ||
+    room?.role === "player" ||
+    room?.role === "visitor"
+  ) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-6 p-10 text-center">
         <Kassa mood="shocked" size={160} label={tc("kassa")} />
@@ -150,14 +179,21 @@ export function HostLobby({ code }: { code: string }) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-6 p-10 text-center">
         <Kassa mood="sad" size={160} label={tc("kassa")} />
-        <p className="display-text text-4xl">{tj(`errors.${error === "ended" || error === "not_found" ? error : "generic"}`)}</p>
+        <p className="display-text text-4xl">
+          {tj(
+            `errors.${error === "ended" || error === "not_found" ? error : "generic"}`,
+          )}
+        </p>
         <ButtonLink href="/play/group" tone="sunflower" size="lg">
           {tc("back")}
         </ButtonLink>
       </div>
     );
   }
-  if (!room) return <p className="p-10 text-center text-2xl text-muted">{tc("loading")}</p>;
+  if (!room)
+    return (
+      <p className="p-10 text-center text-2xl text-muted">{tc("loading")}</p>
+    );
 
   if (room.status === "ended") return <HostNightSummary code={room.code} />;
 
@@ -166,15 +202,35 @@ export function HostLobby({ code }: { code: string }) {
       <div className="flex min-h-screen flex-col">
         <WeddingLights variant="wide" palette={lights} />
         <ConnToasts tracker={tracker} seats={room.seats} large />
-        <EmoteLayer floaters={floaters.floaters} seats={room.seats} variant="tv" />
+        <EmoteLayer
+          floaters={floaters.floaters}
+          seats={room.seats}
+          variant="tv"
+        />
         <div className="flex items-center gap-4 px-10">
           <div className="flex-1">
             <SelfConnBanner state={channelState} />
           </div>
-          <HostEmotesToggle enabled={room.emotesEnabled} onChange={(enabled) => void act({ action: "emotes", enabled })} />
+          <HostEmotesToggle
+            enabled={room.emotesEnabled}
+            onChange={(enabled) => void act({ action: "emotes", enabled })}
+          />
           <SoundToggle large />
         </div>
-        {game.kind === "bluff" ? (
+        {game.kind === "who_wrote" ? (
+          <HostWhoWrote
+            game={game}
+            seats={room.seats}
+            tracker={tracker}
+            offset={offset}
+            busy={busy}
+            onCommand={(action) => void command({ action })}
+            onTimeUp={() =>
+              void command({ action: "timeup", index: game.stage })
+            }
+            onEnd={() => void act({ action: "end" })}
+          />
+        ) : game.kind === "bluff" ? (
           <HostBluff
             game={game}
             seats={room.seats}
@@ -182,7 +238,9 @@ export function HostLobby({ code }: { code: string }) {
             offset={offset}
             busy={busy}
             onCommand={(action) => void command({ action })}
-            onTimeUp={() => void command({ action: "timeup", index: game.index })}
+            onTimeUp={() =>
+              void command({ action: "timeup", index: game.index })
+            }
             onEnd={() => void act({ action: "end" })}
           />
         ) : game.kind === "know_me" ? (
@@ -193,7 +251,9 @@ export function HostLobby({ code }: { code: string }) {
             offset={offset}
             busy={busy}
             onCommand={(action) => void command({ action })}
-            onTimeUp={() => void command({ action: "timeup", index: game.index })}
+            onTimeUp={() =>
+              void command({ action: "timeup", index: game.index })
+            }
             onEnd={() => void act({ action: "end" })}
           />
         ) : game.kind === "mafia" ? (
@@ -204,7 +264,9 @@ export function HostLobby({ code }: { code: string }) {
             offset={offset}
             busy={busy}
             onCommand={(action) => void command({ action })}
-            onTimeUp={() => void command({ action: "timeup", index: game.round })}
+            onTimeUp={() =>
+              void command({ action: "timeup", index: game.round })
+            }
             onEnd={() => void act({ action: "end" })}
           />
         ) : game.kind === "who_among_us" ? (
@@ -216,7 +278,9 @@ export function HostLobby({ code }: { code: string }) {
             offset={offset}
             busy={busy}
             onCommand={(action) => void command({ action })}
-            onTimeUp={() => void command({ action: "timeup", index: game.index })}
+            onTimeUp={() =>
+              void command({ action: "timeup", index: game.index })
+            }
             onEnd={() => void act({ action: "end" })}
           />
         ) : game.kind === "charades" ? (
@@ -228,7 +292,9 @@ export function HostLobby({ code }: { code: string }) {
             offset={offset}
             busy={busy}
             onCommand={(action) => void command({ action })}
-            onTimeUp={() => void command({ action: "timeup", index: game.turn })}
+            onTimeUp={() =>
+              void command({ action: "timeup", index: game.turn })
+            }
             onEnd={() => void act({ action: "end" })}
           />
         ) : (
@@ -240,7 +306,9 @@ export function HostLobby({ code }: { code: string }) {
             offset={offset}
             busy={busy}
             onAdvance={() => void command({ action: "advance" })}
-            onTimeUp={() => void command({ action: "timeup", index: game.index })}
+            onTimeUp={() =>
+              void command({ action: "timeup", index: game.index })
+            }
             onLobby={() => void command({ action: "lobby" })}
             onEnd={() => void act({ action: "end" })}
           />
@@ -255,14 +323,23 @@ export function HostLobby({ code }: { code: string }) {
   const canStart =
     (teamGame && room.seats.length >= 2) ||
     (room.game === "who_among_us" && room.seats.length >= 3) ||
-    (room.game === "mafia" && room.seats.length >= 5 && room.seats.length <= 12) ||
-    ((room.game === "know_me" || room.game === "bluff") && room.seats.length >= 3);
+    (room.game === "mafia" &&
+      room.seats.length >= 5 &&
+      room.seats.length <= 12) ||
+    ((room.game === "know_me" ||
+      room.game === "bluff" ||
+      room.game === "who_wrote") &&
+      room.seats.length >= 3);
 
   return (
     <div className="flex min-h-screen flex-col">
       <WeddingLights variant="wide" palette={lights} />
       <ConnToasts tracker={tracker} seats={room.seats} large />
-      <EmoteLayer floaters={floaters.floaters} seats={room.seats} variant="tv" />
+      <EmoteLayer
+        floaters={floaters.floaters}
+        seats={room.seats}
+        variant="tv"
+      />
       <div className="grid flex-1 grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 px-10 pb-8">
         {/* Join panel */}
         <section className="flex flex-col items-center gap-4 rounded-[28px] ink-border-thick bg-paper p-8 text-center">
@@ -278,22 +355,35 @@ export function HostLobby({ code }: { code: string }) {
             dir="ltr"
             lang="en"
             className="display-text text-8xl tracking-[0.2em] text-tomato"
-            aria-label={t("codeAria", { code: displayCode.split("").join(" ") })}
+            aria-label={t("codeAria", {
+              code: displayCode.split("").join(" "),
+            })}
             data-testid="room-code"
           >
             {displayCode}
           </p>
           <p className="text-lg text-muted" dir="auto">
-            {t("orGoTo", { url: joinUrl.replace(/^https?:\/\//, "").replace(/\/join\/\d+$/, "/join") })}
+            {t("orGoTo", {
+              url: joinUrl
+                .replace(/^https?:\/\//, "")
+                .replace(/\/join\/\d+$/, "/join"),
+            })}
           </p>
         </section>
 
         {/* Room panel */}
         <section className="flex min-w-0 flex-col gap-6">
           <div className="flex items-end gap-4">
-            <Kassa mood="cheeky" size={130} label={tc("kassa")} className="shrink-0" />
+            <Kassa
+              mood="cheeky"
+              size={130}
+              label={tc("kassa")}
+              className="shrink-0"
+            />
             <SpeechBubble className="text-2xl">
-              {say("lobby_welcome", room.mood, room.seats.length, { name: room.seats[room.seats.length - 1]?.name })}
+              {say("lobby_welcome", room.mood, room.seats.length, {
+                name: room.seats[room.seats.length - 1]?.name,
+              })}
             </SpeechBubble>
           </div>
           <div className="flex items-center gap-4">
@@ -305,7 +395,9 @@ export function HostLobby({ code }: { code: string }) {
 
           <div className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-4">
-              <h2 className="display-text text-4xl">{t("players", { count: playerCount })}</h2>
+              <h2 className="display-text text-4xl">
+                {t("players", { count: playerCount })}
+              </h2>
               <p className="text-lg text-muted">{tconn("fairPlay")}</p>
             </div>
             {room.seats.length ? (
@@ -323,11 +415,19 @@ export function HostLobby({ code }: { code: string }) {
                           data-testid={`team-toggle-${s.name}`}
                           aria-label={`${t("teamTap")}: ${s.name}`}
                           onClick={async () => {
-                            await command({ action: "team", seatId: s.id, team: s.team === 1 ? 2 : 1 });
+                            await command({
+                              action: "team",
+                              seatId: s.id,
+                              team: s.team === 1 ? 2 : 1,
+                            });
                             await refreshRoom();
                           }}
                           className={`min-h-11 rounded-full ink-border px-3 text-lg font-bold ${
-                            s.team === 1 ? "bg-tomato text-cream" : s.team === 2 ? "bg-chair text-ink" : "bg-cream text-muted"
+                            s.team === 1
+                              ? "bg-tomato text-cream"
+                              : s.team === 2
+                                ? "bg-chair text-ink"
+                                : "bg-cream text-muted"
                           }`}
                         >
                           {s.team ? tt(`short${s.team}`) : "?"}
@@ -337,7 +437,9 @@ export function HostLobby({ code }: { code: string }) {
                 }
               />
             ) : (
-              <p className="rounded-[20px] ink-border bg-paper p-6 text-2xl">{tl("noPlayers")}</p>
+              <p className="rounded-[20px] ink-border bg-paper p-6 text-2xl">
+                {tl("noPlayers")}
+              </p>
             )}
           </div>
 
@@ -352,7 +454,9 @@ export function HostLobby({ code }: { code: string }) {
                   aria-checked={room.game === g}
                   onClick={() => void act({ action: "game", game: g })}
                   className={`display-text min-h-16 rounded-[20px] px-3 text-2xl ${
-                    room.game === g ? "bg-sunflower ink-border-thick" : "bg-paper ink-border"
+                    room.game === g
+                      ? "bg-sunflower ink-border-thick"
+                      : "bg-paper ink-border"
                   }`}
                 >
                   {t(`games.${g}`)}
@@ -365,35 +469,46 @@ export function HostLobby({ code }: { code: string }) {
             <h2 className="display-text text-3xl">{t("chooseMood")}</h2>
             <MoodPicker mood={room.mood} onChange={onMood} error={moodError} />
             <div>
-              <HostEmotesToggle enabled={room.emotesEnabled} onChange={(enabled) => void act({ action: "emotes", enabled })} />
+              <HostEmotesToggle
+                enabled={room.emotesEnabled}
+                onChange={(enabled) => void act({ action: "emotes", enabled })}
+              />
             </div>
           </div>
 
           {teamGame && (
             <div className="flex flex-wrap items-center gap-3">
               <span className="display-text text-2xl">{t("settings")}</span>
-              {room.game === "trivia_team" && ([5, 10, 15] as const).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={count === n}
-                  onClick={() => setCount(n)}
-                  className={`min-h-11 rounded-full px-4 text-lg font-bold ${count === n ? "bg-sunflower ink-border-thick" : "bg-paper ink-border"}`}
-                >
-                  {t("count", { count: formatNumber(n, locale) })}
-                </button>
-              ))}
-              {room.game === "trivia_team" && (["easy", "mixed", "hard"] as const).map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  aria-pressed={difficulty === d}
-                  onClick={() => setDifficulty(d)}
-                  className={`min-h-11 rounded-full px-4 text-lg font-bold ${difficulty === d ? "bg-sunflower ink-border-thick" : "bg-paper ink-border"}`}
-                >
-                  {ts(d === "easy" ? "diffEasy" : d === "mixed" ? "diffMixed" : "diffHard")}
-                </button>
-              ))}
+              {room.game === "trivia_team" &&
+                ([5, 10, 15] as const).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={count === n}
+                    onClick={() => setCount(n)}
+                    className={`min-h-11 rounded-full px-4 text-lg font-bold ${count === n ? "bg-sunflower ink-border-thick" : "bg-paper ink-border"}`}
+                  >
+                    {t("count", { count: formatNumber(n, locale) })}
+                  </button>
+                ))}
+              {room.game === "trivia_team" &&
+                (["easy", "mixed", "hard"] as const).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-pressed={difficulty === d}
+                    onClick={() => setDifficulty(d)}
+                    className={`min-h-11 rounded-full px-4 text-lg font-bold ${difficulty === d ? "bg-sunflower ink-border-thick" : "bg-paper ink-border"}`}
+                  >
+                    {ts(
+                      d === "easy"
+                        ? "diffEasy"
+                        : d === "mixed"
+                          ? "diffMixed"
+                          : "diffHard",
+                    )}
+                  </button>
+                ))}
               <Button
                 tone="paper"
                 size="md"
@@ -408,13 +523,36 @@ export function HostLobby({ code }: { code: string }) {
           )}
           {gameError && (
             <p role="alert" className="text-xl font-bold text-tomato">
-              {room.game === "mafia" && (gameError === "need_players" || gameError === "too_many_players")
+              {room.game === "mafia" &&
+              (gameError === "need_players" || gameError === "too_many_players")
                 ? tmf("host.needFive")
-                : room.game === "bluff" && (gameError === "need_players" || gameError === "no_questions")
-                  ? tbl(gameError === "need_players" ? "needPlayers" : "noQuestions")
-                  : room.game === "know_me" && (gameError === "need_players" || gameError === "no_questions")
-                  ? tkm(gameError === "need_players" ? "needPlayers" : "noQuestions")
-                  : t(`errors.${gameError === "need_two_teams" || gameError === "no_questions" || gameError === "no_words" || gameError === "need_players" || gameError === "no_rounds" ? gameError : "generic"}`)}
+                : room.game === "who_wrote" &&
+                    (gameError === "need_players" ||
+                      gameError === "no_questions")
+                  ? tww(
+                      gameError === "need_players"
+                        ? "needPlayers"
+                        : "noQuestions",
+                    )
+                  : room.game === "bluff" &&
+                      (gameError === "need_players" ||
+                        gameError === "no_questions")
+                    ? tbl(
+                        gameError === "need_players"
+                          ? "needPlayers"
+                          : "noQuestions",
+                      )
+                    : room.game === "know_me" &&
+                        (gameError === "need_players" ||
+                          gameError === "no_questions")
+                      ? tkm(
+                          gameError === "need_players"
+                            ? "needPlayers"
+                            : "noQuestions",
+                        )
+                      : t(
+                          `errors.${gameError === "need_two_teams" || gameError === "no_questions" || gameError === "no_words" || gameError === "need_players" || gameError === "no_rounds" ? gameError : "generic"}`,
+                        )}
             </p>
           )}
 
@@ -424,33 +562,71 @@ export function HostLobby({ code }: { code: string }) {
               size="xl"
               className="flex-1"
               disabled={!canStart || busy}
-              onClick={() => void command({ action: "start", count, difficulty, locale: locale === "en" ? "en" : "ar" })}
+              onClick={() =>
+                void command({
+                  action: "start",
+                  count,
+                  difficulty,
+                  locale: locale === "en" ? "en" : "ar",
+                })
+              }
               data-testid="host-start"
             >
               {t("start")}
             </Button>
             {confirmEnd ? (
               <>
-                <Button tone="ink" size="lg" onClick={() => void act({ action: "end" })}>
+                <Button
+                  tone="ink"
+                  size="lg"
+                  onClick={() => void act({ action: "end" })}
+                >
                   {t("end")}
                 </Button>
-                <Button tone="paper" size="lg" onClick={() => setConfirmEnd(false)}>
+                <Button
+                  tone="paper"
+                  size="lg"
+                  onClick={() => setConfirmEnd(false)}
+                >
                   {tc("cancel")}
                 </Button>
               </>
             ) : (
-              <Button tone="paper" size="lg" onClick={() => setConfirmEnd(true)}>
+              <Button
+                tone="paper"
+                size="lg"
+                onClick={() => setConfirmEnd(true)}
+              >
                 {t("end")}
               </Button>
             )}
           </div>
-          {room.game === "who_among_us" && room.seats.length < 3 && <p className="text-lg text-muted">{t("errors.need_players")}</p>}
-          {room.game === "bluff" && room.seats.length < 3 && <p className="text-lg text-muted">{tbl("needPlayers")}</p>}
+          {room.game === "who_among_us" && room.seats.length < 3 && (
+            <p className="text-lg text-muted">{t("errors.need_players")}</p>
+          )}
+          {room.game === "bluff" && room.seats.length < 3 && (
+            <p className="text-lg text-muted">{tbl("needPlayers")}</p>
+          )}
           {room.game === "bluff" && <p className="text-lg">{tbl("rules")}</p>}
-          {room.game === "know_me" && room.seats.length < 3 && <p className="text-lg text-muted">{tkm("needPlayers")}</p>}
+          {room.game === "who_wrote" && room.seats.length < 3 && (
+            <p className="text-lg text-muted">{tww("needPlayers")}</p>
+          )}
+          {room.game === "who_wrote" && (
+            <p className="text-lg">{tww("rules")}</p>
+          )}
+          {room.game === "know_me" && room.seats.length < 3 && (
+            <p className="text-lg text-muted">{tkm("needPlayers")}</p>
+          )}
           {room.game === "know_me" && <p className="text-lg">{tkm("rules")}</p>}
-          {room.game === "mafia" && (room.seats.length < 5 || room.seats.length > 12) && <p className="text-lg text-muted" data-testid="mafia-need">{tmf("host.needFive")}</p>}
-          {teamGame && room.seats.length < 2 && <p className="text-lg text-muted">{t("needPlayers")}</p>}
+          {room.game === "mafia" &&
+            (room.seats.length < 5 || room.seats.length > 12) && (
+              <p className="text-lg text-muted" data-testid="mafia-need">
+                {tmf("host.needFive")}
+              </p>
+            )}
+          {teamGame && room.seats.length < 2 && (
+            <p className="text-lg text-muted">{t("needPlayers")}</p>
+          )}
         </section>
       </div>
     </div>

@@ -3,7 +3,7 @@
  * Decorative: the card's text names the game.
  */
 
-export type GameArtKind = "trivia" | "daily" | "sudden" | "nameAll" | "teamTrivia" | "charades" | "whoAmongUs" | "mafia" | "knowMe" | "bluff" | "solo" | "group";
+export type GameArtKind = "trivia" | "daily" | "sudden" | "nameAll" | "teamTrivia" | "charades" | "whoAmongUs" | "mafia" | "knowMe" | "bluff" | "whoWrote" | "solo" | "group";
 
 const INK = "#2B1B17";
 const S = { stroke: INK, strokeWidth: 3, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
@@ -93,6 +93,16 @@ const art: Record<GameArtKind, React.ReactNode> = {
       <circle cx="46" cy="44" r="12" fill="#FFC93C" {...S} />
       <path d="M42 40c0-3 2-5 4-5s4 2 4 4c0 3-4 3-4 6" fill="none" {...S} />
       <circle cx="46" cy="50" r="1.5" fill={INK} />
+    </>
+  ),
+  // A folded note with scribbles and a pencil: whose handwriting is it?
+  whoWrote: (
+    <>
+      <path d="M10 12h30l8 8v30H10z" fill="#FFFFFF" {...S} />
+      <path d="M40 12v8h8" fill="none" {...S} />
+      <path d="M17 26c3-3 5 3 8 0s5 3 8 0M17 35c3-3 5 3 8 0" fill="none" {...S} strokeWidth={2.5} />
+      <path d="M36 54l18-18 5 5-18 18-7 2z" fill="#FFC93C" {...S} />
+      <path d="M50 40l5 5" {...S} />
     </>
   ),
   // A hat and a mask.
