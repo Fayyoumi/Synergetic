@@ -6,4 +6,10 @@ export type NightView = {
   players: { seatId: string; name: string; color: string; points: number }[];
   titles: { id: string; seatId: string; name: string; title: string }[];
   mySeatId: string | null;
+  /** The group whose night it was, if any. */
+  group: { id: string; name: string } | null;
+  /** On a group's night: the viewer's own secret answers, which they may keep in the group's memories. */
+  mySecrets: { id: string; prompt: string; answer: string; saved: boolean }[];
 };
+
+export type NightResponse = { ok: true; night: NightView } | { ok: false; error: string };

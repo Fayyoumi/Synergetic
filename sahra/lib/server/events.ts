@@ -22,6 +22,8 @@ export type EventName =
   | "group_created"
   | "group_joined"
   | "gathering_scheduled"
+  | "memory_saved"
+  | "memory_removed"
   | "item_equipped"
   | "order_created"
   | "order_paid"

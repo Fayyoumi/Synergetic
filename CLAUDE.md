@@ -293,6 +293,10 @@ design-reference/        PNG screenshots of every screen
 - `GET/POST /api/groups/[id]/prompts?locale=` → `GroupService.earlyPrompts` / `answerEarly` (members only, text filter, one answer or skip per prompt). Stored in `group_prompt_answers` (`20270111000000_group_prompts.sql`, no client access at all), deleted after 30 days by the nightly purge (`purge_expired_prompt_answers` covers both tables) or when the member leaves the group (trigger).
 - On a group's night, `WhoGame.importEarly` moves the seated members' early answers into the room's `prompt_answers` (only prompts asked tonight, never overwriting a room answer) when "Who among us?" starts, and for a late joiner when their phone loads the prompts; the early rows are then deleted. The TV's progress counts them, so those players are already done.
 
+**Group memories (ذاكرة الجماعة, Milestone 27).**
+- After a group's night, `/night/[code]` shows each member their own secret answers from that room (`NightView.mySecrets`, `MySecrets`); they may keep any of them in the group's memories (`POST /api/rooms/[code]/night` `{ answerId, saved }`: only your own, not skipped, not flagged, and only while you're a member). That sets `prompt_answers.saved_by_group`, which the nightly purge spares. Nobody can keep someone else's answer.
+- The group page lists the memories (prompt, answer, author, date) from the group's rooms, only for authors who are still members. Leaving the group takes your kept answers back out (trigger in `20270112000000_group_memories.sql`), so they return to the 30-day purge. Events `memory_saved`, `memory_removed`.
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

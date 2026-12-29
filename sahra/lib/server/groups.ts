@@ -80,8 +80,27 @@ export class GroupService {
       inviteToken: group.invite_token,
       membersList,
       titles: ((titles ?? []) as unknown as TitleRow[]).map((t) => ({ title: t.title_text, name: t.room_players?.display_name ?? "…", at: t.created_at })),
+      memories: await this.memories(id, rows.map((m) => m.profile_id)),
       nights: nights ?? 0,
     };
+  }
+
+  /** Answers kept by their authors from the group's nights; only authors who are still members. */
+  private async memories(groupId: string, memberIds: string[]): Promise<GroupDetail["memories"]> {
+    const { data: rooms } = await this.db.from("rooms").select("id").eq("group_id", groupId);
+    const roomIds = (rooms ?? []).map((r) => r.id as string);
+    if (!roomIds.length || !memberIds.length) return [];
+    const { data } = await this.db
+      .from("prompt_answers")
+      .select("answer_text, created_at, prompts(text), room_players!inner(display_name, profile_id)")
+      .in("room_id", roomIds)
+      .eq("saved_by_group", true)
+      .eq("flagged", false)
+      .in("room_players.profile_id", memberIds)
+      .order("created_at", { ascending: false })
+      .limit(60);
+    type Row = { answer_text: string; created_at: string; prompts: { text: string } | null; room_players: { display_name: string } };
+    return ((data ?? []) as unknown as Row[]).map((m) => ({ prompt: m.prompts?.text ?? "", answer: m.answer_text, name: m.room_players.display_name, at: m.created_at }));
   }
 
   async invite(token: string): Promise<GroupInvite | null> {

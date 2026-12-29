@@ -263,6 +263,31 @@ export function GroupScreen({ id }: { id: string }) {
         )}
       </section>
 
+      <section aria-labelledby="group-memories" className="flex flex-col gap-3">
+        <h3 id="group-memories" className="display-text text-2xl">
+          {t("memoriesTitle")}
+        </h3>
+        {group && !group.memories.length ? (
+          <p className="text-muted">{t("noMemories")}</p>
+        ) : (
+          <ul className="flex flex-col gap-2" data-testid="group-memories">
+            {group?.memories.map((m, i) => (
+              <li key={i} className="flex flex-col gap-1 rounded-[18px] ink-border bg-paper px-3 py-2">
+                <span className="text-sm text-muted" dir="auto">
+                  {m.prompt}
+                </span>
+                <span className="display-text text-xl" dir="auto">
+                  {m.answer}
+                </span>
+                <span className="text-sm font-semibold">
+                  <span dir="auto">{m.name}</span> · {new Intl.DateTimeFormat(locale === "ar" ? "ar-JO-u-nu-arab" : "en-GB", { timeZone: "Asia/Amman", day: "numeric", month: "long" }).format(new Date(m.at))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       {group && (
         <div className="flex flex-col gap-2">
           <ConfirmButton label={t("leave")} sure={t("confirmLeave")} testId="group-leave" onConfirm={() => void act({ action: "leave", id })} />

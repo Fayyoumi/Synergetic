@@ -123,9 +123,21 @@ test("a group from creation to its first night's title", async ({ browser, page:
   await omar.page.getByTestId("vote-Rana").click();
   await expect(host.getByTestId("host-who")).toHaveAttribute("data-phase", "reveal");
 
+  // After the night, Rana keeps her secret in the group's memories (only she sees it until then).
+  await rana.page.goto(`/night/${code}`);
+  await expect(rana.page.getByTestId("my-secrets")).toContainText("بنام وأنا بحكي");
+  await rana.page.getByTestId("secret-keep").click();
+  await expect(rana.page.getByTestId("my-secrets")).toContainText("محفوظ بذاكرة الجماعة");
+  // Lina isn't in the group: no secrets section for her.
+  await lina.page.goto(`/night/${code}`);
+  await expect(lina.page.getByTestId("night-page")).toBeVisible();
+  await expect(lina.page.getByTestId("my-secrets")).toHaveCount(0);
+
   // The title is in the group's history, for its members.
   await host.goto(groupUrl);
   await expect(host.getByTestId("group-titles")).toContainText("Omar");
+  await expect(host.getByTestId("group-memories")).toContainText("بنام وأنا بحكي");
+  await expect(host.getByTestId("group-memories")).toContainText("Rana");
   await expect(host.getByTestId("group-screen")).toContainText("٣ أعضاء");
   await expect(host.getByTestId("group-screen")).toContainText("سهرة واحدة");
   // Not for people outside it.
@@ -140,6 +152,9 @@ test("a group from creation to its first night's title", async ({ browser, page:
   await rana.page.getByTestId("group-leave-confirm").click();
   await expect(rana.page).toHaveURL(/\/groups$/);
   await expect(rana.page.getByTestId("groups-screen")).toContainText("لسّا ما عندك جماعات");
+  // Her kept secret left with her.
+  await host.reload();
+  await expect(host.getByTestId("group-screen")).toContainText("لسّا ما حدا خلّى سرّ");
 
   // The admin deletes the group.
   await host.goto(groupUrl);

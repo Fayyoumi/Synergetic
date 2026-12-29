@@ -573,7 +573,7 @@
     "title": "Titles of the night",
     "titles": "Titles of the night",
     "noTitles": "No titles tonight.",
-    "gamesPlayed": "{n, plural, one {You played one game} other {You played {count} games}}",
+    "gamesPlayed": "{n, plural, =0 {No games finished yet} one {You played one game} other {You played {count} games}}",
     "scanToShare": "Scan to download the titles",
     "notThere": "This night isn't yours, or doesn't exist."
   },
@@ -1403,6 +1403,13 @@
     "promptsTitle": "Secrets for the next night",
     "promptsBody": "Answer the secret prompts now: they come up in \"Who among us?\" at the group's next night. Nobody sees your answer before then, it's shown only to the people there, and if it isn't used it's deleted after 30 days.",
     "promptsCta": "Answer the secret prompts",
-    "promptsDone": "Your secrets are saved for the group's next night."
+    "promptsDone": "Your secrets are saved for the group's next night.",
+    "secretsTitle": "Your secrets from tonight",
+    "secretsBody": "Only you can see these answers. If you like, keep any of them in {name}'s memories: every member will see it with your name, and it won't be deleted. The rest are deleted after 30 days.",
+    "secretKeep": "Keep it in the group's memories",
+    "secretUnkeep": "Take it out",
+    "secretKept": "Kept in the group's memories",
+    "memoriesTitle": "The group's memories",
+    "noMemories": "No secrets kept yet. After a group night, each person can choose from their own."
   }
 }

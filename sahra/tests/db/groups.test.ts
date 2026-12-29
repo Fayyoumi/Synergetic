@@ -86,4 +86,18 @@ describe.skipIf(!TEST_DATABASE_URL)("database: groups", () => {
     expect((await db.query("select public.purge_expired_prompt_answers() n")).rows[0].n).toBeGreaterThanOrEqual(1);
     expect(await left()).toEqual([]);
   });
+
+  it("leaving the group takes your kept secrets out of its memories", async () => {
+    await db.query("insert into prompts (id, lang, text, status) values ('prompt-0001', 'ar', 'p', 'approved') on conflict do nothing");
+    const g = await group(uid(1));
+    await join(g.id, uid(3));
+    const room = (await db.query("insert into rooms (code, host_profile_id, group_id) values ('4321', $1, $2) returning id", [uid(1), g.id])).rows[0].id;
+    const seat = (await db.query("insert into room_players (room_id, profile_id, display_name) values ($1, $2, 'Sami') returning id", [room, uid(3)])).rows[0].id;
+    const a = (await db.query("insert into prompt_answers (room_id, room_player_id, prompt_id, answer_text, saved_by_group) values ($1, $2, 'prompt-0001', 'سر', true) returning id", [room, seat])).rows[0].id;
+    // Players can't flip it themselves (RLS: no row is visible to update).
+    await as(db, uid(3), () => db.query(`update prompt_answers set saved_by_group = false where id = '${a}'`));
+    expect((await db.query("select saved_by_group from prompt_answers where id = $1", [a])).rows[0].saved_by_group).toBe(true);
+    await db.query("delete from group_members where group_id = $1 and profile_id = $2", [g.id, uid(3)]);
+    expect((await db.query("select saved_by_group from prompt_answers where id = $1", [a])).rows[0].saved_by_group).toBe(false);
+  });
 });

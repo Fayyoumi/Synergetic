@@ -10,11 +10,14 @@ export type GroupSummary = {
 
 export type GroupMember = { id: string; name: string | null; color: string; isOwner: boolean; isMe: boolean };
 export type GroupTitle = { title: string; name: string; at: string };
+/** A secret answer its author chose to keep in the group's memories. */
+export type GroupMemory = { prompt: string; answer: string; name: string; at: string };
 
 export type GroupDetail = GroupSummary & {
   inviteToken: string;
   membersList: GroupMember[];
   titles: GroupTitle[];
+  memories: GroupMemory[];
   nights: number;
 };
 
