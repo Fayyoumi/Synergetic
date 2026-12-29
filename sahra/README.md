@@ -3,7 +3,7 @@
 Arabic-first party games for Arab gatherings, hosted by Kassa the tea glass.
 Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.md` for the full spec.
 
-> Status: Milestone 11: the shop (tokens, sticker packs, frames, Kassa outfits, a TV theme) with a test payment provider, on top of stickers (Milestone 10) and levels, accounts and the new look (Milestone 9). Everything in the MVP is built: solo trivia (classic, daily, sudden death), team trivia, charades and "Who among us?" with secret prompts on a TV plus up to 12 phones; Kassa's lines; sounds; story images; the content admin and the pilot dashboard.
+> Status: Milestones 12–15 added Mafia, weekly leagues, "Do you know me?" and streak freezes. Milestone 11: the shop (tokens, sticker packs, frames, Kassa outfits, a TV theme) with a test payment provider, on top of stickers (Milestone 10) and levels, accounts and the new look (Milestone 9). Everything in the MVP is built: solo trivia (classic, daily, sudden death), team trivia, charades and "Who among us?" with secret prompts on a TV plus up to 12 phones; Kassa's lines; sounds; story images; the content admin and the pilot dashboard.
 
 ## What's in it
 
@@ -30,6 +30,8 @@ Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.
 **Stickers (emotes)**: on a night, every phone has a sticker button in the corner. A sticker pops up on the TV and on everyone's phone with the sender's name. Players can send one every 2 seconds, teasing stickers only appear on Friends or Roast nights, and the host can switch stickers off from the TV.
 
 **Shop** (`/shop`, bottom-nav tab): the game stays free; the shop is optional and cosmetic only. Tokens come free from playing (+25 per level, +5 per daily challenge, +30 per 7-day streak) or from fixed-price token packs (0.99 to 19.99 JOD, tax included). Tokens buy sticker packs, picture frames, Kassa outfits and a gold-lights TV theme. No mystery boxes, no stakes, no cashing out. Paying real money needs a saved account and a birth year showing 18+.
+
+**Thermos (streak freeze):** 50 tokens in the shop, hold up to 2. If you miss a day of your daily streak, a thermos covers it when you come back and the streak carries on. It never changes a score.
 
 Payments: only a **test provider** exists (`PAYMENTS_PROVIDER=test`, set by `npm run db:start` locally): its checkout page says "test mode" and moves no money. It is refused on Vercel production. Without a provider, token packs show "payments coming soon" and free tokens still work. A real provider needs your choice and approval, plus a webhook route that verifies its signature before calling `shop_order_paid`.
 

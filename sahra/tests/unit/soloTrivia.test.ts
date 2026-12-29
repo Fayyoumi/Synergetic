@@ -178,9 +178,9 @@ describe("daily play streak", () => {
     s = nextDayStreak(s, "2026-11-15");
     s = nextDayStreak(s, "2026-11-15"); // same day: no change
     s = nextDayStreak(s, "2026-11-16");
-    expect(s).toEqual({ current: 3, longest: 3, lastPlayedOn: "2026-11-16" });
+    expect(s).toEqual({ current: 3, longest: 3, lastPlayedOn: "2026-11-16", freezesUsed: 0 });
     s = nextDayStreak(s, "2026-11-20");
-    expect(s).toEqual({ current: 1, longest: 3, lastPlayedOn: "2026-11-20" });
+    expect(s).toEqual({ current: 1, longest: 3, lastPlayedOn: "2026-11-20", freezesUsed: 0 });
   });
 
   it("crosses month and year boundaries", () => {

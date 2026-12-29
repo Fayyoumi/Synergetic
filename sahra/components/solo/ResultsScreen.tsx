@@ -126,6 +126,11 @@ export function ResultsScreen({
       </div>
 
       {summary.dayStreak > 0 && <p className="font-semibold">{t("dayStreak", { days: fmt(summary.dayStreak) })}</p>}
+      {(summary.freezesUsed ?? 0) > 0 && (
+        <p className="anim-pop self-start rounded-full ink-border bg-chair px-4 py-1 font-bold text-ink" data-testid="freeze-used">
+          {t("freezeUsed", { count: summary.freezesUsed!, countText: fmt(summary.freezesUsed!) })}
+        </p>
+      )}
       {mode === "daily" && <p className="rounded-[16px] ink-border bg-paper px-4 py-3">{t("dailyDone")}</p>}
 
       <div className="mt-auto grid grid-cols-2 gap-3">

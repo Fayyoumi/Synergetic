@@ -8,6 +8,9 @@ export type ShopState = {
   equipped: Record<EquipSlot, string | null>;
   /** Tokens just added for rewards earned since the last visit (for a celebration). */
   earnedNow: number;
+  /** Streak freezes held, and the most you can hold. */
+  freezes: number;
+  maxFreezes: number;
   /** Whether this player may pay real money, and why not. */
   money: MoneyCheck;
   /** Whether a payment provider is set up at all. */
@@ -23,6 +26,7 @@ export type ShopErrorCode =
   | "unknown_item"
   | "owned"
   | "poor"
+  | "full"
   | "not_owned"
   | "wrong_slot"
   | "payments_off"
@@ -34,6 +38,7 @@ export type ShopErrorCode =
 
 export const shopCommand = z.discriminatedUnion("action", [
   z.object({ action: z.literal("buy"), item: z.string().min(1).max(40) }),
+  z.object({ action: z.literal("buy_freeze") }),
   z.object({ action: z.literal("equip"), slot: z.enum(EQUIP_SLOTS as [EquipSlot, ...EquipSlot[]]), item: z.string().min(1).max(40).nullable() }),
   z.object({ action: z.literal("order"), pack: z.string().min(1).max(40), locale: z.enum(["ar", "en"]) }),
   z.object({ action: z.literal("test_pay"), order: z.uuid(), outcome: z.enum(["paid", "cancelled"]) }),

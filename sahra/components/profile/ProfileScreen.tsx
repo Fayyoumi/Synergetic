@@ -11,6 +11,8 @@ import { formatNumber, toWesternDigits } from "@/lib/i18n/digits";
 import { AVATAR_COLOURS, type ProfilePatch, type ProfileView } from "@/lib/profile/api";
 import { deleteMyData, fetchProfile, patchProfile } from "@/lib/profile/client";
 import { getBrowserSupabase } from "@/lib/supabase/client";
+import { Thermos } from "@/components/shop/Thermos";
+import { Link } from "@/i18n/navigation";
 
 export function ProfileScreen() {
   const t = useTranslations("profile");
@@ -128,6 +130,17 @@ export function ProfileScreen() {
         </div>
       </dl>
       <p className="text-sm text-muted">{t("longestStreak", { days: num(profile?.longestStreak) })}</p>
+      <div className="flex items-center gap-3 rounded-[18px] ink-border bg-paper p-3" data-testid="profile-freezes">
+        <Thermos size={44} />
+        <p className="flex-1 text-sm">
+          {profile && profile.missedDays > 0 && profile.dayStreak > 0
+            ? t("freezeSaving", { count: profile.missedDays, countText: num(profile.missedDays) })
+            : t("freezes", { count: num(profile?.freezes) })}
+        </p>
+        <Link href="/shop" className="text-sm font-bold underline">
+          {t("freezeShop")}
+        </Link>
+      </div>
 
       <section aria-labelledby="badges-h" className="flex flex-col gap-2">
         <h2 id="badges-h" className="display-text text-2xl">

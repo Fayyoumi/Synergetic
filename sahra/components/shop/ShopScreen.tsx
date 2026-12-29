@@ -9,7 +9,8 @@ import { Sticker } from "@/components/emotes/Sticker";
 import { Confetti } from "@/components/fx/Confetti";
 import { Button, ButtonLink, SpeechBubble } from "@/components/ui";
 import { EMOTES } from "@/lib/game/emotes";
-import { ITEM_KINDS, REWARD_TOKENS, SHOP_ITEMS, TOKEN_PACKS, type EquipSlot, type ShopItem } from "@/lib/game/shop";
+import { ITEM_KINDS, REWARD_TOKENS, SHOP_ITEMS, STREAK_FREEZE, TOKEN_PACKS, type EquipSlot, type ShopItem } from "@/lib/game/shop";
+import { Thermos } from "./Thermos";
 import { formatNumber, formatPrice } from "@/lib/i18n/digits";
 import { useProfile } from "@/lib/profile/client";
 import { shopAction, useShop } from "@/lib/shop/client";
@@ -56,7 +57,7 @@ export function ShopScreen() {
   const letter = (me?.displayName || tp("guest")).trim().charAt(0);
   const [note, setNote] = useState<Note>(null);
   const [busy, setBusy] = useState(false);
-  const [pending, setPending] = useState<ShopItem | null>(null);
+  const [pending, setPending] = useState<ShopItem | typeof STREAK_FREEZE | null>(null);
   const [celebrate, setCelebrate] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -64,7 +65,7 @@ export function ShopScreen() {
   const owned = new Set(shop?.owned ?? []);
   const name = (id: string) => t(`items.${id}.name`);
 
-  const ask = (item: ShopItem) => {
+  const ask = (item: ShopItem | typeof STREAK_FREEZE) => {
     setNote(null);
     if (shop && shop.tokens < item.price) {
       setNote({ kind: "warn", text: t("poor") });
@@ -79,12 +80,12 @@ export function ShopScreen() {
     const item = pending;
     dialog.current?.close();
     setBusy(true);
-    const r = await shopAction({ action: "buy", item: item.id });
+    const r = await shopAction(item.id === STREAK_FREEZE.id ? { action: "buy_freeze" } : { action: "buy", item: item.id });
     setBusy(false);
     if (r.ok) {
-      setNote({ kind: "ok", text: t("bought", { name: name(item.id) }) });
+      setNote({ kind: "ok", text: item.id === STREAK_FREEZE.id ? t("freeze.bought") : t("bought", { name: name(item.id) }) });
       setCelebrate((c) => c + 1);
-    } else setNote({ kind: "warn", text: r.error === "poor" ? t("poor") : t("errors.generic") });
+    } else setNote({ kind: "warn", text: r.error === "poor" ? t("poor") : r.error === "full" ? t("freeze.full") : t("errors.generic") });
   };
 
   const equip = async (slot: EquipSlot, item: string | null) => {
@@ -193,6 +194,31 @@ export function ShopScreen() {
         <p className="text-sm text-muted">{t("priceNote")}</p>
       </section>
 
+      {/* The streak freeze (tokens, use-up) */}
+      <section aria-labelledby="freeze-title" className="flex items-center gap-4 rounded-[20px] chunky-card bg-paper p-4" data-testid="item-streak_freeze">
+        <Thermos size={72} />
+        <div className="flex flex-1 flex-col gap-1">
+          <h2 id="freeze-title" className="display-text text-2xl">
+            {name(STREAK_FREEZE.id)}
+          </h2>
+          <p className="text-sm">{t(`items.${STREAK_FREEZE.id}.desc`)}</p>
+          <p className="text-sm font-bold" data-testid="freeze-held">
+            {t("freeze.held", { count: shop ? n(shop.freezes) : "…", max: n(shop?.maxFreezes ?? 2) })}
+          </p>
+        </div>
+        <div className="w-28">
+          {shop && shop.freezes >= shop.maxFreezes ? (
+            <Chip tone="chair" className="justify-center">
+              {t("freeze.fullShort")}
+            </Chip>
+          ) : (
+            <Button tone="paper" size="md" block disabled={busy || !shop} onClick={() => ask(STREAK_FREEZE)} data-testid="buy-streak_freeze" aria-label={`${t("buy")}: ${name(STREAK_FREEZE.id)}, ${t("price", { price: n(STREAK_FREEZE.price) })}`}>
+              <TokenAmount value={n(STREAK_FREEZE.price)} />
+            </Button>
+          )}
+        </div>
+      </section>
+
       {/* Items (tokens) */}
       {ITEM_KINDS.map((kind) => (
         <section key={kind} aria-labelledby={`kind-${kind}`} className="flex flex-col gap-3">
@@ -270,11 +296,11 @@ export function ShopScreen() {
       >
         {pending && (
           <div className="flex flex-col items-center gap-3 text-center">
-            <Preview item={pending} color={color} letter={letter} />
+            {"kind" in pending ? <Preview item={pending} color={color} letter={letter} /> : <Thermos size={80} />}
             <h2 id="confirm-title" className="display-text text-2xl">
               {t("confirmTitle", { name: name(pending.id) })}
             </h2>
-            <p>{t("confirmBody", { price: n(pending.price) })}</p>
+            <p>{"kind" in pending ? t("confirmBody", { price: n(pending.price) }) : t("freeze.confirmBody", { price: n(pending.price) })}</p>
             <div className="flex w-full gap-2">
               <Button tone="sunflower" size="lg" block onClick={() => void buy()} data-testid="confirm-buy" autoFocus>
                 {t("confirm")}

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import blocklist from "@/content/blocklist.json";
 import { createTextFilter } from "@/lib/content/textFilter";
-import { localDate, visibleDayStreak } from "@/lib/game/dayStreak";
+import { localDate, missedDays, visibleDayStreak } from "@/lib/game/dayStreak";
 import { isMinor, profilePatch, type ProfileView } from "@/lib/profile/api";
 import { serverContext } from "@/lib/server/auth";
 import { getServerSupabase } from "@/lib/supabase/server";
@@ -23,7 +23,7 @@ type ProfileRow = {
 async function loadProfile(userId: string): Promise<ProfileView | null> {
   const db = await getServerSupabase(); // as the user: RLS applies
   if (!db) return null;
-  const [{ data: profile }, { data: scores }, { data: auth }, { data: daily }] = await Promise.all([
+  const [{ data: profile }, { data: scores }, { data: auth }, { data: daily }, { data: wallet }] = await Promise.all([
     db
       .from("profiles")
       .select("id, display_name, avatar_color, locale, birth_year, total_xp, current_streak, longest_streak, last_played_on")
@@ -39,9 +39,12 @@ async function loadProfile(userId: string): Promise<ProfileView | null> {
       .eq("settings->>date", localDate(new Date()))
       .not("ended_at", "is", null)
       .limit(1),
+    db.from("wallets").select("streak_freezes").eq("profile_id", userId).maybeSingle<{ streak_freezes: number }>(),
   ]);
   if (!profile) return null;
   const today = localDate(new Date());
+  const streak = { current: profile.current_streak, longest: profile.longest_streak, lastPlayedOn: profile.last_played_on };
+  const freezes = wallet?.streak_freezes ?? 0;
   const badges = [...new Set((scores ?? []).flatMap((s) => (s.badges as string[]) ?? []))];
   return {
     id: profile.id,
@@ -54,10 +57,9 @@ async function loadProfile(userId: string): Promise<ProfileView | null> {
     birthYear: profile.birth_year,
     isMinor: isMinor(profile.birth_year),
     totalXp: profile.total_xp,
-    dayStreak: visibleDayStreak(
-      { current: profile.current_streak, longest: profile.longest_streak, lastPlayedOn: profile.last_played_on },
-      today,
-    ),
+    dayStreak: visibleDayStreak(streak, today, freezes),
+    freezes,
+    missedDays: missedDays(streak, today),
     longestStreak: profile.longest_streak,
     gamesPlayed: scores?.length ?? 0,
     badges,

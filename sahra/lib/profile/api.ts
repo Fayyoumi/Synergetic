@@ -28,6 +28,9 @@ export type ProfileView = {
   isMinor: boolean | null;
   totalXp: number;
   dayStreak: number;
+  /** Streak freezes held, and days missed since the last game (covered by freezes while dayStreak > 0). */
+  freezes: number;
+  missedDays: number;
   longestStreak: number;
   gamesPlayed: number;
   badges: string[];

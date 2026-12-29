@@ -230,7 +230,8 @@
     "shared": "Copy the link and share it",
     "copied": "Copied!",
     "dailyDone": "Today's challenge is done. Come back tomorrow for a new one!",
-    "backToGames": "Other games"
+    "backToGames": "Other games",
+    "freezeUsed": "{count, plural, one {A thermos saved your streak!} other {{countText} thermoses saved your streak!}}"
   },
   "badges": {
     "perfect_round": "Perfect round",
@@ -266,7 +267,10 @@
     "deleteBody": "We'll delete your account, points, answers and secrets. This can't be undone.",
     "deleteConfirm": "Yes, delete everything",
     "deleted": "Your data has been deleted.",
-    "unavailable": "Your profile isn't available right now. Try again soon."
+    "unavailable": "Your profile isn't available right now. Try again soon.",
+    "freezes": "Thermoses to save your streak: {count}",
+    "freezeSaving": "{count, plural, one {You missed a day; a thermos will save your streak when you play today.} other {You missed {countText} days; your thermoses will save your streak when you play today.}}",
+    "freezeShop": "Shop"
   },
   "errors": {
     "unconfigured": "The game isn't connected to its database yet.",
@@ -851,6 +855,10 @@
       "theme_gold": {
         "name": "Gold lights",
         "desc": "Gold lights on the TV screen when you host."
+      },
+      "streak_freeze": {
+        "name": "Thermos",
+        "desc": "Keeps your day streak warm if you miss a day. Used by itself when you come back."
       }
     },
     "errors": {
@@ -867,6 +875,13 @@
       "cancelled": "Order cancelled. Nothing was charged.",
       "back": "Back to the shop",
       "notFound": "We couldn't find this order."
+    },
+    "freeze": {
+      "held": "You have {count} of {max}",
+      "full": "You're holding the most thermoses you can. Use one before buying another.",
+      "fullShort": "Full",
+      "bought": "You got a thermos! Your streak is safe.",
+      "confirmBody": "{price} tokens will be taken. A thermos covers one day you miss, and doesn't change a single point."
     }
   },
   "mafia": {

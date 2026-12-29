@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
 /** "Do you know me?": 1 TV + 3 phones, a full game against a live Supabase. */

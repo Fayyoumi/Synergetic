@@ -152,7 +152,7 @@ export function HostKnowMe({ game, seats, tracker, offset, busy, onCommand, onTi
             <Kassa mood={res.correct.length > 0 ? "laughing" : "shocked"} size={110} />
             <SpeechBubble className="text-3xl">
               <span data-testid="kassa-line">{line}</span>
-              {res.hotPoints > 0 && <span className="ms-3 font-bold text-chair">{t("hotPoints", { points: fmt(res.hotPoints), name: hotName })}</span>}
+              {res.hotPoints > 0 && <span className="ms-3 rounded-full bg-chair px-3 font-bold text-ink">{t("hotPoints", { points: fmt(res.hotPoints), name: hotName })}</span>}
             </SpeechBubble>
           </div>
         )

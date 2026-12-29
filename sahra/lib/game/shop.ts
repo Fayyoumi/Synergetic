@@ -38,6 +38,16 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
   { id: "outfit_cap", kind: "outfit", price: 300 },
   { id: "theme_gold", kind: "theme", price: 500 },
 ];
+/**
+ * The streak freeze ("الترمس"): a use-up item, not a cosmetic. It covers one missed day of
+ * the daily play streak (rules in dayStreak.ts). Fixed price, at most MAX_FREEZES held.
+ */
+export const STREAK_FREEZE = { id: "streak_freeze", price: 50 } as const;
+export type FreezeCheck = "ok" | "full" | "poor";
+export function checkBuyFreeze(held: number, balance: number, max: number): FreezeCheck {
+  if (held >= max) return "full";
+  return balance >= STREAK_FREEZE.price ? "ok" : "poor";
+}
 export const ITEM_KINDS: readonly ItemKind[] = ["stickers", "frame", "outfit", "theme"];
 /** Kinds you wear or use one at a time. Sticker packs are always on once owned. */
 export type EquipSlot = "frame" | "outfit" | "theme";

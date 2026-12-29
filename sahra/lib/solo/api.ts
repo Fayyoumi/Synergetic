@@ -81,6 +81,8 @@ export type SummaryView = {
   xp: number;
   badges: string[];
   dayStreak: number;
+  /** Streak freezes used up to keep the day streak (Milestone 15). */
+  freezesUsed?: number;
 };
 
 export type SoloView = {

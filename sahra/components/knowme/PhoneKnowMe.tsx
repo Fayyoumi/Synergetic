@@ -141,7 +141,7 @@ export function PhoneKnowMe({ game, mySeatId, seats, secret, offset, onPick, onT
           ) : hot ? (
             <p className="display-text text-2xl">{t("knewCount", { count: res.correct.length, countText: fmt(res.correct.length) })}</p>
           ) : res.correct.includes(mySeatId) ? (
-            <p className="display-text text-2xl text-chair" data-testid="knowme-right">
+            <p className="display-text self-start rounded-[16px] ink-border bg-chair px-4 py-1 text-2xl text-ink" data-testid="knowme-right">
               <Confetti />
               {t("youKnew")}
             </p>

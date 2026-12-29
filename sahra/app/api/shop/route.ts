@@ -8,6 +8,7 @@ const STATUS: Partial<Record<ShopErrorCode, number>> = {
   unknown_item: 404,
   not_found: 404,
   owned: 409,
+  full: 409,
   poor: 402,
   not_owned: 403,
   wrong_slot: 400,
@@ -51,7 +52,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, shop: r.value.shop, checkoutUrl: r.value.url });
     }
     const r =
-      cmd.action === "buy" ? await s.shop.buy(cmd.item) : cmd.action === "equip" ? await s.shop.equip(cmd.slot, cmd.item) : await s.shop.testPay(cmd.order, cmd.outcome);
+      cmd.action === "buy"
+        ? await s.shop.buy(cmd.item)
+        : cmd.action === "buy_freeze"
+          ? await s.shop.buyFreeze()
+          : cmd.action === "equip" ? await s.shop.equip(cmd.slot, cmd.item) : await s.shop.testPay(cmd.order, cmd.outcome);
     if (!r.ok) return NextResponse.json(r, { status: STATUS[r.error] ?? 409 });
     return NextResponse.json({ ok: true, shop: r.value });
   } catch (e) {

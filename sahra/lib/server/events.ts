@@ -17,6 +17,7 @@ export type EventName =
   | "room_ended"
   | "tokens_earned"
   | "item_bought"
+  | "streak_frozen"
   | "item_equipped"
   | "order_created"
   | "order_paid"
