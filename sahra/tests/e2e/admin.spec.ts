@@ -187,5 +187,18 @@ test("the pilot dashboard shows the go/no-go numbers", async ({ page }) => {
   await expect(page.getByTestId("pilot-feedback")).toContainText("حلوة كتير");
   await expect(page.getByTestId("pilot-comments")).toContainText("تعليق من التجربة");
   await expect(page.getByTestId("pilot-comments")).toContainText(code);
+
+  // The same numbers as CSV downloads (no names), for Excel or Google Sheets.
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("export-feedback").click()]);
+  expect(download.suggestedFilename()).toMatch(/^sahra-pilot-feedback-\d{4}-\d{2}-\d{2}-to-\d{4}-\d{2}-\d{2}\.csv$/);
+  const csv = readFileSync((await download.path())!, "utf8");
+  expect(csv.startsWith("\uFEFFاليوم,")).toBe(true);
+  expect(csv).toContain(`,${code},حلوة كتير,تعليق من التجربة`);
+  const days = await page.request.get("/api/admin/pilot/export?kind=days&locale=en");
+  expect(days.headers()["content-type"]).toContain("text/csv");
+  expect((await days.text()).split("\r\n")[0]).toBe("\uFEFFDay,Rooms,Average players per room,Average night length (min),Replay rate,Share rate");
+  const rooms = await (await page.request.get("/api/admin/pilot/export?kind=rooms")).text();
+  expect(rooms).toContain(`${code},`);
+  expect((await page.request.get("/api/admin/pilot/export?kind=nope")).status()).toBe(400);
   await db.from("rooms").delete().eq("id", room!.id);
 });

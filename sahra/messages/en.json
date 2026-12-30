@@ -696,7 +696,14 @@
     "feedbackMeh": "Not great",
     "feedbackGreatRate": "Share of “Loved it”",
     "feedbackComments": "Latest comments (no names)",
-    "feedbackNone": "No ratings in this period yet."
+    "feedbackNone": "No ratings in this period yet.",
+    "exportTitle": "Download the numbers (CSV)",
+    "exportDays": "Per day",
+    "exportRooms": "Per room",
+    "exportFeedback": "Night ratings",
+    "exportHint": "Opens in Excel or Google Sheets. No names.",
+    "exportRating": "Rating",
+    "exportComment": "Comment"
   },
   "sound": {
     "mute": "Mute sound",

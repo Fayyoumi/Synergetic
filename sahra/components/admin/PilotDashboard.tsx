@@ -92,6 +92,28 @@ export function PilotDashboard() {
         </Button>
       </div>
 
+      <div className="flex flex-wrap items-center gap-2" data-testid="pilot-export">
+        <span className="font-bold">{t("exportTitle")}</span>
+        {(["days", "rooms", "feedback"] as const).map((kind) => {
+          const q = new URLSearchParams({ kind, locale });
+          if (from) q.set("from", from);
+          if (to) q.set("to", to);
+          const label = { days: t("exportDays"), rooms: t("exportRooms"), feedback: t("exportFeedback") }[kind];
+          return (
+            <a
+              key={kind}
+              href={`/api/admin/pilot/export?${q}`}
+              download
+              className="chunky inline-flex min-h-11 items-center rounded-[14px] ink-border bg-paper px-4 font-bold"
+              data-testid={`export-${kind}`}
+            >
+              {label}
+            </a>
+          );
+        })}
+        <span className="text-sm text-muted">{t("exportHint")}</span>
+      </div>
+
       {m && (
         <>
           <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">

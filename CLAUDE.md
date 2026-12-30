@@ -322,6 +322,11 @@ design-reference/        PNG screenshots of every screen
 - `RoomGameService.memberRole` treats the paired phone as `host` for game commands, so it can do exactly what the TV's host screen can. Mood, removing players, groups and ending the night stay host-only (`hostAction` still checks `host_profile_id`). `RoomView.remotePaired`; the paired phone's role is `remote`.
 - `/remote/[code]` (`components/remote/RemoteScreen.tsx`) drops the code from the address after pairing, follows the game by polling `GET /game` every 1.5 s while visible, and shows only the buttons the TV would show (`remoteActions(kind, phase)` in `lib/game/remote.ts`, pure, tested): start, next (`advance`), start the turn (charades), back to the lobby. Test: `tests/e2e/remote.spec.ts`.
 
+**Pilot export (Milestone 33).**
+- `/admin/pilot` has three CSV downloads for the chosen dates (`pilot-export`; `export-days`, `export-rooms`, `export-feedback`): `GET /api/admin/pilot/export?kind=days|rooms|feedback&from&to&locale` (admins only; 400 for an unknown kind or bad dates). Column names follow the locale (`admin.*` messages); numbers stay in Western digits so spreadsheets can sum them.
+- `lib/admin/csv.ts` (pure, tested): RFC 4180 quoting, CRLF, a UTF-8 BOM (Excel shows Arabic correctly), and text that starts like a formula (`= + - @`) gets a leading apostrophe, so a player's comment can never run in a spreadsheet.
+- Feedback rows: Amman day, room code, rating label, comment (blank when flagged). No names or ids of people in any export. The dashboard and the export share `lib/server/pilot.ts` (`pilotRange`, `pilotMetrics`, `pilotFeedback`).
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

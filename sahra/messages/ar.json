@@ -696,7 +696,14 @@
     "feedbackMeh": "مش زابطة",
     "feedbackGreatRate": "نسبة «حلوة كتير»",
     "feedbackComments": "آخر التعليقات (بدون أسماء)",
-    "feedbackNone": "لسّا ما في آراء بهالفترة."
+    "feedbackNone": "لسّا ما في آراء بهالفترة.",
+    "exportTitle": "تنزيل الأرقام (CSV)",
+    "exportDays": "لكل يوم",
+    "exportRooms": "لكل غرفة",
+    "exportFeedback": "تقييمات السهرات",
+    "exportHint": "بتنفتح بإكسل أو جداول جوجل. بدون أسماء.",
+    "exportRating": "التقييم",
+    "exportComment": "التعليق"
   },
   "sound": {
     "mute": "اكتم الصوت",
