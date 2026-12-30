@@ -242,3 +242,10 @@ export function writeXlsx(sheets: { name: string; rows: Cell[][]; widths?: numbe
   ];
   return zip(entries);
 }
+
+/** The sheet with this name (case and spaces ignored), as records, if it has the given headers. */
+export function sheetByName(sheets: Sheet[], name: string, mustHave: string[]): Record<string, string>[] | null {
+  const norm = (x: string) => x.trim().toLowerCase().replace(/\s+/g, " ");
+  const sheet = sheets.find((s) => norm(s.name) === norm(name));
+  return sheet ? sheetRecords([sheet], mustHave) : null;
+}

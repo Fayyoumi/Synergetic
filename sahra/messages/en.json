@@ -730,11 +730,14 @@
         "kassa": "Kassa's lines"
       }
     },
-    "xlsxHelp": "Edit the questions in Excel: download the file, change the questions, choices, the correct letter or the source, then upload it here (type: questions, format: Excel). Approved questions need a source.",
-    "xlsxDownload": "Download the questions (Excel)",
+    "xlsxHelp": "Edit the content in Excel: download the file (one sheet per type: questions, charades words, traits, secret prompts, Do you know me?, facts, lists), change what you need and upload it here as Excel. Each sheet is read on its own and every row is checked. Approved questions, facts and lists need a source.",
+    "xlsxDownload": "Questions only",
     "xlsxPick": "Choose an Excel file above",
     "xlsxChosen": "File: {name}",
-    "xlsxLabel": "Chosen Excel file"
+    "xlsxLabel": "Chosen Excel file",
+    "xlsxDownloadAll": "Download all content (Excel)",
+    "sheetResult": "{imported} uploaded, {errors} with problems",
+    "xlsxKindNote": "An Excel file uploads every sheet in it, whatever type is chosen."
   },
   "sound": {
     "mute": "Mute sound",

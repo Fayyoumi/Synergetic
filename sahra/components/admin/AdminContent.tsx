@@ -390,6 +390,12 @@ function Reports() {
   );
 }
 
+type UploadResult = {
+  imported: number;
+  errors: { row: number; message: string; sheet?: string }[];
+  sheets?: { kind: UploadKind; sheet: string; imported: number; errors: number }[];
+};
+
 function Upload() {
   const t = useTranslations("admin");
   const locale = useLocale();
@@ -397,7 +403,7 @@ function Upload() {
   const [format, setFormat] = useState<"json" | "csv" | "xlsx">("json");
   const [fileName, setFileName] = useState<string | null>(null);
   const [text, setText] = useState("");
-  const [result, setResult] = useState<{ imported: number; errors: { row: number; message: string }[] } | null>(null);
+  const [result, setResult] = useState<UploadResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   return (
     <Card className="flex flex-col gap-3">
@@ -405,7 +411,10 @@ function Upload() {
       <p className="text-sm text-muted">{t("uploadHelp")}</p>
       <div className="flex flex-wrap items-center gap-3 rounded-[16px] ink-border bg-cream p-3">
         <p className="text-sm">{t("xlsxHelp")}</p>
-        <a href="/api/admin/questions/sheet" download className="inline-flex min-h-11 items-center rounded-full ink-border bg-sunflower px-4 font-bold" data-testid="questions-xlsx">
+        <a href="/api/admin/content/sheet" download className="inline-flex min-h-11 items-center rounded-full ink-border bg-sunflower px-4 font-bold" data-testid="content-xlsx">
+          {t("xlsxDownloadAll")}
+        </a>
+        <a href="/api/admin/questions/sheet" download className="inline-flex min-h-11 items-center rounded-full ink-border bg-paper px-4 font-bold" data-testid="questions-xlsx">
           {t("xlsxDownload")}
         </a>
       </div>
@@ -419,11 +428,7 @@ function Upload() {
             value={kind}
             onChange={(e) => {
               setKind(e.target.value as UploadKind);
-              if (e.target.value !== "questions" && format === "xlsx") {
-                setFormat("json");
-                setText("");
-                setFileName(null);
-              }
+
             }} className="min-h-11 rounded-[12px] ink-border bg-cream px-3" data-testid="upload-kind">
             {UPLOAD_KINDS.map((k) => (
               <option key={k} value={k}>
@@ -437,7 +442,7 @@ function Upload() {
           <select value={format} onChange={(e) => setFormat(e.target.value as "json" | "csv" | "xlsx")} className="min-h-11 rounded-[12px] ink-border bg-cream px-3" data-testid="upload-format">
             <option value="json">JSON</option>
             <option value="csv">CSV</option>
-            {kind === "questions" && <option value="xlsx">Excel (.xlsx)</option>}
+            <option value="xlsx">Excel (.xlsx)</option>
           </select>
         </label>
         <label className="flex flex-col gap-1 font-bold">
@@ -455,7 +460,6 @@ function Upload() {
                 for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
                 setText(btoa(bin));
                 setFormat("xlsx");
-                setKind("questions");
                 setFileName(f.name);
                 return;
               }
@@ -472,8 +476,9 @@ function Upload() {
       <label className="flex flex-col gap-1 font-bold">
         {format === "xlsx" ? t("xlsxLabel") : t("paste")}
         {format === "xlsx" ? (
-          <span className="rounded-[12px] ink-border bg-cream p-3 font-normal" data-testid="upload-xlsx-name">
-            {fileName ? t("xlsxChosen", { name: fileName }) : t("xlsxPick")}
+          <span className="flex flex-col gap-1 rounded-[12px] ink-border bg-cream p-3 font-normal" data-testid="upload-xlsx-name">
+            <span>{fileName ? t("xlsxChosen", { name: fileName }) : t("xlsxPick")}</span>
+            <span className="text-sm text-muted">{t("xlsxKindNote")}</span>
           </span>
         ) : (
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} dir="auto" className="rounded-[12px] ink-border bg-cream p-3 font-mono text-sm" data-testid="upload-text" />
@@ -488,10 +493,10 @@ function Upload() {
         onClick={async () => {
           setError(null);
           setResult(null);
-          const r = await json<{ ok: boolean; imported: number; errors: { row: number; message: string }[]; error?: string }>(
+          const r = await json<UploadResult & { ok: boolean; error?: string }>(
             fetch("/api/admin/upload", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, format, text }) }),
           );
-          if (r.ok) setResult({ imported: r.imported, errors: r.errors });
+          if (r.ok) setResult({ imported: r.imported, errors: r.errors, sheets: r.sheets });
           else setError(r.error === "unreadable" ? t("unreadable") : t("linkFailed"));
         }}
       >
@@ -505,13 +510,24 @@ function Upload() {
       {result && (
         <div role="status" className="flex flex-col gap-2" data-testid="upload-result">
           <p className="font-bold">{t("uploaded", { count: formatNumber(result.imported, locale) })}</p>
+          {result.sheets && (
+            <ul className="flex flex-col gap-1 text-sm" data-testid="upload-sheets">
+              {result.sheets.map((x) => (
+                <li key={x.kind} data-testid={`upload-sheet-${x.kind}`}>
+                  <span className="font-bold">{t(`types.${x.kind}`)}</span>
+                  {": "}
+                  {t("sheetResult", { imported: formatNumber(x.imported, locale), errors: formatNumber(x.errors, locale) })}
+                </li>
+              ))}
+            </ul>
+          )}
           {result.errors.length > 0 && (
             <>
               <p className="font-bold text-tomato">{t("uploadErrors", { count: formatNumber(result.errors.length, locale) })}</p>
               <ul className="text-sm" dir="ltr">
-                {result.errors.slice(0, 20).map((e) => (
-                  <li key={e.row}>
-                    #{e.row}: {e.message}
+                {result.errors.slice(0, 20).map((e, i) => (
+                  <li key={i}>
+                    {e.sheet ? `${e.sheet} ` : ""}#{e.row}: {e.message}
                   </li>
                 ))}
               </ul>

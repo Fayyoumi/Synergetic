@@ -5,7 +5,8 @@ import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 import { ensureAdmin } from "../../lib/admin/ensureAdmin";
 import { QUESTION_HEADERS } from "../../lib/admin/questionSheet";
-import { readXlsx, sheetRecords, writeXlsx } from "../../lib/admin/xlsx";
+import { SHEETS } from "../../lib/admin/contentSheets";
+import { readXlsx, sheetByName, sheetRecords, writeXlsx } from "../../lib/admin/xlsx";
 
 /** Content admin and pilot dashboard, against a live Supabase. */
 
@@ -44,13 +45,14 @@ test("an admin approves drafts, uploads content and resolves reports", async ({ 
   await player.getByRole("button", { name: "بلّغ", exact: true }).click();
   await expect(player.getByRole("status")).toContainText("شكراً");
 
+  // A draft trait of the test's own, so the test never depends on what earlier runs left.
+  const id = "trait-0980";
+  await service().from("traits").upsert({ id, lang: "ar", text: "بيحب التجارب", mood_min: "family", banned: false, status: "draft" });
   await signInAsAdmin(page, "content-admin@example.com");
   await expect(page.getByTestId("admin-rows")).toBeVisible();
 
   // Approve a draft "who among us" trait.
   await page.getByTestId("admin-type-traits").click();
-  const row = page.locator('[data-testid^="row-trait-"]').first();
-  const id = (await row.getAttribute("data-testid"))!.replace("row-", "");
   await page.getByTestId(`approve-${id}`).click();
   await expect(page.getByTestId(`row-${id}`)).toHaveCount(0);
   await page.getByTestId("admin-status-approved").click();
@@ -212,6 +214,7 @@ test("the readiness checklist counts approved Arabic content per game", async ({
     return count ?? 0;
   };
   const arabic = (n: number) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+  await db.from("traits").upsert({ id: "trait-0981", lang: "ar", text: "بيحب الأرقام", mood_min: "family", banned: false, status: "draft" });
   await signInAsAdmin(page, "ready-admin@example.com");
   const traits = page.getByTestId("ready-who_traits");
   await expect(page.getByTestId("readiness-verdict")).not.toHaveText("…");
@@ -223,8 +226,7 @@ test("the readiness checklist counts approved Arabic content per game", async ({
   // Tapping a game opens its drafts; approving one updates the checklist.
   await traits.click();
   await expect(page.getByTestId("admin-type-traits")).toHaveAttribute("aria-pressed", "true");
-  const row = page.locator('[data-testid^="row-trait-"]').first();
-  const id = (await row.getAttribute("data-testid"))!.replace("row-", "");
+  const id = "trait-0981";
   await page.getByTestId(`approve-${id}`).click();
   await expect(page.getByTestId(`row-${id}`)).toHaveCount(0);
   await expect.poll(async () => (await traits.textContent())?.includes(`${arabic(await approvedTraits())} معتمد`)).toBe(true);
@@ -266,4 +268,37 @@ test("an admin downloads the questions as Excel and uploads an edited sheet", as
   expect(data).toEqual({ category: "sci", answer_index: 2, status: "draft" });
   const { count: bad } = await db.from("questions").select("id", { count: "exact", head: true }).eq("id", "sci-0951");
   expect(bad).toBe(0);
+});
+
+test("one Excel workbook holds every content type and uploads them all at once", async ({ page }) => {
+  const db = service();
+  await db.from("prompts").delete().eq("id", "prompt-0950");
+  await db.from("traits").upsert({ id: "trait-0990", lang: "ar", text: "صفة ممنوعة للتجربة", mood_min: "family", banned: true, status: "retired" });
+  await signInAsAdmin(page, "xlsx-all-admin@example.com");
+  await page.getByTestId("admin-tab-upload").click();
+
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("content-xlsx").click()]);
+  expect(download.suggestedFilename()).toMatch(/^sahra-content-.*\.xlsx$/);
+  const sheets = readXlsx(readFileSync((await download.path())!));
+  expect(sheets.map((x) => x.name)).toEqual(SHEETS.map((x) => x.sheet));
+  const { count: prompts } = await db.from("prompts").select("id", { count: "exact", head: true });
+  expect(sheetByName(sheets, "Secret prompts", ["ID", "Prompt"])).toHaveLength(prompts!);
+  // Banned traits are never in the sheet.
+  expect(sheetByName(sheets, "Who among us traits", ["ID"])!.some((r) => r["id"] === "trait-0990")).toBe(false);
+
+  // Upload: a new prompt, a charades word, and an attempt to un-ban a trait (refused).
+  const file = writeXlsx([
+    { name: "Secret prompts", rows: [["ID", "Language", "Prompt", "Mood (lowest)", "Status"], ["prompt-0950", "ar", "شو أكثر إشي بتحبه بالشتا؟", "family", "draft"]] },
+    { name: "Charades words", rows: [["Language", "Word", "Category", "Difficulty (1-3)", "Status"], ["ar", "كنافة تجربة", "أكلات", 2, "draft"]] },
+    { name: "Who among us traits", rows: [["ID", "Language", "Trait (مين فينا…؟)", "Mood (lowest)", "Status"], ["trait-0990", "ar", "صفة عادية", "family", "draft"]] },
+  ]);
+  await page.getByTestId("upload-file").setInputFiles({ name: "all.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: file });
+  await page.getByTestId("upload-submit").click();
+  await expect(page.getByTestId("upload-result")).toContainText("انرفع ٢ صف");
+  await expect(page.getByTestId("upload-sheet-prompts")).toContainText("انرفع ١");
+  await expect(page.getByTestId("upload-sheet-traits")).toContainText("فيه مشكلة ١");
+  await expect(page.getByTestId("upload-result")).toContainText("banned traits can't be changed");
+  expect((await db.from("prompts").select("text, status").eq("id", "prompt-0950").single()).data).toEqual({ text: "شو أكثر إشي بتحبه بالشتا؟", status: "draft" });
+  expect((await db.from("charades_words").select("difficulty").eq("word", "كنافة تجربة").single()).data).toEqual({ difficulty: 2 });
+  expect((await db.from("traits").select("text, banned").eq("id", "trait-0990").single()).data).toEqual({ text: "صفة ممنوعة للتجربة", banned: true });
 });
