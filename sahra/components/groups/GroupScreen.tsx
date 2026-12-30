@@ -207,6 +207,9 @@ export function GroupScreen({ id }: { id: string }) {
               {t("share")}
             </Button>
           )}
+          <ButtonLink href={`/groups/${id}/card`} tone="paper" size="md" data-testid="group-card-link">
+            {t("cardLink")}
+          </ButtonLink>
         </div>
       </Card>
 

@@ -58,6 +58,20 @@ test("a group from creation to its first night's title", async ({ browser, page:
   const groupUrl = host.url();
   const invite = (await host.getByTestId("group-invite").textContent())!.trim();
   expect(invite).toMatch(/\/groups\/join\/[0-9a-f]{32}$/);
+
+  // A printable invite card: the name, the date and a QR to the same link, on one A4 sheet.
+  await host.getByTestId("group-card-link").click();
+  await expect(host).toHaveURL(/\/groups\/[0-9a-f-]{36}\/card$/);
+  await expect(host.getByTestId("card-name")).toHaveText("شلة الجامعة");
+  await expect(host.getByTestId("card-when")).toContainText("السهرة الجاية");
+  await expect(host.getByTestId("card-url")).toHaveText(invite);
+  await expect(host.getByTestId("card-qr").locator("svg")).toBeVisible();
+  await host.emulateMedia({ media: "print" });
+  await expect(host.getByTestId("card-print")).toBeHidden();
+  const pdf = (await host.pdf({ format: "A4", printBackground: true })).toString("latin1");
+  expect(pdf.match(/\/Type\s*\/Page[^s]/g)?.length).toBe(1);
+  await host.emulateMedia({ media: "screen" });
+  await host.goto(groupUrl);
   await host.goto("/");
   await expect(host.getByTestId("next-gathering")).toContainText("شلة الجامعة");
   await expect(host.getByTestId("group-شلة الجامعة")).toBeVisible();

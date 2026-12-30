@@ -1454,7 +1454,17 @@
     "secretUnkeep": "Take it out",
     "secretKept": "Kept in the group's memories",
     "memoriesTitle": "The group's memories",
-    "noMemories": "No secrets kept yet. After a group night, each person can choose from their own."
+    "noMemories": "No secrets kept yet. After a group night, each person can choose from their own.",
+    "cardTitle": "Invite card",
+    "cardLink": "Print an invite card",
+    "cardHint": "Print it and stick it on the fridge, or take a photo and send it on WhatsApp. Anyone who scans the code joins the group.",
+    "cardPrint": "Print the card",
+    "cardInvited": "You're invited to a night!",
+    "cardWhen": "Next gathering",
+    "cardNoDate": "The date is still being set. We'll tell you in the group.",
+    "cardQr": "Code to join the group",
+    "cardScan": "Scan the code with your phone's camera to join the group.",
+    "cardFooter": "Sahra: play, compete and laugh with your people. No download."
   },
   "questionImage": {
     "alt": "The question's picture",

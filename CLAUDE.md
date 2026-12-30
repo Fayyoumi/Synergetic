@@ -327,6 +327,10 @@ design-reference/        PNG screenshots of every screen
 - `lib/admin/csv.ts` (pure, tested): RFC 4180 quoting, CRLF, a UTF-8 BOM (Excel shows Arabic correctly), and text that starts like a formula (`= + - @`) gets a leading apostrophe, so a player's comment can never run in a spreadsheet.
 - Feedback rows: Amman day, room code, rating label, comment (blank when flagged). No names or ids of people in any export. The dashboard and the export share `lib/server/pilot.ts` (`pilotRange`, `pilotMetrics`, `pilotFeedback`).
 
+**Invite card (Milestone 34).**
+- `/groups/[id]/card` (`components/groups/InviteCard.tsx`, linked from the group page's invite section as `group-card-link`): the group's name, the next gathering (or "date still being set"), a QR code to the invite link (`/groups/join/<token>`, `/en` prefix in English) and the link in text. Members only, because the link is the invite (it uses `GET /api/groups/[id]`).
+- It prints on one A4 sheet (the button and header are `print:hidden`, the card is `print-color-adjust: exact`), or people take a photo and send it. `groups.spec` checks the name, date, link, QR and the PDF's page count.
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.
