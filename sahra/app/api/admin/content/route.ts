@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ADMIN_TYPES, adminType, contentAction } from "@/lib/admin/content";
+import { ADMIN_TYPES, adminType, bulkPlan, contentAction, contentBulkAction, NEEDS_SOURCE } from "@/lib/admin/content";
 import { adminContext } from "@/lib/server/admin";
 
 /** Lists content of one type and status (default: drafts). */
@@ -27,7 +27,9 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const ctx = await adminContext();
   if (!ctx.ok) return ctx.response;
-  const parsed = contentAction.safeParse(await request.json().catch(() => null));
+  const body = await request.json().catch(() => null);
+  if (body && Array.isArray(body.ids)) return bulk(ctx, body);
+  const parsed = contentAction.safeParse(body);
   if (!parsed.success) return NextResponse.json({ ok: false, error: "bad_request" }, { status: 400 });
   const { type, id, action, sourceUrl } = parsed.data;
   const table = ADMIN_TYPES[type].table;
@@ -51,4 +53,28 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: banned ? "banned" : "server_error" }, { status: banned ? 400 : 500 });
   }
   return NextResponse.json({ ok: true });
+}
+
+/** Bulk approve / retire / back to draft. Facts without a source and banned traits are skipped, never approved. */
+async function bulk(ctx: Extract<Awaited<ReturnType<typeof adminContext>>, { ok: true }>, body: unknown) {
+  const parsed = contentBulkAction.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ ok: false, error: "bad_request" }, { status: 400 });
+  const { type, ids, action } = parsed.data;
+  const table = ADMIN_TYPES[type].table;
+  const cols = ["id", NEEDS_SOURCE.includes(type) ? "source_url" : null, type === "traits" ? "banned" : null].filter(Boolean).join(", ");
+  const { data: rows, error: readError } = await ctx.db.from(table).select(cols).in("id", ids);
+  if (readError) return NextResponse.json({ ok: false, error: "server_error" }, { status: 500 });
+  const plan = bulkPlan(type, action, (rows ?? []) as unknown as { id: string; source_url?: string | null; banned?: boolean | null }[]);
+  if (plan.apply.length) {
+    const status = action === "approve" ? "approved" : action === "retire" ? "retired" : "draft";
+    const patch: Record<string, unknown> = { status };
+    if (type === "questions" && action === "approve") {
+      patch.approved_by = ctx.userId;
+      patch.approved_at = new Date().toISOString();
+    }
+    if (type === "kassa") patch.updated_at = new Date().toISOString();
+    const { error } = await ctx.db.from(table).update(patch).in("id", plan.apply);
+    if (error) return NextResponse.json({ ok: false, error: "server_error" }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true, applied: plan.apply.length, skipped: plan.skipped });
 }

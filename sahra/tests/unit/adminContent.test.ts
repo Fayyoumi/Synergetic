@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { csvRowToContent, parseCsv } from "@/lib/admin/content";
+import { bulkPlan, csvRowToContent, matchesFilter, parseCsv } from "@/lib/admin/content";
 import { questionSchema } from "@/lib/content/schemas";
 import { wrapText } from "@/lib/share/story";
 
@@ -41,5 +41,27 @@ describe("story text wrapping", () => {
   });
   it("keeps an over-long single word on its own line", () => {
     expect(wrapText(measure, "aaaaaaaaaaaa b", 50)).toEqual(["aaaaaaaaaaaa", "b"]);
+  });
+});
+
+describe("bulk review", () => {
+  it("never approves a fact without a source or a banned trait", () => {
+    const facts = [{ id: "a", source_url: "https://x.org" }, { id: "b", source_url: null }, { id: "c", source_url: "  " }];
+    expect(bulkPlan("bluff", "approve", facts)).toEqual({ apply: ["a"], skipped: { needs_source: 2, banned: 0 } });
+    expect(bulkPlan("bluff", "retire", facts).apply).toEqual(["a", "b", "c"]);
+    expect(bulkPlan("traits", "approve", [{ id: "t1", banned: true }, { id: "t2", banned: false }])).toEqual({
+      apply: ["t2"],
+      skipped: { needs_source: 0, banned: 1 },
+    });
+    expect(bulkPlan("prompts", "approve", [{ id: "p" }]).apply).toEqual(["p"]);
+  });
+
+  it("filters by language and searches the text, options and id", () => {
+    const row = { id: "knowme-0003-en", lang: "en", text: "Your dream trip?", options: ["Paris", "Petra"] };
+    expect(matchesFilter(row, { lang: "all", q: "" })).toBe(true);
+    expect(matchesFilter(row, { lang: "ar", q: "" })).toBe(false);
+    expect(matchesFilter(row, { lang: "en", q: "petra" })).toBe(true);
+    expect(matchesFilter(row, { lang: "en", q: "0003" })).toBe(true);
+    expect(matchesFilter(row, { lang: "en", q: "wadi" })).toBe(false);
   });
 });

@@ -297,6 +297,10 @@ design-reference/        PNG screenshots of every screen
 - After a group's night, `/night/[code]` shows each member their own secret answers from that room (`NightView.mySecrets`, `MySecrets`); they may keep any of them in the group's memories (`POST /api/rooms/[code]/night` `{ answerId, saved }`: only your own, not skipped, not flagged, and only while you're a member). That sets `prompt_answers.saved_by_group`, which the nightly purge spares. Nobody can keep someone else's answer.
 - The group page lists the memories (prompt, answer, author, date) from the group's rooms, only for authors who are still members. Leaving the group takes your kept answers back out (trigger in `20270112000000_group_memories.sql`), so they return to the 30-day purge. Events `memory_saved`, `memory_removed`.
 
+**Faster content review (Milestone 28).**
+- The admin's content list has a language filter, a search (id, text, options, answer), checkboxes, "select all shown" and bulk approve / retire / back to draft (`POST /api/admin/content` with `ids`, up to 300).
+- `bulkPlan()` in `lib/admin/content.ts` (pure, tested) decides which rows change: approving never touches a fact without a source (`NEEDS_SOURCE`: questions, bluff, lists, maps) or a banned trait. Those are skipped and counted in the message, never approved.
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

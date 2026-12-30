@@ -23,6 +23,50 @@ export const contentAction = z.object({
   sourceUrl: z.url().optional(),
 });
 
+/** Several rows at once (bulk review). */
+export const contentBulkAction = z.object({
+  type: adminType,
+  ids: z.array(z.string().min(1).max(80)).min(1).max(300),
+  action: z.enum(["approve", "retire", "draft"]),
+});
+
+/** Types whose rows are facts: never approved without a source. */
+export const NEEDS_SOURCE: readonly AdminType[] = ["questions", "bluff", "lists", "maps"];
+
+export type BulkSkip = "needs_source" | "banned";
+
+/**
+ * Which rows a bulk action may change. Approving never touches a fact without a source
+ * or a banned trait: those are skipped (and counted), never approved.
+ */
+export function bulkPlan(
+  type: AdminType,
+  action: "approve" | "retire" | "draft",
+  rows: { id: string; source_url?: string | null; banned?: boolean | null }[],
+): { apply: string[]; skipped: Record<BulkSkip, number> } {
+  const skipped: Record<BulkSkip, number> = { needs_source: 0, banned: 0 };
+  const apply: string[] = [];
+  for (const r of rows) {
+    if (action === "approve" && NEEDS_SOURCE.includes(type) && !r.source_url?.trim()) skipped.needs_source++;
+    else if (action === "approve" && type === "traits" && r.banned) skipped.banned++;
+    else apply.push(r.id);
+  }
+  return { apply, skipped };
+}
+
+/** The admin's filter: language and a search over the row's text fields. */
+export function matchesFilter(row: Record<string, unknown>, filter: { lang: "all" | "ar" | "en"; q: string }): boolean {
+  if (filter.lang !== "all" && row.lang !== filter.lang) return false;
+  const q = filter.q.trim().toLowerCase();
+  if (!q) return true;
+  const text = [row.id, row.question, row.text, row.title, row.word, row.answer, row.category, row.event]
+    .concat(Array.isArray(row.options) ? row.options : [], Array.isArray(row.decoys) ? row.decoys : [])
+    .filter((x) => typeof x === "string")
+    .join(" ")
+    .toLowerCase();
+  return text.includes(q);
+}
+
 export const reportAction = z.object({ questionId: z.string().max(40), action: z.enum(["resolve", "retire"]) });
 
 export const UPLOAD_KINDS = ["questions", "charades", "traits", "prompts", "knowme", "bluff", "lists"] as const;

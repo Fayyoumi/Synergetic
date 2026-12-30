@@ -73,6 +73,39 @@ test("an admin approves drafts, uploads content and resolves reports", async ({ 
   await page.getByTestId("approve-sci-0901").click();
   await expect(page.getByRole("alert").filter({ hasText: "بحاجة لمصدر" })).toBeVisible();
 
+  // Bulk: facts without a source are skipped, never approved.
+  await page.getByTestId("admin-type-bluff").click();
+  await page.getByTestId("admin-status-draft").click();
+  await page.getByTestId("admin-lang").selectOption("ar");
+  await expect(page.locator('[data-testid^="row-bluff-"]').first()).toBeVisible();
+  await page.getByTestId("admin-select-all").click();
+  await page.getByTestId("bulk-approve").click();
+  await expect(page.getByTestId("admin-message")).toContainText("تغيّر ٠");
+  await expect(page.getByTestId("admin-message")).toContainText("بدون مصدر");
+  await expect(page.locator('[data-testid^="row-bluff-"]').first()).toBeVisible();
+
+  // Bulk: search narrows the list; retire one English draft, then put it back.
+  await page.getByTestId("admin-type-knowme").click();
+  await page.getByTestId("admin-lang").selectOption("en");
+  const first = page.locator('[data-testid^="row-knowme-"]').first();
+  const kid = (await first.getAttribute("data-testid"))!.replace("row-", "");
+  expect(kid).toMatch(/-en$/);
+  await page.getByTestId("admin-search").fill(kid);
+  await expect(page.locator('[data-testid^="row-knowme-"]')).toHaveCount(1);
+  await page.getByTestId(`select-${kid}`).check();
+  await expect(page.getByTestId("admin-selected")).toContainText("١");
+  await page.getByTestId("bulk-retire").click();
+  await expect(page.getByTestId("admin-message")).toContainText("تغيّر ١");
+  await expect(page.getByTestId(`row-${kid}`)).toHaveCount(0);
+  await page.getByTestId("admin-status-retired").click();
+  await page.getByTestId("admin-select-all").click();
+  await page.getByTestId("bulk-draft").click();
+  await expect(page.getByTestId("admin-message")).toContainText("تغيّر ١");
+  await page.getByTestId("admin-status-draft").click();
+  await expect(page.getByTestId(`row-${kid}`)).toBeVisible();
+  await page.getByTestId("admin-search").fill("");
+  await page.getByTestId("admin-lang").selectOption("all");
+
   // Reports: the reported question shows up and can be resolved.
   await page.getByTestId("admin-tab-reports").click();
   const report = page.getByTestId("reports").locator("li", { hasText: reported });

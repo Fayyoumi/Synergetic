@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button, Card } from "@/components/ui";
 import { formatNumber } from "@/lib/i18n/digits";
-import { ADMIN_TYPES, UPLOAD_KINDS, type AdminType, type UploadKind } from "@/lib/admin/content";
+import { ADMIN_TYPES, matchesFilter, UPLOAD_KINDS, type AdminType, type UploadKind } from "@/lib/admin/content";
 
 type Row = Record<string, unknown> & { id: string; status: string };
 type Status = "draft" | "approved" | "retired";
@@ -51,6 +51,12 @@ function ContentReview() {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [sources, setSources] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
+  const [lang, setLang] = useState<"all" | "ar" | "en">("all");
+  const [q, setQ] = useState("");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const shown = (rows ?? []).filter((r) => matchesFilter(r, { lang, q }));
+  const chosen = shown.filter((r) => selected.has(r.id)).map((r) => r.id);
 
   const load = useCallback(async () => {
     const r = await json<{ ok: boolean; rows: Row[]; counts: Record<string, number> }>(
@@ -59,6 +65,7 @@ function ContentReview() {
     if (r.ok) {
       setRows(r.rows);
       setCounts(r.counts);
+      setSelected(new Set());
     }
   }, [type, status]);
 
@@ -75,6 +82,24 @@ function ContentReview() {
       fetch("/api/admin/content", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type, id, action, sourceUrl }) }),
     );
     if (!r.ok) setMessage(r.error === "needs_source" ? t("needsSource") : r.error === "banned" ? t("banned") : t("linkFailed"));
+    await load();
+  };
+
+  const bulk = async (action: "approve" | "retire" | "draft") => {
+    if (!chosen.length) return;
+    setBusy(true);
+    setMessage(null);
+    const r = await json<{ ok: boolean; applied?: number; skipped?: { needs_source: number; banned: number } }>(
+      fetch("/api/admin/content", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type, ids: chosen, action }) }),
+    ).catch(() => ({ ok: false }) as { ok: false; applied?: number; skipped?: { needs_source: number; banned: number } });
+    setBusy(false);
+    if (!r.ok) setMessage(t("linkFailed"));
+    else {
+      const parts = [t("bulkDone", { count: formatNumber(r.applied ?? 0, locale) })];
+      if (r.skipped?.needs_source) parts.push(t("bulkSkippedSource", { count: formatNumber(r.skipped.needs_source, locale) }));
+      if (r.skipped?.banned) parts.push(t("bulkSkippedBanned", { count: formatNumber(r.skipped.banned, locale) }));
+      setMessage(parts.join(" "));
+    }
     await load();
   };
 
@@ -108,16 +133,93 @@ function ContentReview() {
           </button>
         ))}
       </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-sm font-semibold">
+          {t("filterLang")}
+          <select
+            value={lang}
+            onChange={(e) => setLang(e.target.value as "all" | "ar" | "en")}
+            data-testid="admin-lang"
+            className="min-h-11 rounded-[12px] ink-border bg-paper px-3"
+          >
+            <option value="all">{t("langAll")}</option>
+            <option value="ar">{t("langAr")}</option>
+            <option value="en">{t("langEn")}</option>
+          </select>
+        </label>
+        <label className="flex min-w-48 flex-1 flex-col gap-1 text-sm font-semibold">
+          {t("search")}
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("searchPlaceholder")}
+            data-testid="admin-search"
+            dir="auto"
+            className="min-h-11 rounded-[12px] ink-border bg-paper px-3"
+          />
+        </label>
+        <span className="pb-2 text-sm text-muted" data-testid="admin-shown">
+          {t("shownCount", { shown: formatNumber(shown.length, locale), total: formatNumber(rows?.length ?? 0, locale) })}
+        </span>
+      </div>
+      {shown.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-[20px] ink-border bg-paper p-3" data-testid="admin-bulk">
+          <Button
+            tone="paper"
+            size="md"
+            onClick={() => setSelected(chosen.length === shown.length ? new Set() : new Set(shown.map((r) => r.id)))}
+            data-testid="admin-select-all"
+          >
+            {chosen.length === shown.length ? t("selectNone") : t("selectAll")}
+          </Button>
+          <span className="font-semibold" data-testid="admin-selected">
+            {t("selectedCount", { count: formatNumber(chosen.length, locale) })}
+          </span>
+          {status !== "approved" && (
+            <Button tone="chair" size="md" disabled={busy || !chosen.length} onClick={() => void bulk("approve")} data-testid="bulk-approve">
+              {t("bulkApprove")}
+            </Button>
+          )}
+          {status !== "retired" && (
+            <Button tone="paper" size="md" disabled={busy || !chosen.length} onClick={() => void bulk("retire")} data-testid="bulk-retire">
+              {t("bulkRetire")}
+            </Button>
+          )}
+          {status !== "draft" && (
+            <Button tone="paper" size="md" disabled={busy || !chosen.length} onClick={() => void bulk("draft")} data-testid="bulk-draft">
+              {t("bulkDraft")}
+            </Button>
+          )}
+        </div>
+      )}
       {message && (
-        <p role="alert" className="font-bold text-tomato">
+        <p role="alert" className="font-bold text-tomato" data-testid="admin-message">
           {message}
         </p>
       )}
       {rows && rows.length === 0 && <p className="text-muted">{t("empty")}</p>}
       <ul className="flex flex-col gap-3" data-testid="admin-rows">
-        {(rows ?? []).map((r) => (
+        {shown.map((r) => (
           <li key={r.id} data-testid={`row-${r.id}`}>
-            <Card className="flex flex-col gap-2">
+            <Card className={`flex flex-col gap-2 ${selected.has(r.id) ? "ink-border-thick" : ""}`}>
+              <label className="flex min-h-11 items-center gap-2 self-start font-semibold">
+                <input
+                  type="checkbox"
+                  className="size-6 accent-[#12A6A0]"
+                  checked={selected.has(r.id)}
+                  onChange={(e) =>
+                    setSelected((all) => {
+                      const next = new Set(all);
+                      if (e.target.checked) next.add(r.id);
+                      else next.delete(r.id);
+                      return next;
+                    })
+                  }
+                  data-testid={`select-${r.id}`}
+                />
+                {t("select")}
+              </label>
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted" dir="ltr">
                 <code>{String(r.id).slice(0, 36)}</code>
                 {["category", "difficulty", "event", "mood", "mood_min", "lang"].map((k) =>
