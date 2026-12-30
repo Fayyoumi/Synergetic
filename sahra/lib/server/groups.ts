@@ -4,6 +4,7 @@ import blocklist from "@/content/blocklist.json";
 import { createTextFilter } from "@/lib/content/textFilter";
 import { checkGathering, checkJoin, cleanGroupName, MAX_GROUPS, MAX_MEMBERS, MAX_OWNED } from "@/lib/game/groups";
 import type { GroupAction, GroupDetail, GroupErrorCode, GroupInvite, GroupSummary } from "@/lib/groups/api";
+import { groupBoard } from "@/lib/game/groupBoard";
 import { canRsvp, currentAnswers, tallyRsvp, type Rsvp, type RsvpRow } from "@/lib/game/rsvp";
 import { logEvent } from "./events";
 import { approvedPrompts } from "./whoGame";
@@ -93,7 +94,28 @@ export class GroupService {
       memories: await this.memories(id, rows.map((m) => m.profile_id)),
       nights: nights ?? 0,
       rsvp: { ...tallyRsvp(answers), mine: answers.get(this.userId) ?? null, open: canRsvp(group.next_gathering_at, new Date()) },
+      board: await this.board(id, rows.map((m) => m.profile_id)),
     };
+  }
+
+  /** The group's leaderboard: points, games and titles from the group's nights, current members only. */
+  private async board(groupId: string, memberIds: string[]): Promise<GroupDetail["board"]> {
+    const { data: rooms } = await this.db.from("rooms").select("id").eq("group_id", groupId);
+    const roomIds = (rooms ?? []).map((r) => r.id as string);
+    if (!roomIds.length || !memberIds.length) return groupBoard(memberIds, [], []);
+    const { data: games } = await this.db.from("games").select("id").in("room_id", roomIds);
+    const gameIds = (games ?? []).map((g) => g.id as string);
+    const [{ data: scores }, { data: titles }] = await Promise.all([
+      gameIds.length
+        ? this.db.from("scores").select("profile_id, game_id, points").in("game_id", gameIds).in("profile_id", memberIds).limit(10_000)
+        : Promise.resolve({ data: [] as { profile_id: string; game_id: string; points: number }[] }),
+      this.db.from("titles").select("room_players!inner(profile_id)").eq("group_id", groupId).in("room_players.profile_id", memberIds).limit(5_000),
+    ]);
+    return groupBoard(
+      memberIds,
+      ((scores ?? []) as { profile_id: string; game_id: string; points: number }[]).map((r) => ({ profileId: r.profile_id, gameId: r.game_id, points: r.points })),
+      ((titles ?? []) as unknown as { room_players: { profile_id: string } }[]).map((t) => t.room_players.profile_id),
+    );
   }
 
   /** Answers kept by their authors from the group's nights; only authors who are still members. */

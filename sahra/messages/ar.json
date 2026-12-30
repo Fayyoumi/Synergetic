@@ -1475,7 +1475,13 @@
       "maybe": "يمكن",
       "no": "مش جاي"
     },
-    "rsvpCounts": "{going, plural, =0 {ما حدا أكّد لسّا} one {واحد جاي} two {اثنين جايين} other {{goingText} جايين}} · {maybe, plural, =0 {ولا يمكن} one {واحد يمكن} other {{maybeText} يمكن}} · {no, plural, =0 {ولا اعتذار} one {واحد مش جاي} other {{noText} مش جايين}}"
+    "rsvpCounts": "{going, plural, =0 {ما حدا أكّد لسّا} one {واحد جاي} two {اثنين جايين} other {{goingText} جايين}} · {maybe, plural, =0 {ولا يمكن} one {واحد يمكن} other {{maybeText} يمكن}} · {no, plural, =0 {ولا اعتذار} one {واحد مش جاي} other {{noText} مش جايين}}",
+    "boardTitle": "ترتيب الجماعة",
+    "boardEmpty": "لسّا ما لعبتوا سهرة مع الجماعة. أول سهرة بتعمل الترتيب.",
+    "boardRank": "المركز {rank}",
+    "boardUnranked": "لسّا ما لعب",
+    "boardPoints": "{points} نقطة",
+    "boardStats": "{games, plural, =0 {ولا لعبة} one {لعبة وحدة} two {لعبتين} few {{gamesText} ألعاب} other {{gamesText} لعبة}} · {titles, plural, =0 {ولا لقب} one {لقب واحد} two {لقبين} few {{titlesText} ألقاب} other {{titlesText} لقب}}"
   },
   "questionImage": {
     "alt": "صورة السؤال",

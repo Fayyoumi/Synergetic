@@ -104,6 +104,8 @@ test("a group from creation to its first night's title", async ({ browser, page:
   await expect(rana.page.getByTestId("group-when")).toHaveCount(0);
   await expect(rana.page.locator('[data-testid^="remove-member-"]')).toHaveCount(0);
 
+  // No group nights yet: the leaderboard says so.
+  await expect(rana.page.getByTestId("group-board-empty")).toBeVisible();
   // Who's coming? Rana says maybe, then coming; the host can't come. Everyone sees the counts.
   await expect(rana.page.getByTestId("rsvp-counts")).toContainText("ما حدا أكّد لسّا");
   await rana.page.getByTestId("rsvp-maybe").click();
@@ -203,6 +205,10 @@ test("a group from creation to its first night's title", async ({ browser, page:
   // The title is in the group's history, for its members.
   await host.goto(groupUrl);
   await expect(host.getByTestId("group-titles")).toContainText("Omar");
+  // The group's leaderboard: Omar's title puts him first; nobody has finished a game yet.
+  await expect(host.getByTestId("board-Omar")).toHaveAttribute("data-rank", "1");
+  await expect(host.getByTestId("board-Omar")).toContainText("لقب واحد");
+  await expect(host.getByTestId("board-Omar")).toContainText("ولا لعبة");
   await expect(host.getByTestId("group-memories")).toContainText("بنام وأنا بحكي");
   await expect(host.getByTestId("group-memories")).toContainText("Rana");
   await expect(host.getByTestId("group-screen")).toContainText("٣ أعضاء");

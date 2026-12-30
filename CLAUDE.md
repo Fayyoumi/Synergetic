@@ -342,6 +342,11 @@ design-reference/        PNG screenshots of every screen
 - **Server:** group action `rsvp` `{ id, answer }` (members only; `no_gathering` when there's none ahead). `GroupDetail.rsvp` holds the counts, `mine` and `open`, and each `GroupMember` has an `rsvp`. Event `gathering_rsvp`.
 - **UI:** `components/groups/RsvpPicker.tsx` on the group page's next-gathering card: a radiogroup (`rsvp-going` / `rsvp-maybe` / `rsvp-no`, the selected one in sunflower with the thick border), counts with Arabic plural forms (`rsvp-counts`), and a labelled chip by each member (`RsvpChip`, never colour alone).
 
+**Group leaderboard (ترتيب الجماعة, Milestone 37).**
+- **Rules:** `lib/game/groupBoard.ts` (pure, tested): current members ranked by the points they scored in finished games on the group's nights (`scores` of `games` in rooms with the group's `group_id`), then by titles won on those nights, then games played. A full tie shares a rank. Members with no games and no titles are listed last, unranked. Titles never add points. People who left the group aren't shown.
+- **Server:** `GroupService.board()` → `GroupDetail.board` (`BoardEntry`: profile id, points, games, titles, rank; names and colours come from `membersList`). No new table.
+- **UI:** `components/groups/GroupBoard.tsx` on the group page, before the titles (`group-board`, rows `board-{name}` with `data-rank`; first place on sunflower with the thick border). With nobody ranked it says so (`group-board-empty`). Arabic counts use plural forms ("لعبتين", "٣ ألقاب").
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

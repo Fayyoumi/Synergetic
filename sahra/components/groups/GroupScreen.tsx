@@ -10,6 +10,7 @@ import type { GroupAction, GroupDetail } from "@/lib/groups/api";
 import { formatGathering, groupsApi } from "@/lib/groups/client";
 import { formatNumber } from "@/lib/i18n/digits";
 import { groupError } from "./errors";
+import { GroupBoard } from "./GroupBoard";
 import { RsvpChip, RsvpPicker } from "./RsvpPicker";
 
 /** /groups/[id]: the next gathering, the invite link, members and the group's titles. */
@@ -268,6 +269,8 @@ export function GroupScreen({ id }: { id: string }) {
           ))}
         </ul>
       </section>
+
+      {group && <GroupBoard group={group} />}
 
       <section aria-labelledby="group-titles" className="flex flex-col gap-3">
         <h3 id="group-titles" className="display-text text-2xl">

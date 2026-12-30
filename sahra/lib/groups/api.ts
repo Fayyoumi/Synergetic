@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { BoardEntry } from "@/lib/game/groupBoard";
 import { RSVPS, type Rsvp, type RsvpTally } from "@/lib/game/rsvp";
 
 export type GroupSummary = {
@@ -22,6 +23,8 @@ export type GroupDetail = GroupSummary & {
   nights: number;
   /** "Who's coming?" for the next gathering (answers for an older time don't count). */
   rsvp: RsvpTally & { mine: Rsvp | null; open: boolean };
+  /** Members ranked by points from the group's nights (ids match `membersList`). */
+  board: BoardEntry[];
 };
 
 export type GroupInvite = { name: string; members: number; isMember: boolean; full: boolean; groupId: string };

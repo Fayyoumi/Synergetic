@@ -1475,7 +1475,13 @@
       "maybe": "Maybe",
       "no": "Can't come"
     },
-    "rsvpCounts": "{going, plural, =0 {Nobody has said yes yet} one {{goingText} coming} other {{goingText} coming}} · {maybeText} maybe · {noText} can't come"
+    "rsvpCounts": "{going, plural, =0 {Nobody has said yes yet} one {{goingText} coming} other {{goingText} coming}} · {maybeText} maybe · {noText} can't come",
+    "boardTitle": "Group leaderboard",
+    "boardEmpty": "No group nights yet. The first one starts the leaderboard.",
+    "boardRank": "Place {rank}",
+    "boardUnranked": "Hasn't played yet",
+    "boardPoints": "{points} pts",
+    "boardStats": "{games, plural, one {{gamesText} game} other {{gamesText} games}} · {titles, plural, one {{titlesText} title} other {{titlesText} titles}}"
   },
   "questionImage": {
     "alt": "The question's picture",
