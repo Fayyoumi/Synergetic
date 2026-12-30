@@ -1,6 +1,7 @@
 "use client";
 
 import { HostGroupPicker } from "@/components/groups/HostGroupPicker";
+import { HostRemoteCard } from "@/components/remote/HostRemoteCard";
 import { EmoteLayer } from "@/components/emotes/EmoteLayer";
 import { HostEmotesToggle } from "@/components/emotes/HostEmotesToggle";
 import { useFloaters } from "@/lib/emotes/useFloaters";
@@ -470,6 +471,16 @@ export function HostLobby({ code }: { code: string }) {
           </div>
 
           <HostGroupPicker group={room.group} onPick={(groupId) => void act({ action: "group", groupId })} />
+
+          <HostRemoteCard
+            code={code}
+            paired={room.remotePaired}
+            onOpen={async () => {
+              const r = await act({ action: "remote_open" });
+              return r.ok ? (r.remoteToken ?? null) : null;
+            }}
+            onStop={() => void act({ action: "remote_stop" })}
+          />
 
           <div className="flex flex-col gap-3">
             <h2 className="display-text text-3xl">{t("chooseMood")}</h2>

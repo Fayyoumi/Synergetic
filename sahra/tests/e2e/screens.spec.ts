@@ -34,6 +34,7 @@ const PAGES = [
   "/cup",
   "/groups",
   "/host-guide",
+  "/remote/0000",
   "/shop",
   "/login",
   "/privacy",

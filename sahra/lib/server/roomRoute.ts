@@ -17,6 +17,7 @@ const STATUS: Partial<Record<RoomErrorCode, number>> = {
   not_member: 403,
   emote_not_allowed: 403,
   emote_too_fast: 429,
+  remote_invalid: 400,
   server_error: 500,
 };
 

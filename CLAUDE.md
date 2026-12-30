@@ -316,6 +316,12 @@ design-reference/        PNG screenshots of every screen
 - `POST /api/rooms/[code]/feedback` (host or seated players only) upserts `night_feedback` (`20270114000000_night_feedback.sql`: one row per person per room, RLS on, no client access, removed with "delete my data"). Event `night_rated`.
 - `/admin/pilot` (`GET /api/admin/pilot` → `feedback`) shows the count per face, the share of "great" (`summarizeFeedback`) and the latest 30 comments with the room code and day, never names; flagged comments are left out. The host guide's last step mentions it.
 
+**Phone remote (جوال التحكم, Milestone 32).**
+- The host can run the game flow from their own phone when the TV is across the room. The TV lobby's `HostRemoteCard` (`host-remote`) asks for a one-time pairing code (host action `remote_open` returns `remoteToken`, 32 hex) and shows it as a QR code to `/remote/[code]?t=…`. `remote_stop` unpairs.
+- `POST /api/rooms/[code]/remote` `{ token }` → `RoomService.pairRemote`: the code is used up in one atomic UPDATE (a second scan gets `remote_invalid`), the phone's account becomes `rooms.remote_profile_id` (`20270115000000_room_remote.sql`; neither column is readable by clients; set to null when that account is deleted). A new pairing replaces the old phone. Event `remote_paired`.
+- `RoomGameService.memberRole` treats the paired phone as `host` for game commands, so it can do exactly what the TV's host screen can. Mood, removing players, groups and ending the night stay host-only (`hostAction` still checks `host_profile_id`). `RoomView.remotePaired`; the paired phone's role is `remote`.
+- `/remote/[code]` (`components/remote/RemoteScreen.tsx`) drops the code from the address after pairing, follows the game by polling `GET /game` every 1.5 s while visible, and shows only the buttons the TV would show (`remoteActions(kind, phase)` in `lib/game/remote.ts`, pure, tested): start, next (`advance`), start the turn (charades), back to the lobby. Test: `tests/e2e/remote.spec.ts`.
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

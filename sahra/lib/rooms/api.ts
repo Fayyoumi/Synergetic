@@ -29,6 +29,9 @@ export const hostActionRequest = z.discriminatedUnion("action", [
   z.object({ action: z.literal("emotes"), enabled: z.boolean() }),
   /** Make this the night of one of the host's groups (titles go to its history), or of none. */
   z.object({ action: z.literal("group"), groupId: z.uuid().nullable() }),
+  /** The phone remote: show a one-time pairing code, or unpair the phone. */
+  z.object({ action: z.literal("remote_open") }),
+  z.object({ action: z.literal("remote_stop") }),
 ]);
 export type HostAction = z.input<typeof hostActionRequest>;
 
@@ -51,8 +54,10 @@ export type RoomView = {
   emotesEnabled: boolean;
   /** The group whose night this is, if any (not shown to visitors). */
   group: { id: string; name: string } | null;
-  /** Present for the host and seated players only. */
-  role: "host" | "player" | "visitor";
+  /** A phone is paired as the host's remote. */
+  remotePaired: boolean;
+  /** Present for the host and seated players only ("remote" is the host's paired phone). */
+  role: "host" | "player" | "visitor" | "remote";
   mySeatId: string | null;
 };
 
@@ -74,9 +79,11 @@ export type RoomErrorCode =
   | "emotes_off"
   | "emote_not_allowed"
   | "emote_too_fast"
+  | "remote_invalid"
   | "server_error";
 
-export type RoomResponse = { ok: true; room: RoomView } | { ok: false; error: RoomErrorCode };
+/** `remoteToken` comes back only to the host, from `remote_open`. */
+export type RoomResponse = { ok: true; room: RoomView; remoteToken?: string } | { ok: false; error: RoomErrorCode };
 
 /** Realtime topics. */
 export const roomTopic = (code: string) => `room:${code}`;

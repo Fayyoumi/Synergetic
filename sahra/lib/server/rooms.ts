@@ -1,5 +1,5 @@
 import "server-only";
-import { randomInt, randomUUID } from "node:crypto";
+import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import blocklist from "@/content/blocklist.json";
 import { createTextFilter } from "@/lib/content/textFilter";
@@ -34,6 +34,7 @@ type RoomRow = {
   expires_at: string;
   emotes_enabled: boolean;
   group_id: string | null;
+  remote_profile_id: string | null;
 };
 
 type SeatRow = {
@@ -46,7 +47,7 @@ type SeatRow = {
   joined_at: string;
 };
 
-export type RoomOutcome = { ok: true; room: RoomView } | { ok: false; error: RoomErrorCode };
+export type RoomOutcome = { ok: true; room: RoomView; remoteToken?: string } | { ok: false; error: RoomErrorCode };
 
 const fail = (error: RoomErrorCode): RoomOutcome => ({ ok: false, error });
 
@@ -66,7 +67,7 @@ export class RoomService {
       const { data, error } = await this.db
         .from("rooms")
         .insert({ code, host_profile_id: this.userId, game, locale, game_state: { v: 1, phase: "lobby" } })
-        .select("id, code, host_profile_id, mood, status, game, expires_at, emotes_enabled, group_id")
+        .select("id, code, host_profile_id, mood, status, game, expires_at, emotes_enabled, group_id, remote_profile_id")
         .single<RoomRow>();
       if (!error && data) {
         void logEvent("room_created", { game }, { profileId: this.userId, roomId: data.id });
@@ -187,6 +188,17 @@ export class RoomService {
         if (action.groupId && !(await new GroupService(this.db, this.userId).isMember(action.groupId))) return fail("not_member");
         await this.db.from("rooms").update({ group_id: action.groupId }).eq("id", room.id);
         break;
+      case "remote_open": {
+        // A fresh one-time code each time; the paired phone (if any) keeps working until another pairs.
+        const token = randomBytes(16).toString("hex");
+        await this.db.from("rooms").update({ remote_token: token }).eq("id", room.id);
+        await this.touch(room.id);
+        const view = await this.view(room);
+        return view.ok ? { ...view, remoteToken: token } : view;
+      }
+      case "remote_stop":
+        await this.db.from("rooms").update({ remote_token: null, remote_profile_id: null }).eq("id", room.id);
+        break;
       case "end": {
         await this.db.from("rooms").update({ status: "ended" }).eq("id", room.id);
         const seats = await this.seats(room.id);
@@ -209,6 +221,26 @@ export class RoomService {
     await this.touch(room.id);
     const fresh = (await this.load(code))!;
     return this.broadcastAndView(fresh);
+  }
+
+  // ------------------------------------------------------------- phone remote
+
+  /** A phone scans the TV's pairing code: it becomes the host's remote (the code is used up). */
+  async pairRemote(code: string, token: string): Promise<RoomOutcome> {
+    const room = await this.load(code);
+    if (!room) return fail("not_found");
+    if (room.status === "ended") return fail("ended");
+    if (room.host_profile_id === this.userId) return this.view(room);
+    const { data } = await this.db
+      .from("rooms")
+      .update({ remote_profile_id: this.userId, remote_token: null })
+      .eq("id", room.id)
+      .eq("remote_token", token)
+      .select("id");
+    if (!data?.length) return fail("remote_invalid");
+    void logEvent("remote_paired", { game: room.game }, { profileId: this.userId, roomId: room.id });
+    await this.touch(room.id);
+    return this.broadcastAndView((await this.load(code))!);
   }
 
   // ------------------------------------------------------------- emotes
@@ -246,7 +278,7 @@ export class RoomService {
   private async load(code: string): Promise<RoomRow | null> {
     const { data } = await this.db
       .from("rooms")
-      .select("id, code, host_profile_id, mood, status, game, expires_at, emotes_enabled, group_id")
+      .select("id, code, host_profile_id, mood, status, game, expires_at, emotes_enabled, group_id, remote_profile_id")
       .eq("code", code)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -295,7 +327,8 @@ export class RoomService {
   private async view(room: RoomRow): Promise<RoomOutcome> {
     const seats = await this.seats(room.id);
     const mySeat = seats.find((s) => s.profile_id === this.userId) ?? null;
-    const role = room.host_profile_id === this.userId ? "host" : mySeat ? "player" : "visitor";
+    const role =
+      room.host_profile_id === this.userId ? "host" : mySeat ? "player" : room.remote_profile_id === this.userId ? "remote" : "visitor";
     return {
       ok: true,
       room: {
@@ -307,6 +340,7 @@ export class RoomService {
         seats: role === "visitor" ? [] : seats.map(toSeat),
         full: seats.length >= MAX_PLAYERS,
         emotesEnabled: room.emotes_enabled,
+        remotePaired: !!room.remote_profile_id,
         group: role === "visitor" ? null : await this.group(room),
         role,
         mySeatId: mySeat?.id ?? null,
@@ -327,6 +361,7 @@ export class RoomService {
         seats: seats.map(toSeat),
         full: seats.length >= MAX_PLAYERS,
         emotesEnabled: room.emotes_enabled,
+        remotePaired: !!room.remote_profile_id,
         group: await this.group(room),
       },
     });

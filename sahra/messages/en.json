@@ -1509,5 +1509,31 @@
     "sent": "Opinion sent",
     "thanks": "Thanks! You can change your opinion and send it again.",
     "error": "Sending didn't work. Try again."
+  },
+  "remote": {
+    "title": "Phone remote",
+    "body": "TV too far? Scan a code with your phone and run the game from it: start, next and back to the lobby.",
+    "open": "Show the remote code",
+    "pairAnother": "Pair another phone",
+    "scan": "Scan this code with your phone. It works only once.",
+    "qrLabel": "Phone remote code",
+    "paired": "The phone remote is connected.",
+    "stop": "Disconnect the phone remote",
+    "pairing": "Connecting your phone…",
+    "invalid": "This code was used or has expired. Ask the TV for a new one.",
+    "notPaired": "This phone isn't connected to the night. Scan the remote code on the TV.",
+    "ended": "This night has ended.",
+    "hint": "Buttons appear when it's their turn, exactly like on the host screen.",
+    "waiting": "The game is running. Wait until everyone has answered.",
+    "start": "Let's go!",
+    "advance": "Next",
+    "begin": "Start the turn",
+    "lobby": "Back to choosing a game",
+    "phaseLobby": "Waiting",
+    "phasePlaying": "Playing",
+    "phaseFinal": "Round over",
+    "needPlayers": "Not enough players yet.",
+    "notNow": "Not now. Try again in a moment.",
+    "tvOnly": "The mood, removing players and ending the night stay on the TV."
   }
 }

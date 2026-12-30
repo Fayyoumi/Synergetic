@@ -24,6 +24,7 @@ export type EventName =
   | "gathering_scheduled"
   | "memory_saved"
   | "memory_removed"
+  | "remote_paired"
   | "night_rated"
   | "item_equipped"
   | "order_created"

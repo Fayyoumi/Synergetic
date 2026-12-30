@@ -30,6 +30,7 @@ export type RoomRow = {
   id: string;
   code: string;
   host_profile_id: string | null;
+  remote_profile_id?: string | null;
   status: "lobby" | "playing" | "ended";
   game: string | null;
   game_state: { kind?: string; phase?: string } | null;
@@ -317,7 +318,7 @@ export class RoomGameService {
 
   /** Host removed a player mid-game: they stop counting toward their team. */
   async removeFromGame(roomId: string, seatId: string) {
-    const { data } = await this.db.from("rooms").select("id, code, host_profile_id, status, game, game_state, state_version, mood, locale").eq("id", roomId).single<RoomRow>();
+    const { data } = await this.db.from("rooms").select("id, code, host_profile_id, remote_profile_id, status, game, game_state, state_version, mood, locale").eq("id", roomId).single<RoomRow>();
     if (!data) return;
     if (data.game === "charades") return new CharadesGame(this).remove(data, seatId);
     if (data.game === "who_among_us") return new WhoGame(this).remove(data, seatId);
@@ -340,7 +341,7 @@ export class RoomGameService {
   async load(code: string): Promise<RoomRow | null> {
     const { data } = await this.db
       .from("rooms")
-      .select("id, code, host_profile_id, status, game, game_state, state_version, mood, locale")
+      .select("id, code, host_profile_id, remote_profile_id, status, game, game_state, state_version, mood, locale")
       .eq("code", code)
       .neq("status", "ended")
       .order("created_at", { ascending: false })
@@ -350,7 +351,8 @@ export class RoomGameService {
   }
 
   async memberRole(room: RoomRow): Promise<"host" | "player" | null> {
-    if (room.host_profile_id === this.userId) return "host";
+    // The host's paired phone runs the game flow like the host screen.
+    if (room.host_profile_id === this.userId || (room.remote_profile_id && room.remote_profile_id === this.userId)) return "host";
     const { count } = await this.db
       .from("room_players")
       .select("id", { count: "exact", head: true })
