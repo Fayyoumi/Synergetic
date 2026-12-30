@@ -331,6 +331,11 @@ design-reference/        PNG screenshots of every screen
 - `/groups/[id]/card` (`components/groups/InviteCard.tsx`, linked from the group page's invite section as `group-card-link`): the group's name, the next gathering (or "date still being set"), a QR code to the invite link (`/groups/join/<token>`, `/en` prefix in English) and the link in text. Members only, because the link is the invite (it uses `GET /api/groups/[id]`).
 - It prints on one A4 sheet (the button and header are `print:hidden`, the card is `print-color-adjust: exact`), or people take a photo and send it. `groups.spec` checks the name, date, link, QR and the PDF's page count.
 
+**Add to calendar (Milestone 35).**
+- The group page shows "أضفها للتقويم" (`group-calendar`) when a gathering is set: `GET /api/groups/[id]/calendar?locale=` (members only, 404 otherwise or with no date) returns `sahra-gathering.ics`.
+- `lib/groups/ics.ts` (pure, tested): a 3-hour event in UTC with a reminder 2 hours before. The UID is group + start time, so adding it again updates the event. Text is escaped, and lines are folded at 75 bytes without splitting an Arabic letter.
+- The event links to the group page, never to the invite token, because calendars get synced and shared.
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

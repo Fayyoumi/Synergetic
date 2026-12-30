@@ -1464,7 +1464,10 @@
     "cardNoDate": "The date is still being set. We'll tell you in the group.",
     "cardQr": "Code to join the group",
     "cardScan": "Scan the code with your phone's camera to join the group.",
-    "cardFooter": "Sahra: play, compete and laugh with your people. No download."
+    "cardFooter": "Sahra: play, compete and laugh with your people. No download.",
+    "calendarAdd": "Add to calendar",
+    "calendarSummary": "Sahra night with {name}",
+    "calendarDescription": "A games night on Sahra. The group's page: {url}"
   },
   "questionImage": {
     "alt": "The question's picture",

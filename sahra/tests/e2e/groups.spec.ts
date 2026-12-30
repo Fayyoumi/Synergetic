@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 /** Groups: make one, set the next gathering, invite by link, host the group's night, keep its titles. */
@@ -58,6 +59,22 @@ test("a group from creation to its first night's title", async ({ browser, page:
   const groupUrl = host.url();
   const invite = (await host.getByTestId("group-invite").textContent())!.trim();
   expect(invite).toMatch(/\/groups\/join\/[0-9a-f]{32}$/);
+
+  // The gathering as a calendar file (members only, linking to the group page, not the invite).
+  const [ics] = await Promise.all([host.waitForEvent("download"), host.getByTestId("group-calendar").click()]);
+  expect(ics.suggestedFilename()).toBe("sahra-gathering.ics");
+  const cal = readFileSync((await ics.path())!, "utf8");
+  expect(cal).toContain("BEGIN:VEVENT");
+  expect(cal).toContain("SUMMARY:سهرة مع شلة الجامعة");
+  expect(cal).toMatch(/DTSTART:\d{8}T\d{6}Z/);
+  expect(cal).not.toContain("/groups/join/");
+  const calCtx = await browser.newContext();
+  const stranger = await calCtx.newPage();
+  await stranger.goto("/");
+  await expect
+    .poll(async () => (await stranger.request.get(new URL(host.url()).pathname.replace(/^\/groups/, "/api/groups") + "/calendar")).status())
+    .toBe(404);
+  await calCtx.close();
 
   // A printable invite card: the name, the date and a QR to the same link, on one A4 sheet.
   await host.getByTestId("group-card-link").click();

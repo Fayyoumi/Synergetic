@@ -139,6 +139,16 @@ export function GroupScreen({ id }: { id: string }) {
         <p className="font-semibold" data-testid="group-next">
           {group ? (group.nextGatheringAt ? formatGathering(group.nextGatheringAt, locale) : t("noNext")) : "…"}
         </p>
+        {group?.nextGatheringAt && (
+          <a
+            href={`/api/groups/${id}/calendar?locale=${locale}`}
+            download
+            className="chunky inline-flex min-h-11 items-center self-start rounded-[14px] ink-border bg-paper px-4 font-bold"
+            data-testid="group-calendar"
+          >
+            {t("calendarAdd")}
+          </a>
+        )}
         {group?.isOwner && (
           <form
             className="flex flex-col gap-2"
