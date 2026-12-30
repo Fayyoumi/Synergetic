@@ -22,6 +22,7 @@ export type EventName =
   | "group_created"
   | "group_joined"
   | "gathering_scheduled"
+  | "gathering_rsvp"
   | "memory_saved"
   | "memory_removed"
   | "remote_paired"

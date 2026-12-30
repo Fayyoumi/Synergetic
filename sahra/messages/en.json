@@ -1441,7 +1441,8 @@
       "past": "Pick a time that hasn't passed.",
       "too_far": "Pick a time within two months.",
       "not_found": "We couldn't find that group. It may have been deleted, or the link is wrong.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "no_gathering": "There's no gathering coming up yet."
     },
     "noName": "Guest with no name",
     "promptsTitle": "Secrets for the next night",
@@ -1467,7 +1468,14 @@
     "cardFooter": "Sahra: play, compete and laugh with your people. No download.",
     "calendarAdd": "Add to calendar",
     "calendarSummary": "Sahra night with {name}",
-    "calendarDescription": "A games night on Sahra. The group's page: {url}"
+    "calendarDescription": "A games night on Sahra. The group's page: {url}",
+    "rsvpAsk": "Are you coming?",
+    "rsvp": {
+      "going": "Coming",
+      "maybe": "Maybe",
+      "no": "Can't come"
+    },
+    "rsvpCounts": "{going, plural, =0 {Nobody has said yes yet} one {{goingText} coming} other {{goingText} coming}} · {maybeText} maybe · {noText} can't come"
   },
   "questionImage": {
     "alt": "The question's picture",

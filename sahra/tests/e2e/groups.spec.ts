@@ -104,6 +104,24 @@ test("a group from creation to its first night's title", async ({ browser, page:
   await expect(rana.page.getByTestId("group-when")).toHaveCount(0);
   await expect(rana.page.locator('[data-testid^="remove-member-"]')).toHaveCount(0);
 
+  // Who's coming? Rana says maybe, then coming; the host can't come. Everyone sees the counts.
+  await expect(rana.page.getByTestId("rsvp-counts")).toContainText("ما حدا أكّد لسّا");
+  await rana.page.getByTestId("rsvp-maybe").click();
+  await expect(rana.page.getByTestId("rsvp-maybe")).toHaveAttribute("aria-checked", "true");
+  await rana.page.getByTestId("rsvp-going").click();
+  await expect(rana.page.getByTestId("rsvp-going")).toHaveAttribute("aria-checked", "true");
+  await expect(rana.page.getByTestId("rsvp-maybe")).toHaveAttribute("aria-checked", "false");
+  await host.goto(groupUrl);
+  await host.getByTestId("rsvp-no").click();
+  await expect(host.getByTestId("rsvp-counts")).toHaveText("واحد جاي · ولا يمكن · واحد مش جاي");
+  await expect(host.getByTestId("group-members")).toContainText("جاي");
+  await expect(host.getByTestId("group-members")).toContainText("مش جاي");
+  // A new time means everyone answers again.
+  await host.getByTestId("group-when").fill(local(new Date(Date.now() + 4 * 86_400_000)));
+  await host.getByTestId("group-schedule").click();
+  await expect(host.getByTestId("rsvp-counts")).toContainText("ما حدا أكّد لسّا");
+  await expect(host.getByTestId("rsvp-no")).toHaveAttribute("aria-checked", "false");
+
   // Before the night, Rana answers the secret prompts from the group page.
   await rana.page.getByTestId("group-prompts-link").click();
   await expect(rana.page.getByTestId("prompt-flow")).toBeVisible();

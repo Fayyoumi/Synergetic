@@ -4,6 +4,7 @@ import blocklist from "@/content/blocklist.json";
 import { createTextFilter } from "@/lib/content/textFilter";
 import { checkGathering, checkJoin, cleanGroupName, MAX_GROUPS, MAX_MEMBERS, MAX_OWNED } from "@/lib/game/groups";
 import type { GroupAction, GroupDetail, GroupErrorCode, GroupInvite, GroupSummary } from "@/lib/groups/api";
+import { canRsvp, currentAnswers, tallyRsvp, type Rsvp, type RsvpRow } from "@/lib/game/rsvp";
 import { logEvent } from "./events";
 import { approvedPrompts } from "./whoGame";
 import type { PromptItem } from "@/lib/rooms/game";
@@ -68,12 +69,21 @@ export class GroupService {
         .limit(200);
       for (const s of seats ?? []) if (!seatNames.has(s.profile_id as string)) seatNames.set(s.profile_id as string, s.display_name as string);
     }
+    const { data: rsvpRows } = await this.db.from("gathering_rsvps").select("profile_id, answer, gathering_at").eq("group_id", id);
+    const answers = currentAnswers(
+      ((rsvpRows ?? []) as { profile_id: string; answer: Rsvp; gathering_at: string }[]).map(
+        (r): RsvpRow => ({ profileId: r.profile_id, answer: r.answer, gatheringAt: r.gathering_at }),
+      ),
+      group.next_gathering_at,
+      rows.map((m) => m.profile_id),
+    );
     const membersList = rows.map((m) => ({
       id: m.profile_id,
       name: m.profiles?.display_name || seatNames.get(m.profile_id) || null,
       color: m.profiles?.avatar_color ?? "#FFC93C",
       isOwner: m.role === "owner",
       isMe: m.profile_id === this.userId,
+      rsvp: answers.get(m.profile_id) ?? null,
     }));
     return {
       ...this.summary(group, membersList.length),
@@ -82,6 +92,7 @@ export class GroupService {
       titles: ((titles ?? []) as unknown as TitleRow[]).map((t) => ({ title: t.title_text, name: t.room_players?.display_name ?? "…", at: t.created_at })),
       memories: await this.memories(id, rows.map((m) => m.profile_id)),
       nights: nights ?? 0,
+      rsvp: { ...tallyRsvp(answers), mine: answers.get(this.userId) ?? null, open: canRsvp(group.next_gathering_at, new Date()) },
     };
   }
 
@@ -131,6 +142,17 @@ export class GroupService {
         const name = this.name(a.name);
         if (!name.ok) return name;
         await this.db.from("groups").update({ name: name.value }).eq("id", a.id);
+        return ok(a.id);
+      }
+      case "rsvp": {
+        const group = await this.load(a.id);
+        if (!group || !(await this.isMember(a.id))) return fail("not_found");
+        if (!canRsvp(group.next_gathering_at, new Date())) return fail("no_gathering");
+        await this.db.from("gathering_rsvps").upsert(
+          { group_id: a.id, profile_id: this.userId, gathering_at: group.next_gathering_at, answer: a.answer, updated_at: new Date().toISOString() },
+          { onConflict: "group_id,profile_id" },
+        );
+        void logEvent("gathering_rsvp", { answer: a.answer }, { profileId: this.userId });
         return ok(a.id);
       }
       case "schedule": {

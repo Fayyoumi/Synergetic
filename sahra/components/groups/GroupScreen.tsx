@@ -10,6 +10,7 @@ import type { GroupAction, GroupDetail } from "@/lib/groups/api";
 import { formatGathering, groupsApi } from "@/lib/groups/client";
 import { formatNumber } from "@/lib/i18n/digits";
 import { groupError } from "./errors";
+import { RsvpChip, RsvpPicker } from "./RsvpPicker";
 
 /** /groups/[id]: the next gathering, the invite link, members and the group's titles. */
 export function GroupScreen({ id }: { id: string }) {
@@ -24,6 +25,7 @@ export function GroupScreen({ id }: { id: string }) {
   const [when, setWhen] = useState("");
   const [renaming, setRenaming] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [rsvpBusy, setRsvpBusy] = useState(false);
 
   const load = () =>
     groupsApi.get(id).then((r) => {
@@ -139,6 +141,16 @@ export function GroupScreen({ id }: { id: string }) {
         <p className="font-semibold" data-testid="group-next">
           {group ? (group.nextGatheringAt ? formatGathering(group.nextGatheringAt, locale) : t("noNext")) : "…"}
         </p>
+        {group?.rsvp.open && (
+          <RsvpPicker
+            rsvp={group.rsvp}
+            busy={rsvpBusy}
+            onPick={(answer) => {
+              setRsvpBusy(true);
+              void act({ action: "rsvp", id, answer }).finally(() => setRsvpBusy(false));
+            }}
+          />
+        )}
         {group?.nextGatheringAt && (
           <a
             href={`/api/groups/${id}/calendar?locale=${locale}`}
@@ -236,6 +248,7 @@ export function GroupScreen({ id }: { id: string }) {
                   {m.name ?? t("noName")}
                 </span>
               </span>
+              {group.rsvp.open && <RsvpChip answer={m.rsvp} />}
               {m.isMe && <span className="text-sm text-muted">{t("you")}</span>}
               {m.isOwner && <span className="rounded-full ink-border bg-sunflower px-3 py-1 text-sm font-bold">{t("owner")}</span>}
               {group.isOwner && !m.isMe && (

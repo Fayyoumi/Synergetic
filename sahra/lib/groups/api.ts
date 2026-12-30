@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RSVPS, type Rsvp, type RsvpTally } from "@/lib/game/rsvp";
 
 export type GroupSummary = {
   id: string;
@@ -8,7 +9,7 @@ export type GroupSummary = {
   nextGatheringAt: string | null;
 };
 
-export type GroupMember = { id: string; name: string | null; color: string; isOwner: boolean; isMe: boolean };
+export type GroupMember = { id: string; name: string | null; color: string; isOwner: boolean; isMe: boolean; rsvp: Rsvp | null };
 export type GroupTitle = { title: string; name: string; at: string };
 /** A secret answer its author chose to keep in the group's memories. */
 export type GroupMemory = { prompt: string; answer: string; name: string; at: string };
@@ -19,6 +20,8 @@ export type GroupDetail = GroupSummary & {
   titles: GroupTitle[];
   memories: GroupMemory[];
   nights: number;
+  /** "Who's coming?" for the next gathering (answers for an older time don't count). */
+  rsvp: RsvpTally & { mine: Rsvp | null; open: boolean };
 };
 
 export type GroupInvite = { name: string; members: number; isMember: boolean; full: boolean; groupId: string };
@@ -29,6 +32,7 @@ export const groupAction = z.discriminatedUnion("action", [
   z.object({ action: z.literal("schedule"), id: z.uuid(), at: z.iso.datetime({ offset: true }).nullable() }),
   z.object({ action: z.literal("remove_member"), id: z.uuid(), profileId: z.uuid() }),
   z.object({ action: z.literal("leave"), id: z.uuid() }),
+  z.object({ action: z.literal("rsvp"), id: z.uuid(), answer: z.enum(RSVPS) }),
   z.object({ action: z.literal("delete"), id: z.uuid() }),
   z.object({ action: z.literal("join"), token: z.string().regex(/^[0-9a-f]{32}$/) }),
   z.object({ action: z.literal("join_room"), code: z.string().regex(/^[0-9]{4}$/) }),
@@ -47,6 +51,7 @@ export type GroupErrorCode =
   | "full"
   | "past"
   | "too_far"
+  | "no_gathering"
   | "server_error";
 
 export type GroupsResponse = { ok: true; groups: GroupSummary[] } | { ok: false; error: GroupErrorCode };

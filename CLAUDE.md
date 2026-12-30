@@ -336,6 +336,12 @@ design-reference/        PNG screenshots of every screen
 - `lib/groups/ics.ts` (pure, tested): a 3-hour event in UTC with a reminder 2 hours before. The UID is group + start time, so adding it again updates the event. Text is escaped, and lines are folded at 75 bytes without splitting an Arabic letter.
 - The event links to the group page, never to the invite token, because calendars get synced and shared.
 
+**Who's coming? (Milestone 36).**
+- **Rules:** `lib/game/rsvp.ts` (pure, tested): each member answers `going` / `maybe` / `no` (جاي / يمكن / مش جاي) for the next gathering, until it starts (`canRsvp`). An answer counts only for the gathering time it was given for (`currentAnswers`), so when the owner changes the time everyone answers again. Members who left don't count. `tallyRsvp` gives the counts plus those who haven't answered.
+- **Database** (`20270116000000_gathering_rsvp.sql`): `gathering_rsvps` (one row per member per group, with `gathering_at`; RLS on, no client access). A trigger deletes it when the member leaves.
+- **Server:** group action `rsvp` `{ id, answer }` (members only; `no_gathering` when there's none ahead). `GroupDetail.rsvp` holds the counts, `mine` and `open`, and each `GroupMember` has an `rsvp`. Event `gathering_rsvp`.
+- **UI:** `components/groups/RsvpPicker.tsx` on the group page's next-gathering card: a radiogroup (`rsvp-going` / `rsvp-maybe` / `rsvp-no`, the selected one in sunflower with the thick border), counts with Arabic plural forms (`rsvp-counts`), and a labelled chip by each member (`RsvpChip`, never colour alone).
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

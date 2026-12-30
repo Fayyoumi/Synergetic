@@ -1441,7 +1441,8 @@
       "past": "اختار وقت لسّا ما إجا.",
       "too_far": "اختار وقت خلال شهرين.",
       "not_found": "ما لقينا هالجماعة. يمكن انحذفت أو الرابط غلط.",
-      "generic": "صار خطأ. جرّب مرة ثانية."
+      "generic": "صار خطأ. جرّب مرة ثانية.",
+      "no_gathering": "ما في سهرة جاية لسّا."
     },
     "noName": "ضيف بلا اسم",
     "promptsTitle": "أسرار السهرة الجاية",
@@ -1467,7 +1468,14 @@
     "cardFooter": "سهرة: العب، نافس، واضحك مع ناسك. بدون تنزيل.",
     "calendarAdd": "أضفها للتقويم",
     "calendarSummary": "سهرة مع {name}",
-    "calendarDescription": "سهرة ألعاب على سهرة. صفحة الجماعة: {url}"
+    "calendarDescription": "سهرة ألعاب على سهرة. صفحة الجماعة: {url}",
+    "rsvpAsk": "جاي عالسهرة؟",
+    "rsvp": {
+      "going": "جاي",
+      "maybe": "يمكن",
+      "no": "مش جاي"
+    },
+    "rsvpCounts": "{going, plural, =0 {ما حدا أكّد لسّا} one {واحد جاي} two {اثنين جايين} other {{goingText} جايين}} · {maybe, plural, =0 {ولا يمكن} one {واحد يمكن} other {{maybeText} يمكن}} · {no, plural, =0 {ولا اعتذار} one {واحد مش جاي} other {{noText} مش جايين}}"
   },
   "questionImage": {
     "alt": "صورة السؤال",
