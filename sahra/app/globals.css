@@ -166,3 +166,14 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The host guide prints on one sheet: no background tile, no navigation. */
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+  @page {
+    margin: 10mm;
+  }
+}

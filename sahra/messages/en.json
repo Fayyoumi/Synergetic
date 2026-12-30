@@ -1444,5 +1444,49 @@
   "questionImage": {
     "alt": "The question's picture",
     "credit": "Image: {credit}"
+  },
+  "hostGuide": {
+    "title": "How to run a Sahra night",
+    "intro": "A one-page guide for the host. Print it and keep it by the TV.",
+    "print": "Print the guide",
+    "before": "Before the night",
+    "beforeItems": {
+      "a": "A TV or laptop with a browser and internet, and sound if you like.",
+      "b": "Everyone has their phone with internet. No download and no account for guests.",
+      "c": "Up to 12 phones in one night."
+    },
+    "steps": "Step by step",
+    "s1t": "Set up the screen",
+    "s1b": "Open Sahra on the TV or laptop, tap “Play”, then “Group” and pick a game. The host screen opens with a 4-digit code and a QR code.",
+    "s2t": "Everyone joins from their phone",
+    "s2b": "Each person scans the QR code, or opens Sahra and types the code. They type their name and agree once, and their name appears on the screen.",
+    "s3t": "Choose Kassa's mood",
+    "s3b": "“Family” is the default and fine for kids. “Friends” teases a little. “Roast” only if everyone is 18+ and agrees, and you confirm it. If anyone under 18 is in, the mood stays Family.",
+    "s4t": "Play",
+    "s4b": "Tap “Let's go!”. The question and the score are on the big screen; answers come from the phones. When a game ends, pick another one in the same room with the same code.",
+    "s5t": "Watch the connection badges",
+    "s5b": "Every name has a badge: connected, “left the app” or “disconnected”. Everyone sees them, so nobody can slip away to look up an answer. Whoever leaves scores nothing on that question.",
+    "s6t": "If someone drops out",
+    "s6b": "They open the same link again and come back to the same place. Even the TV picks up where it left off after a refresh.",
+    "s7t": "Close the night",
+    "s7b": "Tap “End the night”. The screen shows the totals, the titles and a QR code to the night's page, where everyone can share their titles and group members can choose which of their secrets to keep in the group's memories.",
+    "games": "The games",
+    "gamesBody": "How many players, and what happens in each.",
+    "gTeamTrivia": "Two or more players, in two teams. A question on the screen and 15 seconds to answer on the phone. A team scores its members' average.",
+    "gCharades": "Two or more players, in two teams. One person acts out the word only their phone shows, and their team has 60 seconds to guess. The other team can steal a skipped word.",
+    "gWhoAmongUs": "3 or more players. “Who among us…?” and everyone votes. Secret answers appear without names, and their author can hide them.",
+    "gKnowMe": "3–12 players. One person in the hot seat answers about themselves in secret, and the others guess their answer.",
+    "gBluff": "3–12 players. A true fact with a missing word: everyone writes a fake answer, then everyone looks for the real one.",
+    "gWhoWrote": "3–12 players. Everyone writes a secret answer, then you guess who wrote each one.",
+    "gMafia": "5–12 players. Each person sees their role on their phone in secret, and Kassa narrates from the TV. At night everyone picks; by day you vote.",
+    "safety": "Keeping the night fun",
+    "safetyItems": {
+      "a": "Secret answers are shown only to the people at the night and are deleted after 30 days, unless their author keeps them in the group's memories.",
+      "b": "You can remove anyone from the host screen, and they can't come back to that night.",
+      "c": "Names and answers pass a word filter. In solo games, report a wrong question with one tap.",
+      "d": "You can turn stickers off from the host screen."
+    },
+    "cta": "Pick a game",
+    "guideLink": "How to run a night?"
   }
 }

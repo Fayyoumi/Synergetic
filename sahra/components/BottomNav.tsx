@@ -44,7 +44,7 @@ export function BottomNav() {
   const t = useTranslations("nav");
   const pathname = usePathname();
   return (
-    <nav aria-label={t("label")} className="sticky bottom-0 mt-auto border-t-2 border-ink bg-paper">
+    <nav aria-label={t("label")} className="sticky bottom-0 mt-auto border-t-2 border-ink bg-paper print:hidden">
       <ul className="mx-auto grid max-w-[480px] grid-cols-5">
         {items.map(({ key, href }) => {
           const active = href === "/" ? pathname === "/" : pathname.startsWith(href);

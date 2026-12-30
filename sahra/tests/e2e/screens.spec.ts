@@ -33,6 +33,7 @@ const PAGES = [
   "/leagues",
   "/cup",
   "/groups",
+  "/host-guide",
   "/shop",
   "/login",
   "/privacy",

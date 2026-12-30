@@ -40,6 +40,7 @@ import { ConnToasts, PlayerList, SelfConnBanner } from "./Presence";
 
 /** TV / laptop host screen: QR + code, live roster with connection status, game and mood. */
 export function HostLobby({ code }: { code: string }) {
+  const tg = useTranslations("hostGuide");
   const t = useTranslations("host");
   const tj = useTranslations("join");
   const tl = useTranslations("lobby");
@@ -606,6 +607,9 @@ export function HostLobby({ code }: { code: string }) {
               </Button>
             )}
           </div>
+          <ButtonLink href="/host-guide" target="_blank" tone="paper" size="md" className="self-start" data-testid="host-guide-link">
+            {tg("guideLink")}
+          </ButtonLink>
           {room.game === "who_among_us" && room.seats.length < 3 && (
             <p className="text-lg text-muted">{t("errors.need_players")}</p>
           )}
