@@ -1574,5 +1574,18 @@
     "needPlayers": "Not enough players yet.",
     "notNow": "Not now. Try again in a moment.",
     "tvOnly": "The mood, removing players and ending the night stay on the TV."
+  },
+  "stats": {
+    "title": "Your trivia stats",
+    "answered": "Answered",
+    "rate": "Accuracy",
+    "speed": "Speed",
+    "percent": "{n}%",
+    "seconds": "{n}s left",
+    "empty": "You haven't answered any questions yet. Play a round and come back.",
+    "play": "Play a trivia round",
+    "strongest": "Your strongest category: {category}",
+    "weakest": "Needs a bit of practice: {category}",
+    "catCount": "{correct} of {answered}"
   }
 }

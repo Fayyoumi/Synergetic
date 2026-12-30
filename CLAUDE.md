@@ -349,6 +349,11 @@ design-reference/        PNG screenshots of every screen
 - **Server:** `GroupService.board()` → `GroupDetail.board` (`BoardEntry`: profile id, points, games, titles, rank; names and colours come from `membersList`). No new table.
 - **UI:** `components/groups/GroupBoard.tsx` on the group page, before the titles (`group-board`, rows `board-{name}` with `data-rank`; first place on sunflower with the thick border). With nobody ranked it says so (`group-board-empty`). Arabic counts use plural forms ("لعبتين", "٣ ألقاب").
 
+**Trivia stats (إحصائياتك, Milestone 40).**
+- `lib/game/triviaStats.ts` (pure, tested): from a player's answered questions (solo and team trivia, the `answers` rows), the total, accuracy (whole percent), average whole seconds left on right answers, per-category counts and rates, and the strongest and weakest category (a category needs `MIN_FOR_RANK` = 5 answers to be named; no "weakest" when it would equal the strongest).
+- `GET /api/me/stats` reads the latest 2,000 answers with the service role, joined to the question's category only (never text or answers).
+- UI: `components/profile/TriviaStatsCard.tsx` on the profile, before the badges (`trivia-stats`; tiles `stats-answered` / `stats-rate` / `stats-speed`, `stats-strongest`, `stats-weakest`, `stats-categories` bars with the numbers as text, `stats-empty` with a link to play). The tiles keep their size with "…" while loading.
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

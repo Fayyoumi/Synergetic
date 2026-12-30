@@ -78,6 +78,11 @@ test.describe("solo trivia", () => {
     await page.goto("/profile");
     await expect(page.getByTestId("profile-xp")).toHaveText(arabicNumber(Math.floor(score / 10)));
     await expect(page.getByTestId("profile-games")).toHaveText("١");
+    // Trivia stats: 5 answered, all right.
+    await expect(page.getByTestId("stats-answered")).toHaveText("٥");
+    await expect(page.getByTestId("stats-rate")).toHaveText("١٠٠٪");
+    await expect(page.getByTestId("stats-speed")).toContainText("ث باقية");
+    await expect(page.getByTestId("stats-categories")).toContainText("من");
   });
 
   test("sharing a result makes a 1080×1920 story image", async ({ page }) => {
@@ -243,5 +248,6 @@ test.describe("solo trivia", () => {
     await expect(page.getByText("انمسحت بياناتك.")).toBeVisible();
     await page.goto("/profile");
     await expect(page.getByTestId("profile-games")).toHaveText("٠");
+    await expect(page.getByTestId("stats-empty")).toBeVisible();
   });
 });

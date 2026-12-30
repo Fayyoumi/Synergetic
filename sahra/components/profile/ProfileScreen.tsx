@@ -14,6 +14,7 @@ import { Thermos } from "@/components/shop/Thermos";
 import { BadgeMedal } from "@/components/badges/BadgeMedal";
 import { BADGE_CATALOG } from "@/lib/game/badgeCatalog";
 import { Link } from "@/i18n/navigation";
+import { TriviaStatsCard } from "./TriviaStatsCard";
 
 export function ProfileScreen() {
   const t = useTranslations("profile");
@@ -143,6 +144,8 @@ export function ProfileScreen() {
           {t("freezeShop")}
         </Link>
       </div>
+
+      <TriviaStatsCard />
 
       <section aria-labelledby="badges-h" className="flex flex-col gap-3" data-testid="badge-collection">
         <div className="flex items-baseline justify-between">
