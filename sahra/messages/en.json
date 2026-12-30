@@ -1483,7 +1483,10 @@
     "boardPoints": "{points} pts",
     "boardStats": "{games, plural, one {{gamesText} game} other {{gamesText} games}} · {titles, plural, one {{titlesText} title} other {{titlesText} titles}}",
     "rsvpYours": "{answer} (yours)",
-    "rsvpGoing": "{count, plural, =0 {Nobody has said yes yet} one {{countText} person is coming} other {{countText} people are coming}}"
+    "rsvpGoing": "{count, plural, =0 {Nobody has said yes yet} one {{countText} person is coming} other {{countText} people are coming}}",
+    "expectedTitle": "Still on their way",
+    "expectedAll": "Everyone who said yes is here",
+    "expectedCounts": "{arrivedText} of those who said yes {arrived, plural, one {is} other {are}} here · {maybeText} maybe"
   },
   "questionImage": {
     "alt": "The question's picture",

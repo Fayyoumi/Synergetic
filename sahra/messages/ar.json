@@ -1483,7 +1483,10 @@
     "boardPoints": "{points} نقطة",
     "boardStats": "{games, plural, =0 {ولا لعبة} one {لعبة وحدة} two {لعبتين} few {{gamesText} ألعاب} other {{gamesText} لعبة}} · {titles, plural, =0 {ولا لقب} one {لقب واحد} two {لقبين} few {{titlesText} ألقاب} other {{titlesText} لقب}}",
     "rsvpYours": "{answer} (جوابك)",
-    "rsvpGoing": "{count, plural, =0 {ما حدا أكّد لسّا إنه جاي} one {واحد أكّد إنه جاي} two {اثنين أكّدوا إنهم جايين} other {{countText} أكّدوا إنهم جايين}}"
+    "rsvpGoing": "{count, plural, =0 {ما حدا أكّد لسّا إنه جاي} one {واحد أكّد إنه جاي} two {اثنين أكّدوا إنهم جايين} other {{countText} أكّدوا إنهم جايين}}",
+    "expectedTitle": "لسّا ما وصلوا",
+    "expectedAll": "كل اللي قالوا جايين وصلوا",
+    "expectedCounts": "{arrived, plural, =0 {ما حدا من اللي أكّدوا وصل لسّا} one {واحد من اللي أكّدوا وصل} two {اثنين من اللي أكّدوا وصلوا} other {{arrivedText} من اللي أكّدوا وصلوا}} · {maybe, plural, =0 {ولا يمكن} one {واحد يمكن ييجي} other {{maybeText} يمكن ييجوا}}"
   },
   "questionImage": {
     "alt": "صورة السؤال",

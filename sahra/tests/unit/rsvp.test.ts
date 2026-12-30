@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canRsvp, currentAnswers, tallyRsvp, type RsvpRow } from "@/lib/game/rsvp";
+import { canRsvp, currentAnswers, gatheringIsTonight, stillExpected, tallyRsvp, type RsvpRow } from "@/lib/game/rsvp";
 
 const AT = "2027-01-01T17:00:00.000Z";
 
@@ -24,5 +24,28 @@ describe("who's coming", () => {
     expect(canRsvp(AT, new Date("2026-12-31T00:00:00Z"))).toBe(true);
     expect(canRsvp(AT, new Date(AT))).toBe(false);
     expect(canRsvp(null, new Date())).toBe(false);
+  });
+});
+
+describe("who we're still waiting for", () => {
+  it("lists members who said yes and aren't seated, and counts the maybes", () => {
+    const answers = new Map<string, "going" | "maybe" | "no" | null>([
+      ["a", "going"],
+      ["b", "going"],
+      ["c", "maybe"],
+      ["d", "maybe"],
+      ["e", "no"],
+      ["f", null],
+    ]);
+    expect(stillExpected(answers, new Set(["a", "d", "e"]))).toEqual({ waiting: ["b"], arrived: 1, maybe: 1 });
+  });
+
+  it("counts a gathering as tonight from 12 hours before until 6 hours after", () => {
+    const at = "2027-01-01T17:00:00.000Z";
+    expect(gatheringIsTonight(at, new Date("2027-01-01T05:00:00Z"))).toBe(true);
+    expect(gatheringIsTonight(at, new Date("2027-01-01T04:59:00Z"))).toBe(false);
+    expect(gatheringIsTonight(at, new Date("2027-01-01T23:00:00Z"))).toBe(true);
+    expect(gatheringIsTonight(at, new Date("2027-01-01T23:01:00Z"))).toBe(false);
+    expect(gatheringIsTonight(null, new Date())).toBe(false);
   });
 });

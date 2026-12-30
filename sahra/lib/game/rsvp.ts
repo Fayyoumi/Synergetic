@@ -31,3 +31,25 @@ export function tallyRsvp(answers: Map<string, Rsvp | null>): RsvpTally {
 export function canRsvp(gatheringAt: string | null, now: Date): boolean {
   return !!gatheringAt && Date.parse(gatheringAt) > now.getTime();
 }
+
+/**
+ * On a group's night (TV lobby): is the group's gathering close enough to count as tonight?
+ * From 12 hours before it starts until 6 hours after.
+ */
+export function gatheringIsTonight(gatheringAt: string | null, now: Date): boolean {
+  if (!gatheringAt) return false;
+  const d = Date.parse(gatheringAt) - now.getTime();
+  return d <= 12 * 3_600_000 && d >= -6 * 3_600_000;
+}
+
+/** Who said they're coming but isn't seated yet, and how many maybes are still out. */
+export function stillExpected(answers: Map<string, Rsvp | null>, seated: Set<string>): { waiting: string[]; arrived: number; maybe: number } {
+  const out = { waiting: [] as string[], arrived: 0, maybe: 0 };
+  for (const [id, a] of answers) {
+    if (a === "going") {
+      if (seated.has(id)) out.arrived += 1;
+      else out.waiting.push(id);
+    } else if (a === "maybe" && !seated.has(id)) out.maybe += 1;
+  }
+  return out;
+}

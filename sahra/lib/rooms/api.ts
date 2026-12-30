@@ -82,6 +82,9 @@ export type RoomErrorCode =
   | "remote_invalid"
   | "server_error";
 
+/** TV lobby on a group's night: who said they're coming and isn't seated yet (null when it isn't tonight). */
+export type ExpectedView = { waiting: { name: string | null; color: string }[]; arrived: number; maybe: number } | null;
+
 /** `remoteToken` comes back only to the host, from `remote_open`. */
 export type RoomResponse = { ok: true; room: RoomView; remoteToken?: string } | { ok: false; error: RoomErrorCode };
 

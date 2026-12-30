@@ -128,11 +128,15 @@ test("a group from creation to its first night's title", async ({ browser, page:
   await expect(host.getByTestId("rsvp-counts")).toHaveText("واحد جاي · ولا يمكن · واحد مش جاي");
   await expect(host.getByTestId("group-members")).toContainText("جاي");
   await expect(host.getByTestId("group-members")).toContainText("مش جاي");
-  // A new time means everyone answers again.
-  await host.getByTestId("group-when").fill(local(new Date(Date.now() + 4 * 86_400_000)));
+  // A new time (tonight, in 3 hours) means everyone answers again.
+  await host.getByTestId("group-when").fill(local(new Date(Date.now() + 3 * 3_600_000)));
   await host.getByTestId("group-schedule").click();
   await expect(host.getByTestId("rsvp-counts")).toContainText("ما حدا أكّد لسّا");
   await expect(host.getByTestId("rsvp-no")).toHaveAttribute("aria-checked", "false");
+
+  await rana.page.reload();
+  await rana.page.getByTestId("rsvp-going").click();
+  await expect(rana.page.getByTestId("rsvp-going")).toHaveAttribute("aria-checked", "true");
 
   // Before the night, Rana answers the secret prompts from the group page.
   await rana.page.getByTestId("group-prompts-link").click();
@@ -157,10 +161,17 @@ test("a group from creation to its first night's title", async ({ browser, page:
   const groupId = groupUrl.split("/").pop()!;
   await host.getByTestId("host-group").selectOption(groupId);
   await expect(host.getByTestId("host-group")).toHaveValue(groupId);
+  // Tonight is the group's night: the TV shows who said yes and hasn't joined yet.
+  await expect(host.getByTestId("host-expected")).toContainText("لسّا ما وصلوا");
+  await expect(host.getByTestId("expected-person")).toHaveCount(1);
+  await expect(host.getByTestId("expected-counts")).toContainText("ما حدا من اللي أكّدوا وصل لسّا");
 
   const omar = await phone(browser);
   const lina = await phone(browser);
   await joinRoom(rana.page, code, "Rana");
+  await expect(host.getByTestId("host-expected")).toContainText("كل اللي قالوا جايين وصلوا");
+  await expect(host.getByTestId("expected-person")).toHaveCount(0);
+  await expect(host.getByTestId("expected-counts")).toContainText("واحد من اللي أكّدوا وصل");
   await joinRoom(omar.page, code, "Omar");
   await joinRoom(lina.page, code, "Lina");
   // Phones see whose night it is; Omar joins the group in one tap, Lina doesn't.

@@ -1,5 +1,6 @@
 "use client";
 
+import { HostExpected } from "@/components/groups/HostExpected";
 import { HostGroupPicker } from "@/components/groups/HostGroupPicker";
 import { HostRemoteCard } from "@/components/remote/HostRemoteCard";
 import { EmoteLayer } from "@/components/emotes/EmoteLayer";
@@ -471,6 +472,7 @@ export function HostLobby({ code }: { code: string }) {
           </div>
 
           <HostGroupPicker group={room.group} onPick={(groupId) => void act({ action: "group", groupId })} />
+          <HostExpected code={code} groupId={room.group?.id ?? null} seats={room.seats.length} />
 
           <HostRemoteCard
             code={code}
