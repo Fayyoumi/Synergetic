@@ -4,6 +4,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 import { ensureAdmin } from "../../lib/admin/ensureAdmin";
+import { QUESTION_HEADERS } from "../../lib/admin/questionSheet";
+import { readXlsx, sheetRecords, writeXlsx } from "../../lib/admin/xlsx";
 
 /** Content admin and pilot dashboard, against a live Supabase. */
 
@@ -233,4 +235,35 @@ test("the readiness checklist counts approved Arabic content per game", async ({
     await expect(blocked.first()).toContainText("ناقصها");
     await expect(page.getByTestId("readiness-verdict")).toContainText("لسّا");
   }
+});
+
+test("an admin downloads the questions as Excel and uploads an edited sheet", async ({ page }) => {
+  const db = service();
+  await db.from("questions").delete().in("id", ["sci-0950", "sci-0951"]);
+  await signInAsAdmin(page, "xlsx-admin@example.com");
+  await page.getByTestId("admin-tab-upload").click();
+
+  // Download: every question, with the choices and the right answer.
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("questions-xlsx").click()]);
+  expect(download.suggestedFilename()).toMatch(/^sahra-questions-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  const records = sheetRecords(readXlsx(readFileSync((await download.path())!)), ["ID", "Question", "Correct (letter)"])!;
+  const { count } = await db.from("questions").select("id", { count: "exact", head: true });
+  expect(records).toHaveLength(count!);
+  const amman = records.find((r) => r["id"] === "geo-0001")!;
+  expect(amman["correct (letter)"]).toMatch(/^[A-D]$/);
+  expect(amman["correct answer"]).toBe("عمّان");
+
+  // Upload an edited sheet: one new draft question and one row with a bad letter.
+  const row = (id: string, letter: string) => [id, "ar", "علوم / Science", "easy", `سؤال تجربة ${id}؟`, "أ", "ب", "ج", "د", letter, "", "", "draft", "", ""];
+  const file = writeXlsx([{ name: "Trivia questions", rows: [[...QUESTION_HEADERS], row("sci-0950", "C"), row("sci-0951", "E")] }]);
+  await page.getByTestId("upload-file").setInputFiles({ name: "edited.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: file });
+  await expect(page.getByTestId("upload-format")).toHaveValue("xlsx");
+  await expect(page.getByTestId("upload-xlsx-name")).toContainText("edited.xlsx");
+  await page.getByTestId("upload-submit").click();
+  await expect(page.getByTestId("upload-result")).toContainText("انرفع ١ صف");
+  await expect(page.getByTestId("upload-result")).toContainText("١ صف فيه مشكلة");
+  const { data } = await db.from("questions").select("category, answer_index, status").eq("id", "sci-0950").single();
+  expect(data).toEqual({ category: "sci", answer_index: 2, status: "draft" });
+  const { count: bad } = await db.from("questions").select("id", { count: "exact", head: true }).eq("id", "sci-0951");
+  expect(bad).toBe(0);
 });

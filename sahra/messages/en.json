@@ -624,7 +624,7 @@
     "resolve": "Resolve (question is fine)",
     "retireQuestion": "Retire question",
     "noReports": "No open reports.",
-    "uploadTitle": "Upload content (CSV or JSON)",
+    "uploadTitle": "Upload content (Excel, CSV or JSON)",
     "uploadHelp": "Rows without a status are saved as drafts. Approved questions need a source. Approved content never goes back to draft.",
     "kind": "Type",
     "format": "Format",
@@ -729,7 +729,12 @@
         "maps": "Map quiz maps",
         "kassa": "Kassa's lines"
       }
-    }
+    },
+    "xlsxHelp": "Edit the questions in Excel: download the file, change the questions, choices, the correct letter or the source, then upload it here (type: questions, format: Excel). Approved questions need a source.",
+    "xlsxDownload": "Download the questions (Excel)",
+    "xlsxPick": "Choose an Excel file above",
+    "xlsxChosen": "File: {name}",
+    "xlsxLabel": "Chosen Excel file"
   },
   "sound": {
     "mute": "Mute sound",

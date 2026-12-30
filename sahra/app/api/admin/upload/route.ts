@@ -2,7 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { csvRowToContent, parseCsv, uploadRequest } from "@/lib/admin/content";
 import { bluffSchema, charadesWordSchema, knowMeSchema, nameAllListSchema, promptSchema, questionSchema, traitSchema } from "@/lib/content/schemas";
+import { sheetToCsvRow } from "@/lib/admin/questionSheet";
+import { readXlsx, sheetRecords } from "@/lib/admin/xlsx";
 import { adminContext } from "@/lib/server/admin";
+import ar from "@/messages/ar.json";
+import en from "@/messages/en.json";
+
+const CATEGORY_NAMES = { ar: ar.categories as Record<string, string>, en: en.categories as Record<string, string> };
 
 const SCHEMAS = { questions: questionSchema, charades: charadesWordSchema, traits: traitSchema, prompts: promptSchema, knowme: knowMeSchema, bluff: bluffSchema, lists: nameAllListSchema } as const;
 const TABLES = { questions: "questions", charades: "charades_words", traits: "traits", prompts: "prompts", knowme: "knowme_questions", bluff: "bluff_facts", lists: "name_lists" } as const;
@@ -22,7 +28,13 @@ export async function POST(request: Request) {
 
   let raw: unknown[];
   try {
-    raw = format === "json" ? JSON.parse(text) : parseCsv(text).map((r) => csvRowToContent(kind, r));
+    if (format === "xlsx") {
+      // Excel: the trivia question sheet (the same columns as the download).
+      if (kind !== "questions") throw new Error("xlsx is for questions");
+      const records = sheetRecords(readXlsx(Buffer.from(text, "base64")), ["ID", "Question", "Correct (letter)"]);
+      if (!records) throw new Error("no question sheet");
+      raw = records.filter((r) => r["id"]).map((r) => csvRowToContent(kind, sheetToCsvRow(r, CATEGORY_NAMES)));
+    } else raw = format === "json" ? JSON.parse(text) : parseCsv(text).map((r) => csvRowToContent(kind, r));
     if (!Array.isArray(raw)) throw new Error("not an array");
   } catch {
     return NextResponse.json({ ok: false, error: "unreadable" }, { status: 400 });

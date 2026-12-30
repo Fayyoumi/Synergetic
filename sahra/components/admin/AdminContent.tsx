@@ -394,7 +394,8 @@ function Upload() {
   const t = useTranslations("admin");
   const locale = useLocale();
   const [kind, setKind] = useState<UploadKind>("questions");
-  const [format, setFormat] = useState<"json" | "csv">("json");
+  const [format, setFormat] = useState<"json" | "csv" | "xlsx">("json");
+  const [fileName, setFileName] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [result, setResult] = useState<{ imported: number; errors: { row: number; message: string }[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -402,13 +403,28 @@ function Upload() {
     <Card className="flex flex-col gap-3">
       <h2 className="display-text text-2xl">{t("uploadTitle")}</h2>
       <p className="text-sm text-muted">{t("uploadHelp")}</p>
+      <div className="flex flex-wrap items-center gap-3 rounded-[16px] ink-border bg-cream p-3">
+        <p className="text-sm">{t("xlsxHelp")}</p>
+        <a href="/api/admin/questions/sheet" download className="inline-flex min-h-11 items-center rounded-full ink-border bg-sunflower px-4 font-bold" data-testid="questions-xlsx">
+          {t("xlsxDownload")}
+        </a>
+      </div>
       <p className="text-sm text-muted" dir="ltr">
         {t("csvColumns")}
       </p>
       <div className="flex flex-wrap gap-4">
         <label className="flex flex-col gap-1 font-bold">
           {t("kind")}
-          <select value={kind} onChange={(e) => setKind(e.target.value as UploadKind)} className="min-h-11 rounded-[12px] ink-border bg-cream px-3" data-testid="upload-kind">
+          <select
+            value={kind}
+            onChange={(e) => {
+              setKind(e.target.value as UploadKind);
+              if (e.target.value !== "questions" && format === "xlsx") {
+                setFormat("json");
+                setText("");
+                setFileName(null);
+              }
+            }} className="min-h-11 rounded-[12px] ink-border bg-cream px-3" data-testid="upload-kind">
             {UPLOAD_KINDS.map((k) => (
               <option key={k} value={k}>
                 {t(`types.${k}`)}
@@ -418,30 +434,50 @@ function Upload() {
         </label>
         <label className="flex flex-col gap-1 font-bold">
           {t("format")}
-          <select value={format} onChange={(e) => setFormat(e.target.value as "json" | "csv")} className="min-h-11 rounded-[12px] ink-border bg-cream px-3" data-testid="upload-format">
+          <select value={format} onChange={(e) => setFormat(e.target.value as "json" | "csv" | "xlsx")} className="min-h-11 rounded-[12px] ink-border bg-cream px-3" data-testid="upload-format">
             <option value="json">JSON</option>
             <option value="csv">CSV</option>
+            {kind === "questions" && <option value="xlsx">Excel (.xlsx)</option>}
           </select>
         </label>
         <label className="flex flex-col gap-1 font-bold">
           {t("file")}
           <input
             type="file"
-            accept=".json,.csv,application/json,text/csv"
+            accept=".json,.csv,.xlsx,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             onChange={async (e) => {
               const f = e.target.files?.[0];
               if (!f) return;
+              if (f.name.toLowerCase().endsWith(".xlsx")) {
+                // Sent as base64; the server reads the question sheet.
+                const bytes = new Uint8Array(await f.arrayBuffer());
+                let bin = "";
+                for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+                setText(btoa(bin));
+                setFormat("xlsx");
+                setKind("questions");
+                setFileName(f.name);
+                return;
+              }
+              setFileName(null);
               setText(await f.text());
               if (f.name.endsWith(".csv")) setFormat("csv");
               if (f.name.endsWith(".json")) setFormat("json");
             }}
             className="min-h-11"
+            data-testid="upload-file"
           />
         </label>
       </div>
       <label className="flex flex-col gap-1 font-bold">
-        {t("paste")}
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} dir="auto" className="rounded-[12px] ink-border bg-cream p-3 font-mono text-sm" data-testid="upload-text" />
+        {format === "xlsx" ? t("xlsxLabel") : t("paste")}
+        {format === "xlsx" ? (
+          <span className="rounded-[12px] ink-border bg-cream p-3 font-normal" data-testid="upload-xlsx-name">
+            {fileName ? t("xlsxChosen", { name: fileName }) : t("xlsxPick")}
+          </span>
+        ) : (
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} dir="auto" className="rounded-[12px] ink-border bg-cream p-3 font-mono text-sm" data-testid="upload-text" />
+        )}
       </label>
       <Button
         tone="sunflower"

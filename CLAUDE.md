@@ -360,6 +360,12 @@ design-reference/        PNG screenshots of every screen
 - `GET /api/admin/readiness` (admins only) counts approved and draft **Arabic** rows per table (banned traits never count).
 - UI: `components/admin/ContentReadiness.tsx` at the top of the content review (`readiness`, `readiness-verdict`, rows `ready-<key>` with `data-state` and the state in words). Tapping a row opens that type's drafts; it refreshes after every review action.
 
+**Questions in Excel (Milestone 43).**
+- `lib/admin/xlsx.ts` (server only, no library): `unzip` / `zip` (Node's zlib, CRC-32), `readXlsx` (every sheet's cell text: shared strings, inline strings, a formula's saved value) and `writeXlsx` (text and number cells, bold header, frozen header row, column widths). `sheetRecords(sheets, mustHave)` finds the first sheet with those headers.
+- `lib/admin/questionSheet.ts` (pure, tested): the column layout (`QUESTION_HEADERS`: ID, Language, Category as "جغرافيا / Geography", Difficulty, Question, Choice A–D, Correct (letter), Correct answer (read only), Source URL, Status, Explanation, Country tags), `questionsToSheet`, and `sheetToCsvRow` (category from a code or either name; the letter decides the answer), which feeds the same `csvRowToContent` + Zod checks as CSV.
+- `GET /api/admin/questions/sheet` (admins only) downloads every question (all statuses and languages). Upload: `format: "xlsx"` (questions only, the file as base64). The upload tab has the download link (`questions-xlsx`) and takes `.xlsx` files (`upload-file`).
+- `csvRowToContent` now turns an empty `answer_index` into NaN, so a missing or bad answer fails validation instead of silently becoming choice 1.
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

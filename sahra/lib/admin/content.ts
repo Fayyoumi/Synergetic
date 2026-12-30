@@ -77,8 +77,9 @@ export type UploadKind = (typeof UPLOAD_KINDS)[number];
 
 export const uploadRequest = z.object({
   kind: z.enum(UPLOAD_KINDS),
-  format: z.enum(["json", "csv"]),
-  text: z.string().max(2_000_000),
+  format: z.enum(["json", "csv", "xlsx"]),
+  /** The file's text; for xlsx (questions only), the file as base64. */
+  text: z.string().max(4_000_000),
 });
 
 /** Minimal RFC-4180 CSV parser (quotes, escaped quotes, commas and newlines in quotes). */
@@ -131,7 +132,8 @@ export function csvRowToContent(kind: UploadKind, r: Record<string, string>): Re
         country_tags: r.country_tags ? r.country_tags.split("|").map((s) => s.trim()).filter(Boolean) : [],
         question: r.question,
         options: [r.option_1, r.option_2, r.option_3, r.option_4],
-        answer_index: Number(r.answer_index),
+        // An empty answer must fail validation, not become choice 1 (Number("") is 0).
+        answer_index: r.answer_index?.trim() ? Number(r.answer_index) : NaN,
         explanation: r.explanation || null,
         source_url: r.source_url || null,
         status,
