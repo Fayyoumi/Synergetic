@@ -14,7 +14,7 @@ const SHOWN = 3;
 export function HomeGroups() {
   const t = useTranslations("groups");
   const th = useTranslations("home");
-  const [groups] = useMyGroups();
+  const [groups, setGroups] = useMyGroups();
   if (!groups) {
     return (
       <Card className="min-h-20" >
@@ -35,7 +35,7 @@ export function HomeGroups() {
   }
   return (
     <div className="flex flex-col gap-3" data-testid="home-groups">
-      {next && <NextGathering group={next} />}
+      {next && <NextGathering group={next} onGroups={setGroups} />}
       <ul className="flex flex-col gap-3">
         {groups.slice(0, SHOWN).map((g) => (
           <GroupRow key={g.id} group={g} />

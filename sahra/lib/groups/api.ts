@@ -8,6 +8,10 @@ export type GroupSummary = {
   isOwner: boolean;
   members: number;
   nextGatheringAt: string | null;
+  /** "Who's coming?" for the next gathering: how many said yes, and my own answer. */
+  rsvpGoing: number;
+  myRsvp: Rsvp | null;
+  rsvpOpen: boolean;
 };
 
 export type GroupMember = { id: string; name: string | null; color: string; isOwner: boolean; isMe: boolean; rsvp: Rsvp | null };

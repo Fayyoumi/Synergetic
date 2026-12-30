@@ -1481,7 +1481,9 @@
     "boardRank": "Place {rank}",
     "boardUnranked": "Hasn't played yet",
     "boardPoints": "{points} pts",
-    "boardStats": "{games, plural, one {{gamesText} game} other {{gamesText} games}} · {titles, plural, one {{titlesText} title} other {{titlesText} titles}}"
+    "boardStats": "{games, plural, one {{gamesText} game} other {{gamesText} games}} · {titles, plural, one {{titlesText} title} other {{titlesText} titles}}",
+    "rsvpYours": "{answer} (yours)",
+    "rsvpGoing": "{count, plural, =0 {Nobody has said yes yet} one {{countText} person is coming} other {{countText} people are coming}}"
   },
   "questionImage": {
     "alt": "The question's picture",

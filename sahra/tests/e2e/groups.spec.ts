@@ -91,6 +91,16 @@ test("a group from creation to its first night's title", async ({ browser, page:
   await host.goto(groupUrl);
   await host.goto("/");
   await expect(host.getByTestId("next-gathering")).toContainText("شلة الجامعة");
+  // "Are you coming?" in one tap from the home card; the count follows.
+  await expect(host.getByTestId("home-rsvp-count")).toHaveText("ما حدا أكّد لسّا إنه جاي");
+  await host.getByTestId("home-rsvp-going").click();
+  await expect(host.getByTestId("home-rsvp-count")).toHaveText("واحد أكّد إنه جاي");
+  await expect(host.getByTestId("home-rsvp-going")).toHaveAttribute("aria-checked", "true");
+  await expect(host.getByTestId("home-rsvp-going")).toContainText("جوابك");
+  await host.getByTestId("home-rsvp-maybe").click();
+  await expect(host.getByTestId("home-rsvp-count")).toHaveText("ما حدا أكّد لسّا إنه جاي");
+  await host.reload();
+  await expect(host.getByTestId("home-rsvp-maybe")).toHaveAttribute("aria-checked", "true");
   await expect(host.getByTestId("group-شلة الجامعة")).toBeVisible();
 
   // Rana joins by the invite link.

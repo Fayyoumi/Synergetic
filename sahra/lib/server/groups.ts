@@ -29,13 +29,23 @@ export class GroupService {
     if (error) throw error;
     const ids = (mine ?? []).map((m) => m.group_id as string);
     if (!ids.length) return [];
-    const [{ data: groups }, { data: members }] = await Promise.all([
+    const [{ data: groups }, { data: members }, { data: rsvps }] = await Promise.all([
       this.db.from("groups").select("id, name, owner_id, next_gathering_at").in("id", ids).order("created_at"),
-      this.db.from("group_members").select("group_id").in("group_id", ids),
+      this.db.from("group_members").select("group_id, profile_id").in("group_id", ids),
+      this.db.from("gathering_rsvps").select("group_id, profile_id, answer, gathering_at").in("group_id", ids),
     ]);
-    const counts = new Map<string, number>();
-    for (const m of members ?? []) counts.set(m.group_id as string, (counts.get(m.group_id as string) ?? 0) + 1);
-    return ((groups ?? []) as Omit<GroupRow, "invite_token">[]).map((g) => this.summary(g, counts.get(g.id) ?? 1));
+    const byGroup = new Map<string, string[]>();
+    for (const m of members ?? []) byGroup.set(m.group_id as string, [...(byGroup.get(m.group_id as string) ?? []), m.profile_id as string]);
+    type R = { group_id: string; profile_id: string; answer: Rsvp; gathering_at: string };
+    return ((groups ?? []) as Omit<GroupRow, "invite_token">[]).map((g) => {
+      const memberIds = byGroup.get(g.id) ?? [this.userId];
+      const answers = currentAnswers(
+        ((rsvps ?? []) as R[]).filter((r) => r.group_id === g.id).map((r) => ({ profileId: r.profile_id, answer: r.answer, gatheringAt: r.gathering_at })),
+        g.next_gathering_at,
+        memberIds,
+      );
+      return this.summary(g, memberIds.length, answers);
+    });
   }
 
   async detail(id: string): Promise<GroupDetail | null> {
@@ -87,7 +97,7 @@ export class GroupService {
       rsvp: answers.get(m.profile_id) ?? null,
     }));
     return {
-      ...this.summary(group, membersList.length),
+      ...this.summary(group, membersList.length, answers),
       inviteToken: group.invite_token,
       membersList,
       titles: ((titles ?? []) as unknown as TitleRow[]).map((t) => ({ title: t.title_text, name: t.room_players?.display_name ?? "…", at: t.created_at })),
@@ -336,7 +346,16 @@ export class GroupService {
     return count ?? 0;
   }
 
-  private summary(g: Pick<GroupRow, "id" | "name" | "owner_id" | "next_gathering_at">, members: number): GroupSummary {
-    return { id: g.id, name: g.name, isOwner: g.owner_id === this.userId, members, nextGatheringAt: g.next_gathering_at };
+  private summary(g: Pick<GroupRow, "id" | "name" | "owner_id" | "next_gathering_at">, members: number, answers: Map<string, Rsvp | null>): GroupSummary {
+    return {
+      id: g.id,
+      name: g.name,
+      isOwner: g.owner_id === this.userId,
+      members,
+      nextGatheringAt: g.next_gathering_at,
+      rsvpGoing: tallyRsvp(answers).going,
+      myRsvp: answers.get(this.userId) ?? null,
+      rsvpOpen: canRsvp(g.next_gathering_at, new Date()),
+    };
   }
 }
