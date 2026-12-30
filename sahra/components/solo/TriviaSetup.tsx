@@ -18,11 +18,14 @@ const DIFF_LABEL = { easy: "diffEasy", mixed: "diffMixed", hard: "diffHard" } as
 /** Category chips + difficulty + summary box (questions, highest possible score, rule). */
 export function TriviaSetup({
   mode,
+  preset,
   busy,
   onStart,
   onError,
 }: {
   mode: "classic" | "sudden";
+  /** Start with only this category picked (if it has questions). */
+  preset?: Category;
   busy: boolean;
   onStart: (choice: SetupChoice) => void;
   onError: (error: string) => void;
@@ -56,7 +59,7 @@ export function TriviaSetup({
     const present = new Set(catalog?.pool.map((q) => q.category));
     return CATEGORIES.filter((c) => present.has(c));
   }, [catalog]);
-  const categories = selected ?? available;
+  const categories = useMemo(() => selected ?? (preset && available.includes(preset) ? [preset] : available), [selected, preset, available]);
 
   const effectiveDifficulty: RoundDifficulty = mode === "sudden" ? "mixed" : difficulty;
   const preview = useMemo(() => {
@@ -73,11 +76,7 @@ export function TriviaSetup({
     });
   }, [catalog, categories, effectiveDifficulty, mode, locale, seed]);
 
-  const toggle = (c: Category) =>
-    setSelected((prev) => {
-      const cur = prev ?? available;
-      return cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c];
-    });
+  const toggle = (c: Category) => setSelected(categories.includes(c) ? categories.filter((x) => x !== c) : [...categories, c]);
 
   const range = (d: RoundDifficulty) => {
     const bases = DIFFICULTY_FILTER[d].map((x) => BASE_POINTS[x]);
@@ -95,7 +94,7 @@ export function TriviaSetup({
         </h2>
         {/* The rest of the screen renders on the server; only the categories wait for the catalog. */}
         {!catalog && <p className="text-muted">{tCommon("loading")}</p>}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" data-testid="setup-categories">
           {available.map((c) => (
             <ToggleChip key={c} pressed={categories.includes(c)} onClick={() => toggle(c)}>
               {tc(c)}

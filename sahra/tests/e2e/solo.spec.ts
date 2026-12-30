@@ -179,6 +179,22 @@ test.describe("solo trivia", () => {
     await expect(page.getByText("لعبته اليوم")).toBeVisible();
   });
 
+  test("'practise it' opens the setup with only that category picked", async ({ page }) => {
+    await page.goto("/play/trivia?cat=geo");
+    await expect(page.getByTestId("setup-max")).not.toHaveText("…");
+    await expect(page.getByRole("button", { name: "جغرافيا" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("setup-categories").locator("button[aria-pressed=true]")).toHaveCount(1);
+    await expect(page.getByText("(١ مختارة)")).toBeVisible();
+    // Tapping another category adds it to the preset one.
+    const other = page.getByTestId("setup-categories").locator("button[aria-pressed=false]").first();
+    await other.click();
+    await expect(page.getByTestId("setup-categories").locator("button[aria-pressed=true]")).toHaveCount(2);
+    // An unknown category is ignored: everything is picked.
+    await page.goto("/play/trivia?cat=nope");
+    await expect(page.getByTestId("setup-max")).not.toHaveText("…");
+    await expect(page.getByTestId("setup-categories").locator("button[aria-pressed=false]")).toHaveCount(0);
+  });
+
   test("English setup says the questions are in Arabic for now", async ({ page }) => {
     await page.goto("/en/play/trivia");
     await expect(page.getByText("Some questions are in Arabic")).toBeVisible();

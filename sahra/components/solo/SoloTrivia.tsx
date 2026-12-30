@@ -1,5 +1,6 @@
 "use client";
 
+import type { Category } from "@/lib/content/schemas";
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { BackHeader } from "@/components/BackHeader";
@@ -35,7 +36,7 @@ function storeGame(mode: Mode, id: string | null) {
 }
 
 /** A whole solo game: setup → questions → results. The server holds the truth. */
-export function SoloTrivia({ mode }: { mode: Mode }) {
+export function SoloTrivia({ mode, preset }: { mode: Mode; preset?: Category }) {
   const t = useTranslations("play");
   const ts = useTranslations("setup");
   const tq = useTranslations("question");
@@ -199,7 +200,7 @@ export function SoloTrivia({ mode }: { mode: Mode }) {
       </div>
     );
   } else {
-    body = <TriviaSetup mode={mode} busy={busy} onStart={start} onError={onSetupError} />;
+    body = <TriviaSetup preset={preset} mode={mode} busy={busy} onStart={start} onError={onSetupError} />;
   }
 
   return (

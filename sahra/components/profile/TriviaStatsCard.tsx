@@ -66,9 +66,12 @@ export function TriviaStatsCard() {
             </p>
           )}
           {stats.weakest && (
-            <p className="rounded-[16px] ink-border bg-cream p-3 font-bold" data-testid="stats-weakest">
-              {t("weakest", { category: cat(stats.weakest) })}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] ink-border bg-cream p-3" data-testid="stats-weakest">
+              <p className="font-bold">{t("weakest", { category: cat(stats.weakest) })}</p>
+              <ButtonLink href={`/play/trivia?cat=${stats.weakest}`} tone="sunflower" size="md" data-testid="stats-practice">
+                {t("practice")}
+              </ButtonLink>
+            </div>
           )}
         </div>
       )}
