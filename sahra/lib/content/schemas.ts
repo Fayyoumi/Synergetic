@@ -29,8 +29,17 @@ export const CATEGORIES = [
 export const category = z.enum(CATEGORIES);
 export type Category = z.infer<typeof category>;
 
-/** Categories that need images; left empty in the MVP. */
+/** Categories that need an image (uploaded in the admin) before a question can be approved. */
 export const IMAGE_CATEGORIES: readonly Category[] = ["flags", "logos", "maps"];
+
+export const QUESTION_IMAGE_PATH = z.string().regex(/^[0-9a-f-]{36}\.webp$/);
+
+/** Why a question can't be approved for its picture: picture categories need an image, and every image its credit. */
+export function imageIssue(q: { category: string; image_path?: string | null; image_credit?: string | null }): "needs_image" | "needs_credit" | null {
+  if ((IMAGE_CATEGORIES as readonly string[]).includes(q.category) && !q.image_path) return "needs_image";
+  if (q.image_path && !q.image_credit?.trim()) return "needs_credit";
+  return null;
+}
 
 export const DIFFICULTIES = ["easy", "medium", "hard", "legend"] as const;
 export const difficulty = z.enum(DIFFICULTIES);
@@ -54,6 +63,9 @@ export const questionSchema = z
     answer_index: z.number().int().min(0).max(3),
     explanation: z.string().trim().min(1).nullable().optional(),
     source_url: z.url().nullable().optional(),
+    /** Set by the admin's image upload (never in seed files): `<uuid>.webp` in the question-images bucket. */
+    image_path: QUESTION_IMAGE_PATH.nullable().optional(),
+    image_credit: z.string().trim().min(1).max(200).nullable().optional(),
     status: contentStatus,
   })
   .superRefine((q, ctx) => {
@@ -64,8 +76,9 @@ export const questionSchema = z
     if (q.status === "approved" && !q.source_url) {
       ctx.addIssue({ code: "custom", path: ["source_url"], message: "approved questions need a source_url" });
     }
-    if (IMAGE_CATEGORIES.includes(q.category)) {
-      ctx.addIssue({ code: "custom", path: ["category"], message: "image categories are empty in the MVP" });
+    if (q.status === "approved") {
+      const issue = imageIssue(q);
+      if (issue) ctx.addIssue({ code: "custom", path: [issue === "needs_image" ? "image_path" : "image_credit"], message: issue });
     }
   });
 export type Question = z.infer<typeof questionSchema>;

@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { imageIssue } from "@/lib/content/schemas";
 
 /** Content types the admin can review. */
 export const ADMIN_TYPES = {
-  questions: { table: "questions", cols: "id, lang, category, difficulty, question, options, answer_index, source_url, status", order: "id" },
+  questions: { table: "questions", cols: "id, lang, category, difficulty, question, options, answer_index, source_url, image_path, image_credit, status", order: "id" },
   traits: { table: "traits", cols: "id, lang, text, mood_min, banned, status", order: "id" },
   prompts: { table: "prompts", cols: "id, lang, text, mood_min, status", order: "id" },
   knowme: { table: "knowme_questions", cols: "id, lang, text, options, mood_min, status", order: "id" },
@@ -33,7 +34,8 @@ export const contentBulkAction = z.object({
 /** Types whose rows are facts: never approved without a source. */
 export const NEEDS_SOURCE: readonly AdminType[] = ["questions", "bluff", "lists", "maps"];
 
-export type BulkSkip = "needs_source" | "banned";
+export type BulkSkip = "needs_source" | "banned" | "needs_image";
+export type BulkRow = { id: string; source_url?: string | null; banned?: boolean | null; category?: string; image_path?: string | null; image_credit?: string | null };
 
 /**
  * Which rows a bulk action may change. Approving never touches a fact without a source
@@ -42,13 +44,14 @@ export type BulkSkip = "needs_source" | "banned";
 export function bulkPlan(
   type: AdminType,
   action: "approve" | "retire" | "draft",
-  rows: { id: string; source_url?: string | null; banned?: boolean | null }[],
+  rows: BulkRow[],
 ): { apply: string[]; skipped: Record<BulkSkip, number> } {
-  const skipped: Record<BulkSkip, number> = { needs_source: 0, banned: 0 };
+  const skipped: Record<BulkSkip, number> = { needs_source: 0, banned: 0, needs_image: 0 };
   const apply: string[] = [];
   for (const r of rows) {
     if (action === "approve" && NEEDS_SOURCE.includes(type) && !r.source_url?.trim()) skipped.needs_source++;
     else if (action === "approve" && type === "traits" && r.banned) skipped.banned++;
+    else if (action === "approve" && type === "questions" && r.category && imageIssue({ category: r.category, image_path: r.image_path, image_credit: r.image_credit })) skipped.needs_image++;
     else apply.push(r.id);
   }
   return { apply, skipped };

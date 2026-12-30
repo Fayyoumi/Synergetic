@@ -40,7 +40,7 @@ jobs:
       # End-to-end tests run against a local Supabase stack (Docker) with the
       # migrations and seed applied, exactly like `npx supabase start` locally.
       - name: Start local Supabase
-        run: npx supabase start -x studio,imgproxy,vector,logflare,supavisor,edge-runtime,storage-api,postgres-meta
+        run: npx supabase start -x studio,imgproxy,vector,logflare,supavisor,edge-runtime,postgres-meta
       - name: Point the app at it
         run: ./scripts/local-env.sh
       - run: npm run build

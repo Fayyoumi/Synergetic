@@ -44,6 +44,8 @@ export const soloRequest = z.discriminatedUnion("action", [
 export type SoloRequest = z.input<typeof soloRequest>;
 export type SoloParsed = z.output<typeof soloRequest>;
 
+export type QuestionImage = { url: string; credit: string };
+
 export type QuestionView = {
   index: number;
   /** Planned questions; null for sudden death (open-ended). */
@@ -54,6 +56,8 @@ export type QuestionView = {
   question: string;
   /** Options in display order. */
   options: string[];
+  /** Picture questions: the image and its credit. */
+  image: QuestionImage | null;
   /** Display slots hidden by 50:50. */
   hidden: number[];
   startedAt: number;

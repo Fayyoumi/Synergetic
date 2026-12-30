@@ -17,6 +17,8 @@ export type TeamPublicView = {
     question: string;
     /** In display order (the same for everyone). */
     options: string[];
+    /** Picture questions: the image and its credit. */
+    image: { url: string; credit: string } | null;
     startedAt: number;
   } | null;
   /** Seats that answered the current question (not what they answered). */

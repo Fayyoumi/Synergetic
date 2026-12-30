@@ -1,5 +1,6 @@
 "use client";
 
+import { QuestionImage } from "@/components/trivia/QuestionImage";
 import { Confetti } from "@/components/fx/Confetti";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -72,6 +73,7 @@ function PhoneQuestion({ game, mySeatId, offset, onAnswer, onTimeUp }: Props) {
       <h2 className="display-text text-2xl leading-snug" lang={q.lang} dir={q.lang === "ar" ? "rtl" : "ltr"}>
         {q.question}
       </h2>
+      <QuestionImage image={q.image} />
       {answered ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center" data-testid="waiting">
           <Kassa mood="neutral" size={110} />

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ToggleChip } from "@/components/Chip";
 import { Button } from "@/components/ui";
-import { CATEGORIES, IMAGE_CATEGORIES, type Category } from "@/lib/content/schemas";
+import { CATEGORIES, type Category } from "@/lib/content/schemas";
 import { buildRound, seededRng } from "@/lib/game/round";
 import { BASE_POINTS, DIFFICULTY_FILTER, maxPossibleScore, ROUND_LENGTH, type RoundDifficulty } from "@/lib/game/scoring";
 import { formatNumber } from "@/lib/i18n/digits";
@@ -51,10 +51,10 @@ export function TriviaSetup({
     };
   }, [onError]);
 
-  // Hide categories without approved questions (and the image categories in the MVP).
+  // Hide categories without approved questions.
   const available = useMemo(() => {
     const present = new Set(catalog?.pool.map((q) => q.category));
-    return CATEGORIES.filter((c) => !IMAGE_CATEGORIES.includes(c) && present.has(c));
+    return CATEGORIES.filter((c) => present.has(c));
   }, [catalog]);
   const categories = selected ?? available;
 

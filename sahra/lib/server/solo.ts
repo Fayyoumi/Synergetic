@@ -1,4 +1,5 @@
 import "server-only";
+import { questionImageUrl } from "@/lib/content/questionImage";
 import { randomInt } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { localDate } from "@/lib/game/dayStreak";
@@ -49,6 +50,8 @@ type QuestionRow = {
   question: string;
   options: string[];
   answer_index: number;
+  image_path: string | null;
+  image_credit: string | null;
 };
 
 type GameRow = { id: string; profile_id: string; progress: Stored; version: number; ended_at: string | null };
@@ -409,7 +412,7 @@ export class SoloService {
   private async question(id: string | undefined): Promise<QuestionRow> {
     const { data, error } = await this.db
       .from("questions")
-      .select("id, lang, category, difficulty, question, options, answer_index")
+      .select("id, lang, category, difficulty, question, options, answer_index, image_path, image_credit")
       .eq("id", id ?? "")
       .single<QuestionRow>();
     if (error) throw error;
@@ -430,7 +433,7 @@ export class SoloService {
     if (ids.length) {
       const { data } = await this.db
         .from("questions")
-        .select("id, lang, category, difficulty, question, options, answer_index")
+        .select("id, lang, category, difficulty, question, options, answer_index, image_path, image_credit")
         .in("id", ids);
       for (const r of (data ?? []) as QuestionRow[]) rows.set(r.id, r);
     }
@@ -461,6 +464,7 @@ export class SoloService {
           lang: row.lang,
           question: row.question,
           options: current.perm.map((i) => row.options[i]),
+          image: row.image_path ? { url: questionImageUrl(row.image_path)!, credit: row.image_credit ?? "" } : null,
           hidden: state.hidden.map((stored) => current.perm.indexOf(stored)),
           startedAt: state.startedAt,
         };
@@ -492,6 +496,7 @@ export class SoloService {
             lang: row.lang,
             question: row.question,
             options: lastPlanned.perm.map((i) => row.options[i]),
+            image: row.image_path ? { url: questionImageUrl(row.image_path)!, credit: row.image_credit ?? "" } : null,
             hidden: [],
             startedAt: state.startedAt,
           };

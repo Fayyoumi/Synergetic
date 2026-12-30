@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button, Card } from "@/components/ui";
 import { formatNumber } from "@/lib/i18n/digits";
+import { questionImageUrl } from "@/lib/content/questionImage";
 import { ADMIN_TYPES, matchesFilter, UPLOAD_KINDS, type AdminType, type UploadKind } from "@/lib/admin/content";
 
 type Row = Record<string, unknown> & { id: string; status: string };
@@ -75,13 +76,26 @@ function ContentReview() {
     void load();
   }, [load]);
 
+  const errorText = (e?: string) =>
+    e === "needs_source"
+      ? t("needsSource")
+      : e === "banned"
+        ? t("banned")
+        : e === "needs_image"
+          ? t("needsImage")
+          : e === "needs_credit"
+            ? t("needsCredit")
+            : e === "bad_image"
+              ? t("badImage")
+              : t("linkFailed");
+
   const act = async (id: string, action: "approve" | "retire" | "draft") => {
     setMessage(null);
     const sourceUrl = sources[id]?.trim() || undefined;
     const r = await json<{ ok: boolean; error?: string }>(
       fetch("/api/admin/content", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type, id, action, sourceUrl }) }),
     );
-    if (!r.ok) setMessage(r.error === "needs_source" ? t("needsSource") : r.error === "banned" ? t("banned") : t("linkFailed"));
+    if (!r.ok) setMessage(errorText(r.error));
     await load();
   };
 
@@ -89,14 +103,15 @@ function ContentReview() {
     if (!chosen.length) return;
     setBusy(true);
     setMessage(null);
-    const r = await json<{ ok: boolean; applied?: number; skipped?: { needs_source: number; banned: number } }>(
+    const r = await json<{ ok: boolean; applied?: number; skipped?: { needs_source: number; banned: number; needs_image: number } }>(
       fetch("/api/admin/content", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type, ids: chosen, action }) }),
-    ).catch(() => ({ ok: false }) as { ok: false; applied?: number; skipped?: { needs_source: number; banned: number } });
+    ).catch(() => ({ ok: false }) as { ok: false; applied?: number; skipped?: { needs_source: number; banned: number; needs_image: number } });
     setBusy(false);
     if (!r.ok) setMessage(t("linkFailed"));
     else {
       const parts = [t("bulkDone", { count: formatNumber(r.applied ?? 0, locale) })];
       if (r.skipped?.needs_source) parts.push(t("bulkSkippedSource", { count: formatNumber(r.skipped.needs_source, locale) }));
+      if (r.skipped?.needs_image) parts.push(t("bulkSkippedImage", { count: formatNumber(r.skipped.needs_image, locale) }));
       if (r.skipped?.banned) parts.push(t("bulkSkippedBanned", { count: formatNumber(r.skipped.banned, locale) }));
       setMessage(parts.join(" "));
     }
@@ -261,6 +276,7 @@ function ContentReview() {
                   {Array.isArray(r.decoys) && <> · {(r.decoys as string[]).join(" · ")}</>}
                 </p>
               )}
+              {type === "questions" && <QuestionImageAdmin row={r} onDone={load} onError={(e) => setMessage(errorText(e))} />}
               {(type === "questions" || type === "bluff" || type === "lists" || type === "maps") && (
                 <label className="flex flex-col gap-1 text-sm">
                   {t("source")}
@@ -458,5 +474,75 @@ function Upload() {
         </div>
       )}
     </Card>
+  );
+}
+
+/** A question's picture in the admin: preview, upload (with its credit) or remove. */
+function QuestionImageAdmin({ row, onDone, onError }: { row: Row; onDone: () => Promise<void>; onError: (e?: string) => void }) {
+  const t = useTranslations("admin");
+  const [busy, setBusy] = useState(false);
+  const url = questionImageUrl(row.image_path as string | null);
+  const send = async (form: HTMLFormElement) => {
+    setBusy(true);
+    const r = await json<{ ok: boolean; error?: string }>(fetch(`/api/admin/questions/${row.id}/image`, { method: "POST", body: new FormData(form) })).catch(
+      () => ({ ok: false }) as { ok: boolean; error?: string },
+    );
+    setBusy(false);
+    if (!r.ok) onError(r.error);
+    await onDone();
+  };
+  const remove = async () => {
+    setBusy(true);
+    await fetch(`/api/admin/questions/${row.id}/image`, { method: "DELETE" });
+    setBusy(false);
+    await onDone();
+  };
+  return (
+    <div className="flex flex-col gap-2 rounded-[16px] ink-border bg-cream p-3" data-testid={`image-admin-${row.id}`}>
+      <span className="text-sm font-bold">{t("image")}</span>
+      {url ? (
+        <div className="flex flex-col gap-1">
+          {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of a stored image */}
+          <img src={url} alt={t("image")} className="max-h-48 self-start rounded-[12px] ink-border object-contain" data-testid={`image-preview-${row.id}`} />
+          <span className="text-xs text-muted" dir="auto">
+            {String(row.image_credit ?? "")}
+          </span>
+          <Button tone="paper" size="md" className="self-start" disabled={busy} onClick={() => void remove()} data-testid={`image-remove-${row.id}`}>
+            {t("imageRemove")}
+          </Button>
+        </div>
+      ) : (
+        <p className="text-sm text-muted">{t("imageNone")}</p>
+      )}
+      <form
+        className="flex flex-col gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send(e.currentTarget);
+        }}
+      >
+        <p className="text-xs text-muted">{t("imageHelp")}</p>
+        <label className="flex flex-col gap-1 text-sm">
+          {t("imageFile")}
+          <input type="file" name="file" accept="image/jpeg,image/png,image/webp" required className="min-h-11" data-testid={`image-file-${row.id}`} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          {t("imageCredit")}
+          <input
+            name="credit"
+            required
+            maxLength={200}
+            dir="auto"
+            defaultValue={String(row.image_credit ?? "")}
+            placeholder={t("imageCreditPlaceholder")}
+            className="min-h-11 rounded-[12px] ink-border bg-paper px-3"
+            data-testid={`image-credit-${row.id}`}
+          />
+        </label>
+        <Button tone="sunflower" size="md" type="submit" className="self-start" disabled={busy} data-testid={`image-upload-${row.id}`}>
+          {t("imageUpload")}
+        </Button>
+      </form>
+    </div>
   );
 }

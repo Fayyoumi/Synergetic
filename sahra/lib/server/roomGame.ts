@@ -1,4 +1,5 @@
 import "server-only";
+import { questionImageUrl } from "@/lib/content/questionImage";
 import { randomInt } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildRound, optionPermutation, seededRng, type QuestionMeta } from "@/lib/game/round";
@@ -46,6 +47,8 @@ type QuestionRow = {
   question: string;
   options: string[];
   answer_index: number;
+  image_path: string | null;
+  image_credit: string | null;
 };
 
 export type GameOutcome = { ok: true; game: GameView } | { ok: false; error: GameErrorCode };
@@ -445,7 +448,7 @@ export class RoomGameService {
     if (planned) {
       const { data } = await this.db
         .from("questions")
-        .select("id, lang, category, difficulty, question, options, answer_index")
+        .select("id, lang, category, difficulty, question, options, answer_index, image_path, image_credit")
         .eq("id", planned.id)
         .single<QuestionRow>();
       row = data;
@@ -469,6 +472,7 @@ export class RoomGameService {
               lang: row.lang,
               question: row.question,
               options: planned.perm.map((i) => row!.options[i]),
+              image: row.image_path ? { url: questionImageUrl(row.image_path)!, credit: row.image_credit ?? "" } : null,
               startedAt: state.startedAt,
             }
           : null,

@@ -1,5 +1,6 @@
 "use client";
 
+import { QuestionImage } from "@/components/trivia/QuestionImage";
 import { Confetti } from "@/components/fx/Confetti";
 import { useLocale, useTranslations } from "next-intl";
 import { Chip, difficultyTone } from "@/components/Chip";
@@ -102,6 +103,8 @@ function HostQuestion({ game, seats, tracker, offset, busy, onAdvance, onTimeUp,
       <h2 className="display-text text-6xl leading-tight" lang={q.lang} dir={q.lang === "ar" ? "rtl" : "ltr"} data-testid="host-question">
         {q.question}
       </h2>
+
+      <QuestionImage image={q.image} size="tv" />
 
       <ol className="grid grid-cols-2 gap-5" dir={q.lang === "ar" ? "rtl" : "ltr"}>
         {q.options.map((label, i) => {

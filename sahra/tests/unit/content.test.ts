@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadSeedContent } from "@/lib/content/load";
-import { KASSA_EVENTS, MOODS, questionSchema, traitSchema } from "@/lib/content/schemas";
+import { imageIssue, KASSA_EVENTS, MOODS, questionSchema, traitSchema } from "@/lib/content/schemas";
 
 const content = loadSeedContent();
 
@@ -65,12 +65,20 @@ describe("seed content", () => {
     expect(result.success).toBe(false);
   });
 
-  it("refuses image categories in the MVP", () => {
-    const result = questionSchema.safeParse({
+  it("picture questions: drafts may wait for their image; approved ones need the image and its credit", () => {
+    const base = {
       id: "flags-0001", lang: "ar", category: "flags", difficulty: "easy", country_tags: [],
-      question: "?", options: ["a", "b", "c", "d"], answer_index: 0, source_url: "https://x.org", status: "draft",
-    });
-    expect(result.success).toBe(false);
+      question: "?", options: ["a", "b", "c", "d"], answer_index: 0, source_url: "https://x.org",
+    };
+    const img = "0b6d2c1e-6a43-4a43-9a1e-3f1f6f2f9a10.webp";
+    expect(questionSchema.safeParse({ ...base, status: "draft" }).success).toBe(true);
+    expect(questionSchema.safeParse({ ...base, status: "approved" }).success).toBe(false);
+    expect(questionSchema.safeParse({ ...base, status: "approved", image_path: img }).success).toBe(false);
+    expect(questionSchema.safeParse({ ...base, status: "approved", image_path: img, image_credit: "Photo: me" }).success).toBe(true);
+    expect(questionSchema.safeParse({ ...base, status: "draft", image_path: "../x.png" }).success).toBe(false);
+    expect(imageIssue({ category: "geo" })).toBeNull();
+    expect(imageIssue({ category: "geo", image_path: img })).toBe("needs_credit");
+    expect(imageIssue({ category: "logos" })).toBe("needs_image");
   });
 
   it("only approves the human-written traits; AI-drafted ones wait for review", () => {

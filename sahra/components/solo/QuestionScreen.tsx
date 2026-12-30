@@ -1,5 +1,6 @@
 "use client";
 
+import { QuestionImage } from "@/components/trivia/QuestionImage";
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Chip, difficultyTone } from "@/components/Chip";
@@ -117,6 +118,8 @@ export function QuestionScreen({ view, clockOffset, busy, onAnswer, onFifty, onN
       >
         {q.question}
       </h2>
+
+      <QuestionImage image={q.image} />
 
       <ol className="flex flex-col gap-3" aria-label={q.question} dir={q.lang === "ar" ? "rtl" : "ltr"}>
         {q.options.map((label, i) => {

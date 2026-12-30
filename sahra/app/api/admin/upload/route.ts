@@ -43,8 +43,15 @@ export async function POST(request: Request) {
     ((existing ?? []) as unknown as Record<string, string>[]).map((e) => [kind === "charades" ? `${e.lang}|${e.word}` : e.id, e.status]),
   );
   const rows = valid.map((r) => {
-    const { banned_topic: _ignored, ...rest } = r as Record<string, unknown> & { banned_topic?: unknown };
+    // Images are attached only through the admin's image upload, never from a file.
+    const { banned_topic: _ignored, image_path: _image, image_credit: _credit, ...rest } = r as Record<string, unknown> & {
+      banned_topic?: unknown;
+      image_path?: unknown;
+      image_credit?: unknown;
+    };
     void _ignored;
+    void _image;
+    void _credit;
     const p = prev.get(keyOf(r));
     return p && p !== "draft" && rest.status === "draft" ? { ...rest, status: p } : rest;
   });

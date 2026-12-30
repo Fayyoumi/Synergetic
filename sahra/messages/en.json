@@ -676,7 +676,19 @@
     "bulkSkippedSource": "{count} skipped: no source.",
     "bulkSkippedBanned": "{count} skipped: banned traits.",
     "langAr": "Arabic",
-    "langEn": "English"
+    "langEn": "English",
+    "image": "The question's picture",
+    "imageNone": "No picture.",
+    "imageCredit": "Image credit",
+    "imageCreditPlaceholder": "For example: photo by Mohammad, with permission",
+    "imageFile": "Image file (JPG, PNG or WebP, up to 8 MB)",
+    "imageUpload": "Upload the picture",
+    "imageRemove": "Remove the picture",
+    "imageHelp": "Only pictures you own or have permission to use. The credit is required.",
+    "needsImage": "Picture questions need a picture before they can be approved.",
+    "needsCredit": "Add the image credit.",
+    "badImage": "We couldn't read that picture. Try a JPG, PNG or WebP up to 8 MB.",
+    "bulkSkippedImage": "{count} skipped: no picture or no credit."
   },
   "sound": {
     "mute": "Mute sound",
@@ -1428,5 +1440,9 @@
     "secretKept": "Kept in the group's memories",
     "memoriesTitle": "The group's memories",
     "noMemories": "No secrets kept yet. After a group night, each person can choose from their own."
+  },
+  "questionImage": {
+    "alt": "The question's picture",
+    "credit": "Image: {credit}"
   }
 }

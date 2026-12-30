@@ -16,7 +16,7 @@
     "content:import": "tsx --env-file-if-exists=.env.local scripts/content-import.ts",
     "db:test": "bash scripts/db-test.sh",
     "ci": "npm run lint && npm run typecheck && npm run content:check && npm run test && npm run build",
-    "db:start": "supabase start -x studio,imgproxy,vector,logflare,supavisor,edge-runtime,storage-api,postgres-meta && bash scripts/local-env.sh",
+    "db:start": "supabase start -x studio,imgproxy,vector,logflare,supavisor,edge-runtime,postgres-meta && bash scripts/local-env.sh",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "admin:make": "tsx --env-file-if-exists=.env.local scripts/make-admin.ts"
@@ -30,6 +30,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {

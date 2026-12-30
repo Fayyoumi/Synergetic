@@ -301,6 +301,12 @@ design-reference/        PNG screenshots of every screen
 - The admin's content list has a language filter, a search (id, text, options, answer), checkboxes, "select all shown" and bulk approve / retire / back to draft (`POST /api/admin/content` with `ids`, up to 300).
 - `bulkPlan()` in `lib/admin/content.ts` (pure, tested) decides which rows change: approving never touches a fact without a source (`NEEDS_SOURCE`: questions, bluff, lists, maps) or a banned trait. Those are skipped and counted in the message, never approved.
 
+**Picture questions (Milestone 29, Phase 2 pulled forward).**
+- Any trivia question may carry a picture; the categories flags, logos and maps (`IMAGE_CATEGORIES`) need one before approval. Approved pictures always carry their credit (`imageIssue()` in `lib/content/schemas.ts`, the Zod schema, and the DB check `questions_image_approved` in `20270113000000_question_images.sql`).
+- **Only an admin attaches pictures**, in the content review (`QuestionImageAdmin`): `POST /api/admin/questions/[id]/image` (form: `file` JPG/PNG/WebP up to 8 MB, `credit`) resizes with sharp to fit 1200×900, stores WebP under a random name in the public `question-images` bucket (Supabase Storage, 1 MB cap, WebP only), and removes the old file. `DELETE` removes it and sends an approved picture question back to draft. CSV/JSON uploads and the seed never set images. Only pictures the owner has the rights to; no seed pictures exist.
+- Solo (`QuestionView.image`) and team trivia (`TeamPublicView.question.image`) send `{ url, credit }` (`questionImageUrl()`); `components/trivia/QuestionImage.tsx` shows it in a fixed 4:3 frame with the credit under it (phone, TV and the team phone).
+- Local Supabase and CI now start storage (`storage-api` is no longer excluded in `db:start`).
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

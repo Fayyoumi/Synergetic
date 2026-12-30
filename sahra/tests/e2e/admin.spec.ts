@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import sharp from "sharp";
 import { ensureAdmin } from "../../lib/admin/ensureAdmin";
 
 /** Content admin and pilot dashboard, against a live Supabase. */
@@ -74,6 +75,7 @@ test("an admin approves drafts, uploads content and resolves reports", async ({ 
   await expect(page.getByRole("alert").filter({ hasText: "بحاجة لمصدر" })).toBeVisible();
 
   // Bulk: facts without a source are skipped, never approved.
+  await service().from("bluff_facts").update({ status: "draft", source_url: null }).like("id", "bluff-%");
   await page.getByTestId("admin-type-bluff").click();
   await page.getByTestId("admin-status-draft").click();
   await page.getByTestId("admin-lang").selectOption("ar");
@@ -116,6 +118,54 @@ test("an admin approves drafts, uploads content and resolves reports", async ({ 
 
   // Clean up the uploaded draft so other runs start fresh.
   await service().from("questions").delete().eq("id", "sci-0901");
+});
+
+test("an admin attaches a picture with its credit; players see it in solo trivia", async ({ page, browser }) => {
+  const id = "flags-0901";
+  await service().from("questions").delete().eq("id", id);
+  await service().from("questions").insert({
+    id, lang: "ar", category: "flags", difficulty: "easy", country_tags: [], question: "شو لون هالمربع؟",
+    options: ["فيروزي", "أحمر", "أصفر", "أسود"], answer_index: 0, source_url: "https://example.org/colours", status: "draft",
+  });
+  await signInAsAdmin(page, "picture-admin@example.com");
+  await page.getByTestId("admin-type-questions").click();
+  await page.getByTestId("admin-search").fill(id);
+  // A picture question can't be approved without its picture.
+  await page.getByTestId(`approve-${id}`).click();
+  await expect(page.getByRole("alert").filter({ hasText: "بحاجة لصورة" })).toBeVisible();
+
+  const png = await sharp({ create: { width: 800, height: 600, channels: 3, background: "#12A6A0" } }).png().toBuffer();
+  await page.getByTestId(`image-file-${id}`).setInputFiles({ name: "square.png", mimeType: "image/png", buffer: png });
+  await page.getByTestId(`image-credit-${id}`).fill("تصوير فريق سهرة");
+  await page.getByTestId(`image-upload-${id}`).click();
+  await expect(page.getByTestId(`image-preview-${id}`)).toBeVisible();
+  const { data: row } = await service().from("questions").select("image_path, image_credit").eq("id", id).single();
+  expect(row!.image_path).toMatch(/^[0-9a-f-]{36}\.webp$/);
+  // Stored as WebP, resized to fit 1200×900.
+  const img = await page.request.get((await page.getByTestId(`image-preview-${id}`).getAttribute("src"))!);
+  expect(img.headers()["content-type"]).toBe("image/webp");
+  await page.getByTestId(`approve-${id}`).click();
+  await expect(page.getByTestId(`row-${id}`)).toHaveCount(0);
+
+  // A player picks only the flags category: the picture shows above the question, with its credit.
+  const player = await (await browser.newContext()).newPage();
+  await player.goto("/play/trivia");
+  await expect(player.getByTestId("setup-max")).not.toHaveText("…");
+  for (const chip of await player.locator('section[aria-labelledby="cat-title"] button').all()) {
+    const flags = (await chip.textContent())?.trim() === "أعلام";
+    if ((await chip.getAttribute("aria-pressed")) === String(!flags)) await chip.click();
+  }
+  await player.getByRole("button", { name: "يلا نبدأ!" }).click();
+  await expect(player.getByTestId("question-text")).toHaveText("شو لون هالمربع؟");
+  await expect(player.getByTestId("question-image").locator("img")).toHaveJSProperty("complete", true);
+  await expect(player.getByTestId("question-image")).toContainText("الصورة: تصوير فريق سهرة");
+
+  // Removing the picture sends the question back to draft.
+  await page.getByTestId("admin-status-approved").click();
+  await page.getByTestId(`image-remove-${id}`).click();
+  await expect(page.getByTestId(`row-${id}`)).toHaveCount(0);
+  const { data: after } = await service().from("questions").select("status, image_path").eq("id", id).single();
+  expect(after).toEqual({ status: "draft", image_path: null });
 });
 
 test("the pilot dashboard shows the go/no-go numbers", async ({ page }) => {

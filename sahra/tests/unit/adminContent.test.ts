@@ -47,13 +47,18 @@ describe("story text wrapping", () => {
 describe("bulk review", () => {
   it("never approves a fact without a source or a banned trait", () => {
     const facts = [{ id: "a", source_url: "https://x.org" }, { id: "b", source_url: null }, { id: "c", source_url: "  " }];
-    expect(bulkPlan("bluff", "approve", facts)).toEqual({ apply: ["a"], skipped: { needs_source: 2, banned: 0 } });
+    expect(bulkPlan("bluff", "approve", facts)).toEqual({ apply: ["a"], skipped: { needs_source: 2, banned: 0, needs_image: 0 } });
     expect(bulkPlan("bluff", "retire", facts).apply).toEqual(["a", "b", "c"]);
     expect(bulkPlan("traits", "approve", [{ id: "t1", banned: true }, { id: "t2", banned: false }])).toEqual({
       apply: ["t2"],
-      skipped: { needs_source: 0, banned: 1 },
+      skipped: { needs_source: 0, banned: 1, needs_image: 0 },
     });
     expect(bulkPlan("prompts", "approve", [{ id: "p" }]).apply).toEqual(["p"]);
+    const pics = [
+      { id: "flags-0001", source_url: "https://x.org", category: "flags", image_path: null },
+      { id: "flags-0002", source_url: "https://x.org", category: "flags", image_path: "0b6d2c1e-6a43-4a43-9a1e-3f1f6f2f9a10.webp", image_credit: "me" },
+    ];
+    expect(bulkPlan("questions", "approve", pics)).toEqual({ apply: ["flags-0002"], skipped: { needs_source: 0, banned: 0, needs_image: 1 } });
   });
 
   it("filters by language and searches the text, options and id", () => {

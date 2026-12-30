@@ -676,7 +676,19 @@
     "bulkSkippedSource": "انترك {count} لأنه بدون مصدر.",
     "bulkSkippedBanned": "انترك {count} لأنها صفات ممنوعة.",
     "langAr": "عربي",
-    "langEn": "إنجليزي"
+    "langEn": "إنجليزي",
+    "image": "صورة السؤال",
+    "imageNone": "ما إلها صورة.",
+    "imageCredit": "حقوق الصورة",
+    "imageCreditPlaceholder": "مثلاً: تصوير محمد، بإذنه",
+    "imageFile": "ملف الصورة (JPG أو PNG أو WebP، لحد ٨ ميغا)",
+    "imageUpload": "ارفع الصورة",
+    "imageRemove": "شيل الصورة",
+    "imageHelp": "بس صور إلك أو عندك إذن تستعملها. لازم تكتب حقوقها.",
+    "needsImage": "أسئلة الصور بحاجة لصورة قبل الاعتماد.",
+    "needsCredit": "اكتب حقوق الصورة.",
+    "badImage": "ما قدرنا نقرأ الصورة. جرّب JPG أو PNG أو WebP لحد ٨ ميغا.",
+    "bulkSkippedImage": "انترك {count} لأنه بدون صورة أو حقوقها."
   },
   "sound": {
     "mute": "اكتم الصوت",
@@ -1428,5 +1440,9 @@
     "secretKept": "محفوظ بذاكرة الجماعة",
     "memoriesTitle": "ذاكرة الجماعة",
     "noMemories": "لسّا ما حدا خلّى سرّ بالذاكرة. بعد سهرة الجماعة، كل واحد بيقدر يختار من أسراره."
+  },
+  "questionImage": {
+    "alt": "صورة السؤال",
+    "credit": "الصورة: {credit}"
   }
 }
