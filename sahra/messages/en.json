@@ -703,7 +703,33 @@
     "exportFeedback": "Night ratings",
     "exportHint": "Opens in Excel or Google Sheets. No names.",
     "exportRating": "Rating",
-    "exportComment": "Comment"
+    "exportComment": "Comment",
+    "ready": {
+      "title": "Ready for the pilot?",
+      "hint": "Approved Arabic content per game, against the minimum to start and the suggested amount for 30 nights without many repeats. Tap a game to review its drafts.",
+      "verdictOk": "Every game can start",
+      "verdictBlocked": "{count, plural, one {# game can't start yet} other {# games can't start yet}}",
+      "approved": "{approved} of {good} approved",
+      "min": "minimum {min}",
+      "drafts": "{count, plural, one {# draft waiting} other {# drafts waiting}}",
+      "optional": "optional, built-in copy",
+      "state": {
+        "ready": "Ready",
+        "can_start": "Can start",
+        "blocked": "Missing"
+      },
+      "games": {
+        "trivia": "Questions (solo and team)",
+        "charades": "Charades words",
+        "who_traits": "Who among us? traits",
+        "prompts": "Secret prompts (Who among us?, Who wrote it?)",
+        "knowme": "Do you know me? questions",
+        "bluff": "True or made up? facts",
+        "lists": "Name them all lists",
+        "maps": "Map quiz maps",
+        "kassa": "Kassa's lines"
+      }
+    }
   },
   "sound": {
     "mute": "Mute sound",

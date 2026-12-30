@@ -355,6 +355,11 @@ design-reference/        PNG screenshots of every screen
 - UI: `components/profile/TriviaStatsCard.tsx` on the profile, before the badges (`trivia-stats`; tiles `stats-answered` / `stats-rate` / `stats-speed`, `stats-strongest`, `stats-weakest`, `stats-categories` bars with the numbers as text, `stats-empty` with a link to play). The tiles keep their size with "…" while loading.
 - **Practise it (Milestone 41):** the weakest-category card has "تمرّن عليها" (`stats-practice`), a link to `/play/trivia?cat=<category>`. The page validates `cat` with the `category` Zod enum (anything else is ignored) and passes it to `TriviaSetup` as `preset`: only that category starts picked (if it has approved questions), the other chips add to it (`setup-categories`).
 
+**Pilot readiness (جاهزين للتجربة؟, Milestone 42).**
+- `lib/admin/readiness.ts` (pure, tested): `READINESS` lists, per game, the content type, `min` (what the game needs to start or play a full round: trivia 5, charades 12, traits 3, prompts 2, Do you know me? 3, True or made up? 5, lists 1, maps 1) and `good` (my default target for 30 nights; the owner may change it). Kassa's lines are optional (built-in copy). `readiness(counts)` gives each row's state (`ready` / `can_start` / `blocked`), what's missing and the drafts waiting, plus how many games are blocked. Mafia needs no content and isn't listed.
+- `GET /api/admin/readiness` (admins only) counts approved and draft **Arabic** rows per table (banned traits never count).
+- UI: `components/admin/ContentReadiness.tsx` at the top of the content review (`readiness`, `readiness-verdict`, rows `ready-<key>` with `data-state` and the state in words). Tapping a row opens that type's drafts; it refreshes after every review action.
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.

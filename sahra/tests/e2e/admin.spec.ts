@@ -202,3 +202,35 @@ test("the pilot dashboard shows the go/no-go numbers", async ({ page }) => {
   expect((await page.request.get("/api/admin/pilot/export?kind=nope")).status()).toBe(400);
   await db.from("rooms").delete().eq("id", room!.id);
 });
+
+test("the readiness checklist counts approved Arabic content per game", async ({ page }) => {
+  const db = service();
+  const approvedTraits = async () => {
+    const { count } = await db.from("traits").select("id", { count: "exact", head: true }).eq("status", "approved").eq("lang", "ar").eq("banned", false);
+    return count ?? 0;
+  };
+  const arabic = (n: number) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+  await signInAsAdmin(page, "ready-admin@example.com");
+  const traits = page.getByTestId("ready-who_traits");
+  await expect(page.getByTestId("readiness-verdict")).not.toHaveText("…");
+  await expect(traits).toContainText(`${arabic(await approvedTraits())} معتمد من ١٦`);
+  // Mafia needs no content, so it isn't listed; Kassa's lines are optional.
+  await expect(page.getByTestId("ready-kassa")).toContainText("اختياري");
+  await expect(page.getByTestId("ready-kassa")).not.toHaveAttribute("data-state", "blocked");
+
+  // Tapping a game opens its drafts; approving one updates the checklist.
+  await traits.click();
+  await expect(page.getByTestId("admin-type-traits")).toHaveAttribute("aria-pressed", "true");
+  const row = page.locator('[data-testid^="row-trait-"]').first();
+  const id = (await row.getAttribute("data-testid"))!.replace("row-", "");
+  await page.getByTestId(`approve-${id}`).click();
+  await expect(page.getByTestId(`row-${id}`)).toHaveCount(0);
+  await expect.poll(async () => (await traits.textContent())?.includes(`${arabic(await approvedTraits())} معتمد`)).toBe(true);
+
+  // Games below their minimum are marked with words, not only colour.
+  const blocked = page.locator('[data-testid^="ready-"][data-state="blocked"]');
+  if (await blocked.count()) {
+    await expect(blocked.first()).toContainText("ناقصها");
+    await expect(page.getByTestId("readiness-verdict")).toContainText("لسّا");
+  }
+});

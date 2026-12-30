@@ -3,7 +3,7 @@
 Arabic-first party games for Arab gatherings, hosted by Kassa the tea glass.
 Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.md` for the full spec.
 
-> Status: Milestones 12–21 added Mafia, weekly leagues, "Do you know me?", streak freezes, "True or made up?", "Name them all", more badges, "Who wrote it?", the country cup and the map quiz. Milestone 11: the shop (tokens, sticker packs, frames, Kassa outfits, a TV theme) with a test payment provider, on top of stickers (Milestone 10) and levels, accounts and the new look (Milestone 9). Everything in the MVP is built: solo trivia (classic, daily, sudden death), team trivia, charades and "Who among us?" with secret prompts on a TV plus up to 12 phones; Kassa's lines; sounds; story images; the content admin and the pilot dashboard.
+> Status: the spec's eight MVP milestones are built, plus everything in its Phase 2 list except real payments and native apps. What's left needs the owner: deploying to production (below), approving the drafted content (open `/admin`: the "جاهزين للتجربة؟" checklist at the top shows, per game, how much is approved and what's missing), and choosing a payment provider. Since the MVP: Mafia, weekly leagues, "Do you know me?", streak freezes, "True or made up?", "Name them all", more badges, "Who wrote it?", the country cup, the map quiz, English content, picture questions, groups (invites, the next gathering, who's coming, a calendar file, a printable invite card, secret prompts before the night, memories, a leaderboard), the host guide, feedback after the night, the phone remote, pilot CSV exports, levels, accounts, stickers, the shop and trivia stats.
 
 ## What's in it
 
@@ -14,7 +14,10 @@ Next.js 16 + Supabase. Read `../CLAUDE.md` for conventions and `docs/SAHRA_SPEC.
 | `/play/group` | Create a room on the TV: team trivia, charades, "Who among us?", "Do you know me?", "True or made up?", Mafia |
 | `/join` and `/join/<code>` | Phones join by QR code or 4-digit code: no app, no account |
 | `/leagues` | The weekly league: your tier, this week's group of up to 30, who goes up and down on Friday (18+) |
-| `/titles`, `/profile` | The titles you won, and your level, XP, streaks, badges and "delete my data" |
+| `/titles`, `/profile` | The titles you won, and your level, XP, streaks, badges, trivia stats and "delete my data" |
+| `/groups` | Your groups: invite link and card, the next gathering, who's coming, the leaderboard, titles and memories |
+| `/host-guide` | How to run a Sahra night (prints on one page) |
+| `/remote/<code>` | The host's phone remote (paired from the TV lobby) |
 | `/login` | Save your progress with an email (or Google), or sign in to your account on another device |
 | `/night/<code>` | After the night: the titles with share buttons |
 | `/admin`, `/admin/pilot` | Content review and the pilot numbers (admins only) |

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Button, Card } from "@/components/ui";
 import { formatNumber } from "@/lib/i18n/digits";
 import { questionImageUrl } from "@/lib/content/questionImage";
+import { ContentReadiness } from "./ContentReadiness";
 import { ADMIN_TYPES, matchesFilter, UPLOAD_KINDS, type AdminType, type UploadKind } from "@/lib/admin/content";
 
 type Row = Record<string, unknown> & { id: string; status: string };
@@ -56,6 +57,7 @@ function ContentReview() {
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
+  const [readyTick, setReadyTick] = useState(0);
   const shown = (rows ?? []).filter((r) => matchesFilter(r, { lang, q }));
   const chosen = shown.filter((r) => selected.has(r.id)).map((r) => r.id);
 
@@ -67,6 +69,7 @@ function ContentReview() {
       setRows(r.rows);
       setCounts(r.counts);
       setSelected(new Set());
+      setReadyTick((n) => n + 1);
     }
   }, [type, status]);
 
@@ -120,6 +123,13 @@ function ContentReview() {
 
   return (
     <div className="flex flex-col gap-4">
+      <ContentReadiness
+        refresh={readyTick}
+        onPick={(x) => {
+          setType(x);
+          setStatus("draft");
+        }}
+      />
       <div className="flex flex-wrap gap-2">
         {(Object.keys(ADMIN_TYPES) as AdminType[]).map((x) => (
           <button
