@@ -128,10 +128,28 @@ test("a group from creation to its first night's title", async ({ browser, page:
   await expect(rana.page.getByTestId("my-secrets")).toContainText("بنام وأنا بحكي");
   await rana.page.getByTestId("secret-keep").click();
   await expect(rana.page.getByTestId("my-secrets")).toContainText("محفوظ بذاكرة الجماعة");
+  // Everyone who was there can rate the night (once; sending again updates it).
+  await rana.page.getByTestId("rate-great").click();
+  await rana.page.getByTestId("feedback-comment").fill("أحلى سهرة مع الشلة");
+  await rana.page.getByTestId("feedback-send").click();
+  await expect(rana.page.getByTestId("feedback-thanks")).toBeVisible();
+  await rana.page.reload();
+  await expect(rana.page.getByTestId("rate-great")).toHaveAttribute("aria-checked", "true");
+  await expect(rana.page.getByTestId("feedback-comment")).toHaveValue("أحلى سهرة مع الشلة");
   // Lina isn't in the group: no secrets section for her.
   await lina.page.goto(`/night/${code}`);
   await expect(lina.page.getByTestId("night-page")).toBeVisible();
   await expect(lina.page.getByTestId("my-secrets")).toHaveCount(0);
+  await lina.page.getByTestId("rate-meh").click();
+  await lina.page.getByTestId("feedback-send").click();
+  await expect(lina.page.getByTestId("feedback-thanks")).toBeVisible();
+  // Someone who wasn't there can't rate it.
+  const outsider = await (await browser.newContext()).newPage();
+  await outsider.goto("/");
+  // (Wait for the guest sign-in first: before it, the answer is 401.)
+  await expect
+    .poll(async () => (await outsider.request.post(`/api/rooms/${code}/feedback`, { data: { rating: "meh" } })).status())
+    .toBe(403);
 
   // The title is in the group's history, for its members.
   await host.goto(groupUrl);

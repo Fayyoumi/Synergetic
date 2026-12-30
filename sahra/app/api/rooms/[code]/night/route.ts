@@ -49,6 +49,13 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/room
     titles: (titles ?? []).map((t) => ({ id: t.id as string, seatId: t.room_player_id as string, name: nameOf(t.room_player_id as string), title: t.title_text as string })),
     mySeatId: (mine?.id as string | undefined) ?? null,
     ...(await groupPart(db, room.group_id, (mine?.id as string | undefined) ?? null, ctx.userId)),
+    myFeedback: await db
+      .from("night_feedback")
+      .select("rating, comment")
+      .eq("room_id", room.id)
+      .eq("profile_id", ctx.userId)
+      .maybeSingle<NonNullable<NightView["myFeedback"]>>()
+      .then((r) => r.data ?? null),
   };
   return NextResponse.json({ ok: true, night: view });
 }

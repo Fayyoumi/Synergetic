@@ -175,4 +175,17 @@ test("the pilot dashboard shows the go/no-go numbers", async ({ page }) => {
   await expect(page.getByText("نسبة الإعادة").first()).toBeVisible();
   await expect(page.getByText("رجوع اليوم السابع (فردي)")).toBeVisible();
   await expect(page.getByTestId("pilot-rooms")).toBeVisible();
+
+  // Feedback after the night: counted per face, comments without names.
+  const db = service();
+  const { data: users } = await db.auth.admin.listUsers({ perPage: 1 });
+  const someone = users.users[0].id;
+  const code = String(1000 + Math.floor(Math.random() * 8999));
+  const { data: room } = await db.from("rooms").insert({ code, host_profile_id: someone, status: "ended" }).select("id").single();
+  await db.from("night_feedback").insert({ room_id: room!.id, profile_id: someone, rating: "great", comment: "تعليق من التجربة" });
+  await page.reload();
+  await expect(page.getByTestId("pilot-feedback")).toContainText("حلوة كتير");
+  await expect(page.getByTestId("pilot-comments")).toContainText("تعليق من التجربة");
+  await expect(page.getByTestId("pilot-comments")).toContainText(code);
+  await db.from("rooms").delete().eq("id", room!.id);
 });

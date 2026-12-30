@@ -22,6 +22,11 @@ type Metrics = {
   };
 };
 
+type Feedback = {
+  summary: { count: number; great: number; ok: number; meh: number; greatRate: number | null };
+  comments: { rating: "great" | "ok" | "meh"; comment: string; code: string; at: string }[];
+};
+
 /** /admin/pilot: the go/no-go numbers, per day and per room. */
 export function PilotDashboard() {
   const t = useTranslations("admin");
@@ -29,6 +34,7 @@ export function PilotDashboard() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [m, setM] = useState<Metrics | null>(null);
+  const [fb, setFb] = useState<Feedback | null>(null);
 
   const num = (v: number | null | undefined) => (v == null ? t("na") : formatNumber(Number(v), locale));
   const dec = (v: number | null | undefined) => {
@@ -44,7 +50,10 @@ export function PilotDashboard() {
     if (from) q.set("from", from);
     if (to) q.set("to", to);
     const r = await (await fetch(`/api/admin/pilot?${q}`, { cache: "no-store" })).json();
-    if (r.ok) setM(r.metrics);
+    if (r.ok) {
+      setM(r.metrics);
+      setFb(r.feedback ?? null);
+    }
   }, [from, to]);
 
   useEffect(() => {
@@ -99,6 +108,50 @@ export function PilotDashboard() {
             </Card>
           </dl>
           <p className="text-sm text-muted">{t("metricsNote")}</p>
+
+          {fb && (
+            <section className="flex flex-col gap-3" data-testid="pilot-feedback">
+              <h3 className="display-text text-2xl">{t("feedbackTitle")}</h3>
+              {fb.summary.count === 0 ? (
+                <p className="text-muted">{t("feedbackNone")}</p>
+              ) : (
+                <>
+                  <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                    {(
+                      [
+                        [t("feedbackCount", { count: num(fb.summary.count) }), null],
+                        [t("feedbackGreat"), num(fb.summary.great)],
+                        [t("feedbackOk"), num(fb.summary.ok)],
+                        [t("feedbackMeh"), num(fb.summary.meh)],
+                        [t("feedbackGreatRate"), pct(fb.summary.greatRate)],
+                      ] as [string, string | null][]
+                    ).map(([label, value]) => (
+                      <Card key={label} className="flex flex-col gap-1">
+                        <dt className="text-sm font-semibold">{label}</dt>
+                        {value !== null && <dd className="display-text text-3xl">{value}</dd>}
+                      </Card>
+                    ))}
+                  </dl>
+                  {fb.comments.length > 0 && (
+                    <>
+                      <h4 className="font-bold">{t("feedbackComments")}</h4>
+                      <ul className="flex flex-col gap-2" data-testid="pilot-comments">
+                        {fb.comments.map((c, i) => (
+                          <li key={i} className="flex flex-col gap-1 rounded-[16px] ink-border bg-paper px-3 py-2">
+                            <span dir="auto">{c.comment}</span>
+                            <span className="text-xs text-muted">
+                              {t(c.rating === "great" ? "feedbackGreat" : c.rating === "ok" ? "feedbackOk" : "feedbackMeh")} · <span dir="ltr">{c.code}</span> ·{" "}
+                              <span dir="ltr">{day(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Amman" }).format(new Date(c.at)))}</span>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </>
+              )}
+            </section>
+          )}
 
           <section className="flex flex-col gap-2">
             <h3 className="display-text text-2xl">{t("perDay")}</h3>

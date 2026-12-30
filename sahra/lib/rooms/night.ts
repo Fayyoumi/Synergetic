@@ -10,6 +10,8 @@ export type NightView = {
   group: { id: string; name: string } | null;
   /** On a group's night: the viewer's own secret answers, which they may keep in the group's memories. */
   mySecrets: { id: string; prompt: string; answer: string; saved: boolean }[];
+  /** The viewer's own rating of the night, if they gave one. */
+  myFeedback: { rating: "great" | "ok" | "meh"; comment: string | null } | null;
 };
 
 export type NightResponse = { ok: true; night: NightView } | { ok: false; error: string };

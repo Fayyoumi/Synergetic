@@ -8,6 +8,7 @@ import { Kassa } from "@/components/Kassa";
 import { ShareButton } from "@/components/share/ShareButton";
 import { ButtonLink } from "@/components/ui";
 import { MySecrets } from "@/components/groups/MySecrets";
+import { NightFeedback } from "./NightFeedback";
 import { WeddingLights } from "@/components/WeddingLights";
 import { formatNumber } from "@/lib/i18n/digits";
 import type { NightView } from "@/lib/rooms/night";
@@ -137,6 +138,7 @@ export function NightPage({ code }: { code: string }) {
         ))}
       </ul>
       <MySecrets code={code} night={night} />
+      <NightFeedback code={code} night={night} />
     </div>
   );
 }

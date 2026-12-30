@@ -688,7 +688,15 @@
     "needsImage": "Picture questions need a picture before they can be approved.",
     "needsCredit": "Add the image credit.",
     "badImage": "We couldn't read that picture. Try a JPG, PNG or WebP up to 8 MB.",
-    "bulkSkippedImage": "{count} skipped: no picture or no credit."
+    "bulkSkippedImage": "{count} skipped: no picture or no credit.",
+    "feedbackTitle": "What people thought of the nights",
+    "feedbackCount": "{count} ratings",
+    "feedbackGreat": "Loved it",
+    "feedbackOk": "It was OK",
+    "feedbackMeh": "Not great",
+    "feedbackGreatRate": "Share of “Loved it”",
+    "feedbackComments": "Latest comments (no names)",
+    "feedbackNone": "No ratings in this period yet."
   },
   "sound": {
     "mute": "Mute sound",
@@ -1469,7 +1477,7 @@
     "s6t": "If someone drops out",
     "s6b": "They open the same link again and come back to the same place. Even the TV picks up where it left off after a refresh.",
     "s7t": "Close the night",
-    "s7b": "Tap “End the night”. The screen shows the totals, the titles and a QR code to the night's page, where everyone can share their titles and group members can choose which of their secrets to keep in the group's memories.",
+    "s7b": "Tap “End the night”. The screen shows the totals, the titles and a QR code to the night's page, where everyone can share their titles and rate the night, and group members can choose which of their secrets to keep in the group's memories.",
     "games": "The games",
     "gamesBody": "How many players, and what happens in each.",
     "gTeamTrivia": "Two or more players, in two teams. A question on the screen and 15 seconds to answer on the phone. A team scores its members' average.",
@@ -1488,5 +1496,18 @@
     },
     "cta": "Pick a game",
     "guideLink": "How to run a night?"
+  },
+  "feedback": {
+    "title": "How was the night?",
+    "body": "Your opinion reaches the Sahra team without your name, and helps us improve the games.",
+    "great": "Loved it",
+    "ok": "It was OK",
+    "meh": "Not great",
+    "comment": "Anything to tell us? (optional)",
+    "commentPlaceholder": "What did you like, and what should we fix?",
+    "send": "Send my opinion",
+    "sent": "Opinion sent",
+    "thanks": "Thanks! You can change your opinion and send it again.",
+    "error": "Sending didn't work. Try again."
   }
 }

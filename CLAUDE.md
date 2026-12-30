@@ -311,6 +311,11 @@ design-reference/        PNG screenshots of every screen
 - `/host-guide` (`components/guide/HostGuide.tsx`, server-rendered, text in `messages` `hostGuide.*`): before the night, 7 steps (screen, joining, moods and 18+, playing and switching games in one room, connection badges, rejoining, closing the night), the seven room games in a line each, and the safety notes. Linked from the group games menu and the TV lobby (opens in a new tab).
 - It prints on one A4 sheet in both languages (`print:` utilities: two columns, smaller text, no navigation or buttons; `PhoneShell` goes full width in print). `tests/e2e/host-guide.spec.ts` checks the page count of the printed PDF. Keep the guide true to the app when rules change.
 
+**Feedback after the night (Milestone 31, for the pilot's go/no-go).**
+- The night page (`/night/[code]`) asks "كيف كانت السهرة؟": three Kassa faces with text labels (`great` / `ok` / `meh`, `lib/game/feedback.ts`, pure, tested) and an optional comment (up to 280 characters, one line, text filter). `NightFeedback`; `NightView.myFeedback` restores it, and sending again updates it.
+- `POST /api/rooms/[code]/feedback` (host or seated players only) upserts `night_feedback` (`20270114000000_night_feedback.sql`: one row per person per room, RLS on, no client access, removed with "delete my data"). Event `night_rated`.
+- `/admin/pilot` (`GET /api/admin/pilot` → `feedback`) shows the count per face, the share of "great" (`summarizeFeedback`) and the latest 30 comments with the room code and day, never names; flagged comments are left out. The host guide's last step mentions it.
+
 **Spec rules (Milestones 4–6 build on these):**
 - One Supabase Realtime channel per room, `room:{code}`. Presence holds the player list and broadcast carries game messages. Codes are 4 random digits, unique among non-ended rooms (partial unique index). Rooms expire after 6 hours of inactivity.
 - **The host screen is the authority.** It runs the reducer state machine and broadcasts the full public state after every change. Phones send intents only (`answer`, `vote`, `skip`, `got_it`, `steal`, `ready`), and the host ignores invalid or late ones.
